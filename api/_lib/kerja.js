@@ -71,10 +71,14 @@ var BUSANA = {
 };
 var BUSANA_URUT = ['luna_baret', 'luna_loafers', 'luna_kulot', 'luna_heels', 'luna_batik', 'luna_rok', 'luna_cardigan', 'luna_blazer', 'luna_tas', 'luna_jaket'];
 /* indeks yang dikirim ke pemain lain = urutan di sini (JANGAN diubah urutannya: klien lama + baru harus sepakat) */
-var BUSANA_SLOT = { atasan: ['luna_blazer', 'luna_jaket', 'luna_batik', 'luna_cardigan'], bawahan: ['luna_kulot', 'luna_rok'], alas: ['luna_heels', 'luna_loafers'], topi: ['luna_baret'], tas: ['luna_tas'] };
+var BUSANA_SLOT = { atasan: ['luna_blazer', 'luna_jaket', 'luna_batik', 'luna_cardigan', 'jaket_rajin'], bawahan: ['luna_kulot', 'luna_rok'], alas: ['luna_heels', 'luna_loafers'], topi: ['luna_baret'], tas: ['luna_tas'] };
 var BUSANA_KUNCI = { atasan: 'bAtasan', bawahan: 'bBawahan', alas: 'bAlas', topi: 'bTopi', tas: 'bTas' };
+/* Busana HADIAH (1 Des): bukan barang butik — TIDAK ada di BUSANA / BUSANA_URUT (busanaDari = null -> tidak bisa dibeli, tidak tampil di toko).
+   Didapat dari absen 7 hari beruntun; dipakai / dilepas seperti busana butik (satu slot), disiarkan dengan indeks BUSANA_SLOT (di AKHIR daftar). */
+var BUSANA_HADIAH = { jaket_rajin: { nama: 'Jaket Penghuni Rajin', jenis: 'busana', slot: 'atasan', dari: 'absen' } };
+function busanaApa(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(BUSANA_HADIAH, id)) ? BUSANA_HADIAH[id] : busanaDari(id); } /* butik ATAU hadiah */
 function busanaDari(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(BUSANA, id)) ? BUSANA[id] : null; }
-function busanaIndeks(id) { var b = busanaDari(id); return b ? BUSANA_SLOT[b.slot].indexOf(id) : -1; }
+function busanaIndeks(id) { var b = busanaApa(id); return b ? BUSANA_SLOT[b.slot].indexOf(id) : -1; }
 function busanaBaca(m) { /* -> { bAtasan, bBawahan, bAlas, bTopi, bTas }: indeks sah, selain itu -1 */
   var o = {}, ada = m && typeof m === 'object';
   Object.keys(BUSANA_SLOT).forEach(function (s) { var k = BUSANA_KUNCI[s], v = ada ? m[k] : -1; o[k] = (typeof v === 'number' && Math.floor(v) === v && v >= 0 && v < BUSANA_SLOT[s].length) ? v : -1; });
@@ -83,7 +87,7 @@ function busanaBaca(m) { /* -> { bAtasan, bBawahan, bAlas, bTopi, bTas }: indeks
 function busanaSusun(pilih, milik) { /* pilihan pakai { slot: id } + daftar milik [id] -> { bAtasan: indeks, ... } (hanya yang DIMILIKI) */
   var o = {}, p = (pilih && typeof pilih === 'object') ? pilih : {}, m = Array.isArray(milik) ? milik : [];
   Object.keys(BUSANA_SLOT).forEach(function (s) {
-    var id = Object.prototype.hasOwnProperty.call(p, s) ? p[s] : null, b = busanaDari(id);
+    var id = Object.prototype.hasOwnProperty.call(p, s) ? p[s] : null, b = busanaApa(id);
     if (b && b.slot === s && m.indexOf(id) >= 0) o[BUSANA_KUNCI[s]] = BUSANA_SLOT[s].indexOf(id);
   });
   return o;
@@ -118,5 +122,5 @@ function bulanWib(ms) { return tanggalWib(ms).slice(0, 7); }
 function bulanLabel(bulan) { const m = /^(\d{4})-(\d{2})$/.exec(String(bulan)); return m ? BULAN[+m[2] - 1] + ' ' + m[1] : ''; }
 function rondaBuka(ms) { const j = jamWib(ms); return j >= RONDA_JAM.mulai || j < RONDA_JAM.selesai; }
 
-module.exports = { PEKERJAAN, PANGKAT_SHIFT, BATAS_KERJA, RONDA_JAM, SEWA_HARGA, KATALOG, BULAN, BUSANA, BUSANA_URUT, BUSANA_SLOT, BUSANA_KUNCI, busanaDari, busanaIndeks, busanaBaca, busanaSusun,
+module.exports = { PEKERJAAN, PANGKAT_SHIFT, BATAS_KERJA, RONDA_JAM, SEWA_HARGA, KATALOG, BULAN, BUSANA, BUSANA_URUT, BUSANA_SLOT, BUSANA_KUNCI, BUSANA_HADIAH, busanaApa, busanaDari, busanaIndeks, busanaBaca, busanaSusun,
   pekerjaanDari, barangDari, pangkatDari, upahShift, jamWib, tanggalWib, bulanWib, bulanLabel, rondaBuka };

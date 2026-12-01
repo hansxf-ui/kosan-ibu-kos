@@ -152,7 +152,7 @@ test('kabel: ketuk bantal/sofa, bangun sebelum keluar ruang tamu, emote ikut pos
 
 test('realm tidak diubah Tahap 2 (dapur tetap dikenal)', () => {
   assert.equal(F.mpRealmDikenal('dapur'), 'dapur');
-  assert.equal(F.mpRealmDikenal('room-61'), 'yard'); /* Gedung E & F: room-1..60 dikenal */
+  assert.equal(F.mpRealmDikenal('room-81'), 'yard'); /* Gedung E & F: room-1..60 dikenal */
 });
 
 test('TV + AC kamar dibangun SEKALI di roomScene (dipakai room-1..20), layar = Basic', () => {

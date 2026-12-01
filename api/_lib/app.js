@@ -16,6 +16,7 @@ const KK = require('./kerjakota'); /* Kerja di Kota: aturan murni (sama persis d
 const G = require('./gaya'); /* Warna Kamar: daftar putih pilihan warna kamar */
 const TATA = require('./tata'); /* Tata Kamar: aturan tata letak (sama dengan klien) */
 const A = require('./arkade');
+const AB = require('./absen'); /* Absen harian ke Ibu Kos: aturan murni (sama persis dengan blok ABSEN klien) */
 
 const MENIT = 60 * 1000, JAM = 60 * MENIT, HARI = 24 * JAM;
 const UMUR_INGAT = 30 * HARI; /* "Ingat saya": 30 hari, diperpanjang saat dipakai */
@@ -35,7 +36,7 @@ const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240 }; /* per jaringan 
 const GERBANG = { maks: 5, jendelaDetik: 15 * 60, kunciDetik: 20 * 60 };
 /* Kerja & Belanja: batas per KAMAR (bukan per IP — penghuni di balik CGNAT operator seluler
    berbagi IP) per jam. Pemakaian wajar jauh di bawahnya (3 shift sehari = 9-12 panggilan). */
-const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240 };
+const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240, absen: 20 };
 const PESAN_KERJA = {
   belum_daftar: 'Daftar dulu di papan lowongan ya.',
   batas_hari: 'Jatah kerja hari ini sudah habis (' + K.BATAS_KERJA.shiftHari + ' shift). Besok lagi ya!',
@@ -48,7 +49,8 @@ const PESAN_KERJA = {
   kedaluwarsa: 'Shift ini sudah kedaluwarsa (lebih dari 20 menit).',
   saldo_kurang: 'Saldo belum cukup — kerja dulu yuk.',
   sudah_punya: 'Barang ini sudah kamu punya.',
-  sudah_lunas: 'Uang kos bulan ini sudah lunas. Makasih ya!'
+  sudah_lunas: 'Uang kos bulan ini sudah lunas. Makasih ya!',
+  sudah_absen: 'Kamu sudah absen hari ini. Besok absen lagi ya!'
 };
 
 const PESAN = {
@@ -99,9 +101,12 @@ const genderDari = (g) => (g === 'Cowok' || g === 'cowok' ? 'cowok' : 'cewek');
 
 /* Gedung C & D (15 Nov): 40 kamar; kunci KOSANC/KOSAND lewat RPC kosan_register_cd.
    Gedung E & F (Opsi D, 17 Nov): 60 kamar; kunci KOSANE/KOSANF lewat RPC kosan_register_ef. */
-const JUMLAH_KAMAR = 60;
+/* Gedung G & H (1 Des): 80 kamar; kunci KOSANG/KOSANH lewat RPC kosan_register_gh (K61-70 / K71-80),
+   dikunci bendera gedung_gh_open di database (tertutup -> 'gedung belum dibuka'). */
+const JUMLAH_KAMAR = 80;
 const KUNCI_CD = ['KOSANC', 'KOSAND'];
 const KUNCI_EF = ['KOSANE', 'KOSANF'];
+const KUNCI_GH = ['KOSANG', 'KOSANH'];
 
 function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   if (!db) throw new Error('db wajib');
@@ -218,6 +223,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
          -> RPC kosan_register_ef (K41-50 / K51-60). Kunci lain tetap ke kosan_register lama. */
       if (KUNCI_CD.indexOf(kunciUp) !== -1) await db.registerCd(Object.assign(args, { p_room: null }));
       else if (KUNCI_EF.indexOf(kunciUp) !== -1) await db.registerEf(Object.assign(args, { p_room: null }));
+      else if (KUNCI_GH.indexOf(kunciUp) !== -1) await db.registerGh(Object.assign(args, { p_room: null })); /* Gedung G & H (1 Des) */
       else await db.register(args);
     } catch (e) {
       /* pesan RPC (mis. "nama sudah terdaftar", "kunci salah", "Gedung B
@@ -321,7 +327,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
       shiftAktif: a ? { id: a.id, pekerjaan: a.pekerjaan, detik: Math.max(0, Math.floor((nowDb - Date.parse(a.mulai)) / 1000)) } : null,
       rondaBuka: K.rondaBuka(sekarang()),
       sewa: { bulan: d.sewa_bulan || K.bulanWib(sekarang()), label: K.bulanLabel(d.sewa_bulan || K.bulanWib(sekarang())), lunas: !!d.sewa_lunas, harga: K.SEWA_HARGA },
-      barang: (Array.isArray(d.barang) ? d.barang : []).filter((b) => !!K.barangDari(b) || b === A.HADIAH.barang), /* + boneka hadiah Arkade Ria (bukan barang katalog: tidak bisa dibeli) */
+      barang: (Array.isArray(d.barang) ? d.barang : []).filter((b) => !!K.barangDari(b) || b === A.HADIAH.barang || b === AB.ABSEN_BARANG.barang), /* + boneka hadiah Arkade Ria (bukan barang katalog: tidak bisa dibeli) */
       riwayat: (Array.isArray(d.riwayat) ? d.riwayat : []).slice(0, 10).map((r) => ({
         jumlah: Number(r.jumlah) || 0, jenis: String(r.jenis || ''), ket: String(r.keterangan || '').slice(0, 80),
         saldo: Number(r.saldo_sesudah) || 0, waktu: r.dibuat || null }))
@@ -333,12 +339,14 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     const p = await penghuniSesi(ctx, 'dompet'); if (p.tolak) return p.tolak;
     const now = sekarang();
     /* Warna Kamar: pilihan warna ikut dibaca (paralel). Gagal dibaca (mis. tabel belum dimigrasi) = null -> kamar bawaan; dompet TIDAK ikut gagal. */
-    const [d, gaya, tata] = await Promise.all([
+    const [d, gaya, tata, absen] = await Promise.all([
       db.dompetBaca({ room: p.room, nama: p.nama, tanggal: K.tanggalWib(now), bulan: K.bulanWib(now), maksDetik: K.BATAS_KERJA.maksDetik }),
       Promise.resolve().then(() => db.gayaBaca({ room: p.room, nama: p.nama })).then(G.rapikan, () => null),
-      Promise.resolve().then(() => db.tataBaca({ room: p.room, nama: p.nama })).then(TATA.tataDariDb, () => null) /* Tata Kamar: gagal dibaca (mis. belum dimigrasi) = null -> tata letak bawaan */
+      Promise.resolve().then(() => db.tataBaca({ room: p.room, nama: p.nama })).then(TATA.tataDariDb, () => null), /* Tata Kamar: gagal dibaca (mis. belum dimigrasi) = null -> tata letak bawaan */
+      /* Absen harian: gagal dibaca (mis. tabel belum dimigrasi) = null -> klien tidak menampilkan absen; dompet TIDAK ikut gagal */
+      Promise.resolve().then(() => db.absenBaca({ room: p.room, nama: p.nama })).then((c) => AB.absenStatus(c, K.tanggalWib(now)), () => null)
     ]);
-    return balas(200, Object.assign(bentukDompet(d || {}), { gaya, tata }));
+    return balas(200, Object.assign(bentukDompet(d || {}), { gaya, tata, absen }));
   }
 
   /* POST /api/foto-profil {aksi: 'lihat'|'minta'|'selesai'} — foto profil
@@ -471,11 +479,28 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     await db.tataSimpan({ room: p.room, nama: p.nama, tata: sah.tata });
     return balas(200, { tata: sah.tata });
   }
+  /* POST /api/belanja {aksi: 'absen'} — absen harian ke Ibu Kos (menumpang endpoint belanja: batas 12 fungsi Vercel).
+     Penghuni saja (tamu 401). Hari = tanggal WIB server; sekali per hari (atomik di DB: 'sudah_absen' -> 409).
+     Hadiah dihitung server dari hari beruntun (api/_lib/absen.js); klien tidak mengirim angka apa pun. */
+  async function absenHarian(ctx) {
+    const p = await penghuniSesi(ctx, 'absen'); if (p.tolak) return p.tolak;
+    const tanggal = K.tanggalWib(sekarang());
+    try {
+      const r = (await db.absen({ room: p.room, nama: p.nama, tanggal, hadiah: AB.ABSEN_HADIAH, barang: AB.ABSEN_BARANG.barang })) || {};
+      const hari = Math.max(1, Math.min(7, Number(r.hari) || 1));
+      return balas(200, { hari, jumlah: Number(r.jumlah) || 0, saldo: Number(r.saldo) || 0, barang: r.barang_baru === true ? AB.ABSEN_BARANG.barang : null,
+        absen: AB.absenStatus({ terakhir: tanggal, beruntun: hari, total: Number(r.total) || 1 }, tanggal) });
+    } catch (e) {
+      const g = galatKerja(e); if (g) return g;
+      throw e;
+    }
+  }
   async function belanja(ctx) {
     const tolak = cekPermintaan(ctx); if (tolak) return tolak;
     const { aksi, barang } = ctx.body;
     if (aksi === 'tata') return tataSimpan(ctx); /* Tata Kamar */
     if (aksi === 'gaya') return gayaSimpan(ctx); /* Warna Kamar */
+    if (aksi === 'absen') return absenHarian(ctx); /* Absen harian ke Ibu Kos */
     if (aksi !== 'beli' && aksi !== 'sewa') return galat(400, 'format', 'Aksi tidak dikenal.');
     const item = aksi === 'beli' ? K.barangDari(barang) : null;
     if (aksi === 'beli' && !item) return galat(400, 'format', 'Barang tidak dikenal.');
@@ -547,4 +572,4 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   return { masuk, setupPin: masuk, daftar, sesi, keluar, kamarMasuk, dompet, kerja, belanja, fotoProfil, skor };
 }
 
-module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, BATAS_PENGHUNI, PESAN_KERJA, fotoValidasi };
+module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, BATAS_PENGHUNI, PESAN_KERJA, fotoValidasi };

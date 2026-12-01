@@ -21,10 +21,10 @@ const pos = (realm, x, z) => F.mpValidasiPos({ id: 'pabc1', nama: 'cici', gender
 test('E&F: posisi sesuai peta Opsi D ronde 4 (E/F saling berhadapan lewat halaman z 2..18 selebar plaza, jalan 20 m), YARD meluas ke barat', () => {
   assert.deepEqual(F.BUILDING_E, { minX: -66.8, maxX: -40, minZ: -7, maxZ: 2 });
   assert.deepEqual(F.BUILDING_F, { minX: -66.8, maxX: -40, minZ: 18, maxZ: 27 });
-  assert.equal(F.YARD.minX, -68.4, 'minX -58,4 -> -68,4 (muka barat koridor tangga)');
+  assert.equal(F.YARD.minX, -102, 'Gedung G & H (1 Des): minX -68,4 -> -102 (muka barat koridor tangga G/H)');
   assert.equal(F.YARD.maxX, 46);
   assert.equal(F.YARD.minZ, -17); assert.equal(F.YARD.maxZ, 28);
-  assert.equal(F.JUMLAH_KAMAR, 60);
+  assert.equal(F.JUMLAH_KAMAR, 80);
   /* yard lama utuh: A/B/C/D tidak berubah */
   assert.deepEqual(F.BUILDING_C, { minX: -14.4, maxX: 12.4, minZ: 18.6, maxZ: 27 });
   assert.deepEqual(F.BUILDING_D, { minX: 17.6, maxX: 44.4, minZ: 18.6, maxZ: 27 });
@@ -114,9 +114,9 @@ test('E&F: sembunyi otomatis — E menghadap selatan, F menghadap utara', () => 
 test('E&F: pagar barat dipecah (celah z 8..12) + gerbang barat + pagar baru', () => {
   assert.match(HTML, /fenceRun\(-20, -18, -20, 8\);/);
   assert.match(HTML, /fenceRun\(-20, 12, -20, 29\);/);
-  assert.match(HTML, /fenceRun\(-69\.4, -18, -69\.4, 29\);/);
-  assert.match(HTML, /fenceRun\(-69\.4, -18, 47, -18\);/);
-  assert.match(HTML, /fenceRun\(-69\.4, 29, 13\.4, 29\);/);
+  assert.match(HTML, /fenceRun\(-103, -18, -103, 29\);/);
+  assert.match(HTML, /fenceRun\(-103, -18, 47, -18\);/);
+  assert.match(HTML, /fenceRun\(-103, 29, 13.4, 29\);/);
   assert.match(HTML, /KOMPLEK TETANGGA/);
   assert.doesNotMatch(HTML, /KOMPLEK SEBELAH/, 'nama lama tidak ada lagi');
   assert.match(HTML, /papanBarat = jalanPapan\('KOMPLEK TETANGGA', 'gedung E · gedung F', '#f7f5ef', 2\.2, '#141414'\)/, 'ronde 7: papan putih + tulisan hitam (dibalik dari ronde 6)');
@@ -126,17 +126,17 @@ test('E&F: pagar barat dipecah (celah z 8..12) + gerbang barat + pagar baru', ()
 });
 
 test('E&F: 60 kamar — previewFor kamar kosong pertama s.d. 60; realm room-41..60; validasi posisi komplek sebelah', () => {
-  assert.equal(F.JUMLAH_KAMAR, 60);
+  assert.equal(F.JUMLAH_KAMAR, 80);
   const occ = []; for (let r = 1; r <= 40; r++) occ.push({ room: r, name: 'p' + r });
   assert.equal(F.previewFor('orangbaru', occ).room, 41);
   for (const r of ['room-41', 'room-50', 'room-51', 'room-60']) assert.equal(F.mpRealmDikenal(r), r);
-  assert.equal(F.mpRealmDikenal('room-61'), 'yard');
+  assert.equal(F.mpRealmDikenal('room-81'), 'yard'); /* Gedung G & H: room-61..80 kini dikenal */
   assert.ok(pos('yard', -30, 10), 'jalan batu komplek sebelah sah');
   assert.ok(pos('yard', -53.4, 10), 'halaman sah');
   assert.ok(pos('yard', -57, -7.3), 'lorong belakang E sah');
   assert.ok(pos('yard', -57, 27.3), 'lorong belakang F sah');
-  assert.ok(!pos('yard', -70, 10), 'di luar pagar barat baru ditolak (toleransi 1 m)');
-  assert.ok(pos('yard', -69, 10), 'toleransi 1 m di luar batas masih diterima (pola lama)');
+  assert.ok(!pos('yard', -103.5, 10), 'di luar pagar barat baru (x -103) ditolak (toleransi 1 m)');
+  assert.ok(pos('yard', -102.6, 10), 'toleransi 1 m di luar batas masih diterima (pola lama)');
 });
 
 test('Halaman E/F ronde 3+4+5: konstanta halaman tengah — halaman 16 m selebar plaza, cemara di tengah, bangku + planter', () => {
@@ -263,7 +263,7 @@ test('Halaman E/F ronde 5: paving tengah beda motif (ubin hangat), ujung tetap a
 });
 
 test('E&F: kunci KOSANE/KOSANF + pesan penuh E/F', () => {
-  assert.match(HTML, /var KUNCI_KODE_LIST = \['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF'\]/);
+  assert.match(HTML, /var KUNCI_KODE_LIST = \['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF', 'KOSANG', 'KOSANH'\]/);
   assert.match(fungsi('daftarPesan'), /Gedung E penuh/);
   assert.match(fungsi('daftarPesan'), /Gedung F penuh/);
   assert.match(fungsi('daftarPesan'), /Kamar 41–50 terisi semua/);

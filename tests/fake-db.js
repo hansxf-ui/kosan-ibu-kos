@@ -6,11 +6,16 @@
 const crypto = require('node:crypto');
 const { pinHash, normalize } = require('../api/_lib/inti');
 
-function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
+function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, gedungGhBuka = false }) {
+  /* Gedung G & H (1 Des): bendera kosan_config (gedung_gh_open bawaan TERTUTUP) + tiruan CHECK kamar 1..batasKamar di tabel
+     uang/kerja (aturan kapasitas 24 Nov: CHECK yang ketinggalan = galat server 5xx, bukan 400). */
+  const bendera = { gedung_gh_open: !!gedungGhBuka };
+  const cekKamar = (room) => { if (!(Number.isInteger(room) && room >= 1 && room <= batasKamar)) { const e = new Error('new row violates check constraint "room_check"'); e.status = 500; throw e; } };
   /* penghuni: [{ room, name, gender: 'Cewek'|'Cowok', pin }] */
   const lama = penghuni.map((p) => ({ room: p.room, name: p.name, gender: p.gender, pin_hash: pinHash(p.pin), gagal: 0, kunci: 0 }));
   const t = { akun: new Map(), sesi: [], log: [], batas: new Map(), gerbang: new Map(),
     /* Kerja & Belanja — meniru tabel supabase/migrations/20261116_kerja_belanja.sql */
+    absen: new Map(), /* Absen harian — meniru tabel kosan_absen (supabase/migrations/20261201_absen.sql) */
     dompet: new Map(), mutasi: [], pekerjaan: new Map(), shift: [], barang: new Map(), sewa: new Map(),
     /* Arkade Ria — meniru tabel kosan_skor (supabase/migrations/20261126_arkade_skor.sql) */
     skor: new Map(),
@@ -25,6 +30,7 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
     for (const s of t.shift) if (s.room === room && s.nama_norm === nama && s.status === 'aktif' && s.mulai < now - maksDetik * 1000) { s.status = 'kedaluwarsa'; s.selesai = now; }
   }
   function catatMutasi(room, nama, jumlah, jenis, keterangan, saldo) {
+    cekKamar(room);
     t.mutasi.push({ id: ++mutasiId, room, nama_norm: nama, jumlah, jenis, keterangan: String(keterangan || '').slice(0, 80), saldo_sesudah: saldo, dibuat: iso(sekarang()) });
   }
   const iso = (ms) => new Date(ms).toISOString();
@@ -33,7 +39,7 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
   const hapusAttempts = (room) => { for (const p of lama) if (p.room === room) { p.gagal = 0; p.kunci = 0; } };
 
   return {
-    _t: t, _lama: lama, _panggilan: panggilan,
+    _t: t, _lama: lama, _panggilan: panggilan, _bendera: bendera,
     async occupants() { panggilan.push('occupants'); return lama.map((p) => ({ room: p.room, name: p.name })); },
     async loginPin(name, h) {
       panggilan.push('loginPin');
@@ -120,6 +126,34 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
         const lain = key === 'KOSANE' ? [51, 60] : [41, 50];
         const isiLain = lama.filter((x) => x.room >= lain[0] && x.room <= lain[1]).length;
         if (isiLain < 10) tolak(key === 'KOSANE' ? 'Gedung E penuh — kode Gedung F ada di caption video terbaru' : 'Gedung F penuh — kode Gedung E ada di caption video terbaru');
+        tolak('kosan penuh');
+      }
+      lama.push({ room, name: n, gender: a.p_gender, pin_hash: a.p_pin_hash, gagal: 0, kunci: 0 });
+      return room;
+    },
+    /* tiru kosan_register_gh (supabase/migrations/20261201_gedung_g_h.sql; gerbang gedung_gh_open: tertutup = tolak):
+       KOSANG -> kamar kosong terendah 61-70, KOSANH -> 71-80; nama unik di
+       semua kamar; pesan penuh menunjuk gedung lain kalau masih ada kamar. */
+    async registerGh(a) {
+      panggilan.push('registerGh');
+      const tolak = (m) => { const e = new Error(m); e.status = 400; throw e; };
+      if (!bendera.gedung_gh_open) tolak('gedung belum dibuka');
+      const key = String(a.p_key || '').trim().toUpperCase();
+      if (key !== 'KOSANG' && key !== 'KOSANH') tolak('kunci salah');
+      const n = normalize(a.p_name);
+      if (!n || n.length > 30) tolak('nama tidak valid');
+      if (!/^[a-z0-9 _.\-]+$/.test(n) || !/[a-z0-9]/.test(n)) tolak('username tidak valid');
+      if (!['Cewek', 'Cowok'].includes(a.p_gender)) tolak('gender tidak valid');
+      if (!/^[0-9a-f]{8}$/.test(a.p_pin_hash)) tolak('pin tidak valid');
+      if (lama.some((x) => normalize(x.name) === n)) tolak('nama sudah terdaftar');
+      const [lo, hi] = key === 'KOSANG' ? [61, 70] : [71, 80];
+      const terisi = new Set(lama.map((x) => x.room));
+      let room = (a.p_room >= lo && a.p_room <= hi && !terisi.has(a.p_room)) ? a.p_room : 0;
+      for (let r = lo; !room && r <= hi; r++) if (!terisi.has(r)) room = r;
+      if (!room) {
+        const lain = key === 'KOSANG' ? [71, 80] : [61, 70];
+        const isiLain = lama.filter((x) => x.room >= lain[0] && x.room <= lain[1]).length;
+        if (isiLain < 10) tolak(key === 'KOSANG' ? 'Gedung G penuh — kode Gedung H ada di caption video terbaru' : 'Gedung H penuh — kode Gedung G ada di caption video terbaru');
         tolak('kosan penuh');
       }
       lama.push({ room, name: n, gender: a.p_gender, pin_hash: a.p_pin_hash, gagal: 0, kunci: 0 });
@@ -252,6 +286,35 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
       catatMutasi(room, nama, -harga, 'beli', keterangan, saldo - harga);
       return { saldo: saldo - harga };
     },
+    /* ---- Absen harian: tiruan kosan_absen / kosan_absen_baca (atomik: tanpa await di dalam) ---- */
+    async absen({ room, nama, tanggal, hadiah, barang }) {
+      panggilan.push('absen');
+      cekKamar(room);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(tanggal))) raise('tanggal tidak valid');
+      if (tanggal !== new Date(sekarang() + 7 * 3600000).toISOString().slice(0, 10)) raise('tanggal tidak valid'); /* SQL: harus = tanggal WIB database */
+      if (!(Array.isArray(hadiah) && hadiah.length === 7 && hadiah.every((h) => Number.isInteger(h) && h >= 1 && h <= 5000))) raise('hadiah tidak valid');
+      if (!/^[a-z0-9_]{2,30}$/.test(String(barang))) raise('barang tidak valid');
+      const k = kunciP(room, nama), c = t.absen.get(k);
+      let hari = 1;
+      if (c) {
+        if (c.terakhir >= tanggal) raise('sudah_absen');
+        const kemarin = new Date(Date.parse(tanggal + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+        hari = c.terakhir === kemarin && c.beruntun < 7 ? c.beruntun + 1 : 1;
+      }
+      const total = (c ? c.total : 0) + 1;
+      t.absen.set(k, { terakhir: tanggal, beruntun: hari, total });
+      const jumlah = hadiah[hari - 1], saldo = (t.dompet.get(k) || 0) + jumlah;
+      t.dompet.set(k, saldo);
+      catatMutasi(room, nama, jumlah, 'absen', 'Uang jajan absen hari ke-' + hari, saldo);
+      let baru = false;
+      if (hari === 7) { const punya = t.barang.get(k) || new Set(); baru = !punya.has(barang); punya.add(barang); t.barang.set(k, punya); }
+      return { hari, jumlah, saldo, barang_baru: baru, total };
+    },
+    async absenBaca({ room, nama }) {
+      panggilan.push('absenBaca');
+      const c = t.absen.get(kunciP(room, nama));
+      return c ? { terakhir: c.terakhir, beruntun: c.beruntun, total: c.total } : null;
+    },
     async sewaBayar({ room, nama, bulan, jumlah, keterangan }) {
       panggilan.push('sewaBayar');
       if (!(Number.isInteger(jumlah) && jumlah > 0 && jumlah <= 1000000)) raise('jumlah tidak valid');
@@ -267,7 +330,7 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
     /* ---- Arkade Ria: tiruan kosan_skor_kirim / kosan_skor_papan (atomik: tanpa await di dalam) ---- */
     async skorKirim({ room, nama, game, minggu, skor, hadiah }) {
       panggilan.push('skorKirim');
-      if (!(Number.isInteger(room) && room >= 1 && room <= 60)) raise('kamar tidak valid');
+      if (!(Number.isInteger(room) && room >= 1 && room <= 80)) raise('kamar tidak valid');
       if (['capit', 'balap', 'dansa'].indexOf(game) === -1) raise('game tidak valid');
       if (!(Number.isInteger(skor) && skor >= 0 && skor <= 100000)) raise('skor tidak valid');
       const k = kunciP(room, nama) + '|' + game + '|' + minggu;
@@ -306,7 +369,7 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
     async gayaSimpan({ room, nama, dinding, lantai, selimut }) {
       panggilan.push('gayaSimpan');
       if (t.gayaRusak) { const e = new Error('Could not find the function public.kosan_gaya_simpan'); e.status = 404; throw e; }
-      if (!Number.isInteger(room) || room < 1 || room > 60) raise('kamar tidak valid');
+      if (!Number.isInteger(room) || room < 1 || room > 80) raise('kamar tidak valid');
       if (typeof nama !== 'string' || nama.length < 1 || nama.length > 30) raise('nama tidak valid');
       if (!/^d[0-9]{1,2}$/.test(dinding) || !/^l[0-9]{1,2}$/.test(lantai) || !/^s[0-9]{1,2}$/.test(selimut)) raise('pilihan tidak valid');
       (t.gaya || (t.gaya = new Map())).set(kunciP(room, nama), { dinding, lantai, selimut });
@@ -323,7 +386,7 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now() }) {
     async tataSimpan({ room, nama, tata }) {
       panggilan.push('tataSimpan');
       if (t.tataRusak) { const e = new Error('Could not find the function public.kosan_tata_simpan'); e.status = 404; throw e; }
-      if (!Number.isInteger(room) || room < 1 || room > 60) raise('kamar tidak valid');
+      if (!Number.isInteger(room) || room < 1 || room > 80) raise('kamar tidak valid');
       if (typeof nama !== 'string' || nama.length < 1 || nama.length > 30) raise('nama tidak valid');
       const m = t.tata || (t.tata = new Map());
       if (tata === null || tata === undefined) { m.delete(kunciP(room, nama)); return null; }

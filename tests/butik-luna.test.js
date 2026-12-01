@@ -67,7 +67,8 @@ test('10 busana: id cocok CHECK kosan_barang, harga Rp30.000-Rp120.000 terurut n
   }
   assert.equal(K.BUSANA_URUT[0], 'luna_baret'); assert.equal(K.BUSANA.luna_baret.harga, 30000);
   assert.equal(K.BUSANA.luna_jaket.harga, 120000);
-  assert.deepEqual(Object.values(K.BUSANA_SLOT).flat().sort(), ids.slice().sort());
+  assert.deepEqual(Object.values(K.BUSANA_SLOT).flat().filter((id) => !K.BUSANA_HADIAH[id]).sort(), ids.slice().sort()); /* slot juga memuat busana hadiah (jaket absen) — bukan barang butik */
+  assert.deepEqual(Object.values(K.BUSANA_SLOT).flat().filter((id) => K.BUSANA_HADIAH[id]), ['jaket_rajin']);
   assert.deepEqual(Object.keys(K.BUSANA_SLOT), Object.keys(K.BUSANA_KUNCI));
   /* nama tidak menabrak model gratis menu Tampilan */
   const gratis = [].concat(F.GAYA_ATASAN, F.GAYA_BAWAHAN, F.GAYA_ALAS).map((g) => g.nama.toLowerCase());
@@ -82,7 +83,7 @@ test('field multiplayer: jumlah indeks = isi slot; nilai asing ditolak (-1); kli
   for (const x of [null, {}, { bAtasan: 3, bBawahan: 1, bAlas: 0, bTopi: 0, bTas: 0 }, { bAtasan: 4, bTopi: 1, bTas: '0', bAlas: 1.5, bBawahan: -1 }]) assert.deepEqual(F.busanaBaca(x), F.mpBacaBusana(x), 'pembaca avatar = pembaca pesan');
   assert.deepEqual(F.mpBacaBusana(null), { bAtasan: -1, bBawahan: -1, bAlas: -1, bTopi: -1, bTas: -1 });
   assert.deepEqual(F.mpBacaBusana({ bAtasan: 3, bBawahan: 1, bAlas: 0, bTopi: 0, bTas: 0 }), { bAtasan: 3, bBawahan: 1, bAlas: 0, bTopi: 0, bTas: 0 });
-  for (const x of [4, -1, 1.5, '1', null, NaN, Infinity, true, [0], {}]) assert.equal(F.mpBacaBusana({ bAtasan: x }).bAtasan, -1, String(x));
+  for (const x of [5, -1, 1.5, '1', null, NaN, Infinity, true, [0], {}]) assert.equal(F.mpBacaBusana({ bAtasan: x }).bAtasan, -1, String(x));
   assert.equal(F.mpBacaBusana({ bTopi: 1 }).bTopi, -1); assert.equal(F.mpBacaBusana({ bTas: 1 }).bTas, -1); assert.equal(F.mpBacaBusana({ bBawahan: 2 }).bBawahan, -1);
   assert.deepEqual(F.mpPasangBusana({ a: 1 }, { bAtasan: 0, bTas: 9, bAlas: -1 }), { a: 1, bAtasan: 0 });
   assert.ok(F.mpBusanaSama({ bAtasan: 1 }, { bAtasan: 1, bTas: 5 })); assert.ok(!F.mpBusanaSama({ bAtasan: 1 }, { bAtasan: 2 })); assert.ok(F.mpBusanaSama(null, {}));

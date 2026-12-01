@@ -95,6 +95,9 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
     /* Gedung E & F (Opsi D, 17 Nov): RPC BARU kosan_register_ef untuk kunci
        KOSANE (K41-50) / KOSANF (K51-60) — supabase/migrations/20261117_gedung_e_f.sql. */
     registerEf: (args) => rpc('kosan_register_ef', args),
+    /* Gedung G & H (1 Des): RPC BARU kosan_register_gh untuk kunci KOSANG (K61-70) / KOSANH (K71-80),
+       dikunci bendera gedung_gh_open — supabase/migrations/20261201_gedung_g_h.sql. */
+    registerGh: (args) => rpc('kosan_register_gh', args),
     sesiBuat: async (row) => {
       const r = await panggil('kosan_sesi', { method: 'POST', body: row, prefer: 'return=representation' });
       return r && r[0];
@@ -128,6 +131,10 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
       p_skor: uang(a.skor), p_hadiah: a.hadiah ? kode(a.hadiah) : null }),
     skorPapan: async (a) => (await rpc('kosan_skor_papan', { p_minggu: tanggal(a.minggu), p_batas: uang(a.batas) })) || [],
     /* ---- Warna Kamar (26 Nov): fungsi SQL supabase/migrations/20261127_warna_kamar.sql ---- */
+    /* ---- Absen harian (1 Des): fungsi SQL atomik supabase/migrations/20261201_absen.sql ---- */
+    absen: async (a) => rpc('kosan_absen', { p_room: angka(a.room), p_nama: nama(a.nama), p_tanggal: tanggal(a.tanggal),
+      p_hadiah: (Array.isArray(a.hadiah) ? a.hadiah : []).map(uang), p_barang: kode(a.barang) }),
+    absenBaca: async (a) => (await rpc('kosan_absen_baca', { p_room: angka(a.room), p_nama: nama(a.nama) })) || null,
     gayaBaca: async (a) => (await rpc('kosan_gaya_baca', { p_room: angka(a.room), p_nama: nama(a.nama) })) || null,
     gayaSimpan: async (a) => rpc('kosan_gaya_simpan', { p_room: angka(a.room), p_nama: nama(a.nama), p_dinding: kode(a.dinding), p_lantai: kode(a.lantai), p_selimut: kode(a.selimut) }),
     /* Tata Kamar (supabase/migrations/20261127_tata_kamar.sql) — tata null = hapus baris (balikin ke awal) */

@@ -83,7 +83,7 @@ test('rapihin: 2 pohon pindah membingkai jalur gerbang; pohon lain + gazebo + je
   /* gedung + halaman + jumlah kamar tidak berubah */
   assert.deepEqual(F.BUILDING_C, { minX: -14.4, maxX: 12.4, minZ: 18.6, maxZ: 27 });
   assert.deepEqual(F.BUILDING_D, { minX: 17.6, maxX: 44.4, minZ: 18.6, maxZ: 27 });
-  assert.equal(F.JUMLAH_KAMAR, 60);
+  assert.equal(F.JUMLAH_KAMAR, 80);
   assert.equal(F.YARD.maxZ, 28);
 });
 

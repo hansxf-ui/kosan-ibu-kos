@@ -551,14 +551,14 @@ test('C&D: Gedung C penuh -> pesan menunjuk Gedung D; C + D penuh -> kosan penuh
   assert.equal(c.status, 400); assert.match(c.body.pesan, /nama sudah terdaftar/);
 });
 
-test('C&D: masuk kamar K21-K40 untuk penghuninya sendiri; kamar 41 (milik orang lain) 403, kamar 61 / 0 ditolak 400', async () => {
+test('C&D: masuk kamar K21-K40 untuk penghuninya sendiri; kamar 41 (milik orang lain) 403, kamar 81 / 0 ditolak 400', async () => {
   const { app } = siapkan();
   const r = await app.daftar(post(daftarBody({ username: 'cici', kunci: 'KOSANC' })));
   const tok = tokenDari(r);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 21, pin: '975310' }), tok))).status, 200);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 22, pin: '975310' }), tok))).status, 403);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 41, pin: '975310' }), tok))).status, 403);
-  assert.equal((await app.kamarMasuk(denganCookie(post({ room: 61, pin: '975310' }), tok))).status, 400);
+  assert.equal((await app.kamarMasuk(denganCookie(post({ room: 81, pin: '975310' }), tok))).status, 400);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 0, pin: '975310' }), tok))).status, 400);
 });
 
@@ -602,14 +602,14 @@ test('E&F: Gedung E penuh -> pesan menunjuk Gedung F; E + F penuh -> kosan penuh
   assert.equal(b.status, 400); assert.match(b.body.pesan, /kosan penuh/);
 });
 
-test('E&F: masuk kamar K41-K60 untuk penghuninya sendiri; kamar 61 / 0 ditolak 400', async () => {
+test('E&F: masuk kamar K41-K60 untuk penghuninya sendiri; kamar 81 / 0 ditolak 400', async () => {
   const { app } = siapkan();
   const r = await app.daftar(post(daftarBody({ username: 'eko', kunci: 'KOSANE' })));
   const tok = tokenDari(r);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 41, pin: '975310' }), tok))).status, 200);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 42, pin: '975310' }), tok))).status, 403);
   assert.equal((await app.kamarMasuk(denganCookie(post({ room: 51, pin: '975310' }), tok))).status, 403);
-  assert.equal((await app.kamarMasuk(denganCookie(post({ room: 61, pin: '975310' }), tok))).status, 400);
+  assert.equal((await app.kamarMasuk(denganCookie(post({ room: 81, pin: '975310' }), tok))).status, 400);
 });
 
 test('E&F: db.js memanggil rpc/kosan_register_ef; migrasi tidak menyentuh kosan_register / kosan_register_cd / data penghuni', async () => {

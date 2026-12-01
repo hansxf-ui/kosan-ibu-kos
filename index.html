@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-visual">
 <title>Kosan Ibu Kos — Jalan-jalan</title>
-<meta name="description" content="Jalan-jalan di Kosan Ibu Kos: 6 gedung 2 lantai, 60 kamar, ruang tamu + WiFi. Ketik namamu, lihat preview kamarmu.">
+<meta name="description" content="Jalan-jalan di Kosan Ibu Kos: 8 gedung 2 lantai, 80 kamar, ruang tamu + WiFi. Ketik namamu, lihat preview kamarmu.">
 <meta name="theme-color" content="#2E7FD6">
 <!-- Ronde 41 — game jadi halaman utama (sampul dihapus): og tags dipindah dari
      sampul biar preview link saat dishare tetap bagus. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kosan Ibu Kos — Jalan-jalan di Kosan 3D">
-<meta property="og:description" content="60 kamar, 1 Ibu Kos, 0 ampun buat yang telat bayar. Ketik namamu, lihat preview kamarmu, jalan-jalan di kosan 3D.">
+<meta property="og:description" content="80 kamar, 1 Ibu Kos, 0 ampun buat yang telat bayar. Ketik namamu, lihat preview kamarmu, jalan-jalan di kosan 3D.">
 <meta property="og:image" content="https://kosan-ibu-kos.vercel.app/assets/og.jpg?v=20261116">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1048,6 +1048,107 @@
      Bukan kartu putih + judul biru: pita gradien + avatar bulat besar
      menumpang pita + nama di tengah + pil kamar + baris berikon.
      Font + palet tetap palet game.) */
+  /* Absen harian ke Ibu Kos (1 Des) — kartu tengah layar: pita hangat + 7 kotak hari + hadiah hari ke-7.
+     Bukan panel datar: cap jatuh, koin terbang, kotak hari ini berdenyut, hadiah berkilau. Font + palet game. */
+  #absenOverlay { position: fixed; inset: 0; z-index: 41; display: none; align-items: center; justify-content: center; padding: 14px;
+    background: radial-gradient(120% 90% at 50% 30%, rgba(20, 52, 96, .5), rgba(8, 22, 44, .72)); }
+  #absenOverlay.open { display: flex; }
+  #absenOverlay.open #absenCard { animation: kbMuncul .26s cubic-bezier(.2,.8,.2,1); }
+  #absenCard { position: relative; box-sizing: border-box; width: 100%; max-width: 348px; max-height: calc(100dvh - 28px); overflow-y: auto; overflow-x: hidden;
+    background: #fffdf8; border-radius: 24px; box-shadow: 0 14px 44px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.8); color: var(--kb-teks); }
+  .absen-pita { position: relative; padding: 14px 16px 30px; color: #fff; overflow: hidden;
+    background: linear-gradient(135deg, #1B5FA8 0%, #2E7FD6 58%, #58a6f0 100%); }
+  .absen-pita::before { content: ''; position: absolute; inset: 0; opacity: .16; pointer-events: none;
+    background-image: radial-gradient(circle at 12px 12px, #fff 2.2px, transparent 2.6px), radial-gradient(circle at 0 0, #fff 1.2px, transparent 1.6px);
+    background-size: 24px 24px, 12px 12px; animation: absenBatik 14s linear infinite; }
+  @keyframes absenBatik { to { background-position: 48px 24px, 24px 12px; } }
+  .absen-pita h2 { position: relative; margin: 0 38px 0 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 21px; line-height: 1.15; }
+  .absen-pita p { position: relative; margin: 2px 38px 0 0; font-size: 12.5px; font-weight: 700; opacity: .95; line-height: 1.35; }
+  #absenClose { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; border: none; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.22); color: #fff; }
+  #absenClose svg { width: 16px; height: 16px; }
+  .absen-ibu { position: relative; display: flex; gap: 10px; align-items: flex-end; margin: -22px 14px 0; }
+  .absen-ibu svg { flex: 0 0 62px; width: 62px; height: 62px; border-radius: 50%; background: #ffe9c7; box-shadow: 0 0 0 4px #fffdf8, 0 3px 10px rgba(0,0,0,.2);
+    animation: absenAngguk 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes absenAngguk { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-1px); } }
+  .absen-kata { position: relative; flex: 1; min-width: 0; margin-bottom: 6px; padding: 8px 11px; border-radius: 14px 14px 14px 4px; background: #fff3d6;
+    font-size: 12.5px; font-weight: 800; color: #5a3d08; line-height: 1.35; box-shadow: inset 0 0 0 1.5px #f3d79a; }
+  .absen-runtun { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 16px 0; font-size: 12px; font-weight: 800; color: var(--kb-teks-2); }
+  .absen-runtun b { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 15px; color: #c2410c; }
+  .absen-runtun .absen-api { display: inline-block; animation: absenApi 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes absenApi { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.18) rotate(5deg); } }
+  .absen-kisi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 8px 14px 0; }
+  .absen-hari { position: relative; box-sizing: border-box; min-width: 0; padding: 7px 2px 6px; border-radius: 14px; text-align: center; overflow: hidden;
+    background: var(--kb-isi); box-shadow: inset 0 0 0 1.5px var(--kb-garis); }
+  .absen-hari small { display: block; font-size: 10px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; color: #7b8da3; }
+  .absen-hari .absen-koin { display: block; width: 26px; height: 26px; margin: 3px auto 2px; }
+  .absen-hari b { display: block; font-size: 11.5px; font-weight: 900; color: #1d6b3a; white-space: nowrap; }
+  .absen-hari.sudah { background: #eaf7ee; box-shadow: inset 0 0 0 1.5px #9fd6b4; }
+  .absen-hari.sudah small, .absen-hari.sudah b { color: #2f7d4c; }
+  .absen-hari.kini { background: #fff7e0; box-shadow: inset 0 0 0 2.5px #f5a524, 0 4px 12px rgba(245,165,36,.35); animation: absenDenyut 1.5s ease-in-out infinite; }
+  .absen-hari.kini small { color: #b45309; }
+  @keyframes absenDenyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+  .absen-hari .absen-cap { position: absolute; left: 0; right: 0; top: 23px; height: 34px; display: flex; align-items: center; justify-content: center; pointer-events: none; } /* tepat di atas koin (bukan di tengah kotak: menimpa nominal) */
+  .absen-hari.h7 { overflow: visible; }
+  .absen-hari.h7 .absen-cap { left: auto; right: -7px; top: -9px; height: 28px; width: 28px; z-index: 2; } /* hari ke-7: di pojok, nama barang tetap terbaca */
+  .absen-hari.h7 .absen-cap svg { width: 26px; height: 26px; }
+  .absen-hari .absen-cap svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
+  .absen-hari.baru .absen-cap svg { animation: absenCap .5s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes absenCap { from { transform: scale(2.6) rotate(-24deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+  .absen-hari.sudah .absen-koin, .absen-hari.sudah b { opacity: .38; }
+  .absen-hari.h7 { grid-column: span 2; display: flex; align-items: center; gap: 6px; padding: 6px 8px; text-align: left;
+    background: linear-gradient(135deg, #fff1cf, #ffe2a6); box-shadow: inset 0 0 0 1.5px #f0c060; }
+  .absen-hari.h7.kini { box-shadow: inset 0 0 0 2.5px #f5a524, 0 4px 14px rgba(245,165,36,.45); }
+  .absen-hari.h7.sudah { background: #eaf7ee; box-shadow: inset 0 0 0 1.5px #9fd6b4; }
+  .absen-hari.h7::after { content: ''; position: absolute; top: -30%; bottom: -30%; width: 34%; left: -50%; transform: skewX(-20deg); pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: absenKilau 2.8s ease-in-out infinite; }
+  @keyframes absenKilau { 0%, 55% { left: -50%; } 100% { left: 130%; } }
+  .absen-hari.h7 .absen-gambar { flex: 0 0 54px; width: 54px; height: 54px; object-fit: contain; animation: absenGoyang 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+  @keyframes absenGoyang { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-2px); } }
+  .absen-hari.h7 .absen-isi7 { flex: 1; min-width: 0; }
+  .absen-hari.h7 small { color: #b45309; }
+  .absen-hari.h7 em { display: block; font-style: normal; font-size: 11.5px; font-weight: 900; color: #7c2d12; line-height: 1.15; }
+  .absen-hari.h7 b { font-size: 11px; }
+  .absen-bawah { padding: 10px 14px 14px; }
+  #absenPakai { display: block; width: 100%; margin-top: 9px; border: none; border-radius: 14px; padding: 10px; cursor: pointer; color: #fff; font: inherit; font-weight: 900; font-size: 14px;
+    background: linear-gradient(180deg, #c8323f, #a3202f); box-shadow: 0 4px 0 #7c1422, 0 8px 16px rgba(124,20,34,.3); animation: kbMuncul .3s cubic-bezier(.2,.8,.2,1); }
+  #absenPakai:active { transform: translateY(3px); box-shadow: 0 1px 0 #7c1422; }
+  #absenTombol { display: block; width: 100%; border: none; border-radius: 14px; padding: 12px 10px; cursor: pointer; color: #fff;
+    font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 17px; font-weight: 800; line-height: 1.1;
+    background: linear-gradient(180deg, #34b36b, #1f8f4f); box-shadow: 0 4px 0 #166a3a, 0 8px 16px rgba(22,106,58,.3); }
+  #absenTombol:active { transform: translateY(3px); box-shadow: 0 1px 0 #166a3a; }
+  #absenTombol.netral { background: linear-gradient(180deg, #4b93e0, #1B5FA8); box-shadow: 0 4px 0 #134a85, 0 8px 16px rgba(19,74,133,.3); }
+  #absenTombol:disabled { opacity: .65; cursor: default; }
+  .absen-catatan { margin: 8px 2px 0; font-size: 11px; font-weight: 700; color: #7b8da3; text-align: center; line-height: 1.4; }
+  .absen-terbang { position: absolute; left: 50%; bottom: 64px; width: 22px; height: 22px; margin-left: -11px; pointer-events: none; z-index: 3;
+    animation: absenTerbang .9s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes absenTerbang { from { transform: translate(0, 0) scale(.6) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); opacity: 0; } }
+  @media (max-height: 560px) { .absen-ibu svg { flex-basis: 48px; width: 48px; height: 48px; } .absen-pita { padding-bottom: 24px; } .absen-hari .absen-koin { width: 20px; height: 20px; } .absen-hari.h7 .absen-gambar { flex-basis: 42px; width: 42px; height: 42px; } }
+  @media (prefers-reduced-motion: reduce) { #absenOverlay *, #langkahKartu * { animation: none !important; } }
+  /* Tiga langkah pertama penghuni baru (1 Des) — pil kecil di bawah HUD, bisa dibuka + ditutup; hilang sendiri sesudah 3 langkah. */
+  #langkahKartu { position: fixed; left: 10px; top: calc(98px + env(safe-area-inset-top, 0px)); z-index: 12; display: none; box-sizing: border-box; max-width: min(250px, calc(100vw - 20px));
+    background: rgba(255,255,255,.96); color: var(--kb-teks); border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.8); }
+  #langkahKartu.open { display: block; animation: kbMuncul .22s ease-out; }
+  #langkahKepala { display: flex; align-items: center; gap: 7px; width: 100%; border: none; background: none; cursor: pointer; padding: 7px 34px 7px 10px; text-align: left; color: inherit; font: inherit; }
+  #langkahKepala .langkah-titik { display: flex; gap: 3px; flex: 0 0 auto; }
+  #langkahKepala .langkah-titik i { width: 9px; height: 9px; border-radius: 50%; background: #d5dfeb; }
+  #langkahKepala .langkah-titik i.ok { background: #2fa866; }
+  #langkahKepala .langkah-titik i.kini { background: #f5a524; animation: absenDenyut 1.2s ease-in-out infinite; }
+  #langkahKepala span { min-width: 0; font-size: 12px; font-weight: 800; line-height: 1.25; }
+  #langkahKepala span small { display: block; font-size: 10px; font-weight: 900; color: #7b8da3; text-transform: uppercase; letter-spacing: .4px; }
+  #langkahTutup { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border: none; border-radius: 50%; background: var(--kb-isi); color: var(--kb-teks-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; }
+  #langkahTutup svg { width: 12px; height: 12px; }
+  #langkahDaftar { display: none; list-style: none; margin: 0; padding: 0 8px 8px; }
+  #langkahKartu.lebar #langkahDaftar { display: block; }
+  #langkahDaftar li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--kb-teks-2); line-height: 1.3; }
+  #langkahDaftar li b { display: block; color: var(--kb-teks); font-weight: 900; }
+  #langkahDaftar li .langkah-no { flex: 0 0 20px; height: 20px; border-radius: 50%; background: #d5dfeb; color: #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  #langkahDaftar li.ok .langkah-no { background: #2fa866; }
+  #langkahDaftar li.ok b { text-decoration: line-through; color: #7b8da3; }
+  #langkahDaftar li.kini { background: #fff7e0; cursor: pointer; }
+  #langkahDaftar li.kini .langkah-no { background: #f5a524; }
+  body.card-open #langkahKartu, body.absen-open #langkahKartu { display: none; }
   #profilOverlay { position: fixed; inset: 0; z-index: 40; display: none;
     align-items: center; justify-content: center; padding: 16px;
     background: rgba(10, 30, 60, .55); }
@@ -1789,6 +1890,19 @@
   #rupaLunaDeret button img { width: 38px; height: 38px; object-fit: contain; pointer-events: none; }
   #rupaLunaDeret button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   #rupaLunaDeret button[aria-pressed="true"] { background: #fbeee0; color: #6a1a27; box-shadow: inset 0 0 0 2px #b5803a; }
+  /* panel Tampilan: bagian Hadiah (Jaket Penghuni Rajin dari absen 7 hari) */
+  #rupaHadiah[hidden] { display: none; }
+  #rupaHadiahDeret { display: flex; gap: 6px; padding: 2px 2px 4px; }
+  #rupaHadiahDeret button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 5px 10px 5px 6px; border: none; border-radius: 14px; cursor: pointer; text-align: left;
+    background: linear-gradient(135deg, #fff6e2, #fde9c4); color: #5a1320; font-family: 'Nunito', sans-serif; box-shadow: inset 0 0 0 1.5px #ecc98a; }
+  #rupaHadiahDeret button img { flex: none; width: 50px; height: 50px; object-fit: contain; pointer-events: none; }
+  #rupaHadiahDeret button span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  #rupaHadiahDeret button b { font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rupaHadiahDeret button small { font-size: 10.5px; font-weight: 800; color: #9a5a22; }
+  #rupaHadiahDeret button[aria-pressed="true"] { background: linear-gradient(135deg, #c8323f, #a3202f); color: #fff; box-shadow: inset 0 0 0 2px #f0b93a; }
+  #rupaHadiahDeret button[aria-pressed="true"] small { color: #ffe2a8; }
+  .rupa-label .hadiah-tanda { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: #a3202f; color: #ffe2a8; font-size: 10px; letter-spacing: .02em; }
+  @media (max-height: 500px) and (orientation: landscape) { #rupaHadiahDeret button img { width: 36px; height: 36px; } }
   .rupa-label .luna-tanda { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: #6a1a27; color: #f6dfa4; font-size: 10px; letter-spacing: .02em; }
   @media (max-height: 500px) and (orientation: landscape) { #rupaLunaDeret button { width: 60px; height: 50px; } #rupaLunaDeret button img { width: 30px; height: 30px; } }
 </style>
@@ -1861,7 +1975,7 @@
 <div class="hud" id="topbar">
   <div id="hud-title">
     <h1><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Kosan Ibu Kos <span class="h1-sub">— Jalan-jalan</span></h1>
-    <p id="roomCount">60 kamar · 50 kosong</p>
+    <p id="roomCount">80 kamar · 70 kosong</p>
     <p id="whoami"></p>
   </div>
   <div id="topbtns">
@@ -2087,6 +2201,10 @@
     <p class="rupa-label"><span class="luna-tanda">Maison Luna</span>Busana butik punyamu — ketuk buat pakai / lepas</p>
     <div id="rupaLunaDeret" role="group" aria-label="Busana Maison Luna punyamu"></div>
   </div>
+  <div id="rupaHadiah" hidden>
+    <p class="rupa-label"><span class="hadiah-tanda">Hadiah</span>Dari absen 7 hari beruntun — nggak dijual di toko mana pun</p>
+    <div id="rupaHadiahDeret" role="group" aria-label="Busana hadiah punyamu"></div>
+  </div>
   <p class="rupa-note">Tersimpan di HP ini. Pemain lain langsung melihat tampilan barumu.</p>
   <button id="rupaSelesai" type="button">Selesai</button>
 </div>
@@ -2108,6 +2226,12 @@
 <!-- Kerja & Belanja — panel selama shift (isi per pekerjaan, di-render kerjaRender) + pita ronda malam -->
 <div id="kerjaPanel" role="dialog" aria-modal="false" aria-label="Sedang bekerja"></div>
 <!-- Kartu profil (18 Nov — gaya SENDIRI, beda dari KTA/room card: pita gradien + avatar menumpang + pil kamar). -->
+<!-- Absen harian ke Ibu Kos (1 Des) — isi di-render absenRender() dari field `absen` di /api/dompet (penghuni saja; hari + hadiah dihitung server) -->
+<div id="absenOverlay" role="dialog" aria-modal="true" aria-labelledby="absenJudul">
+  <div id="absenCard"></div>
+</div>
+<!-- Tiga langkah pertama penghuni baru (1 Des) — di-render langkahRender() dari data dompet yang ada (tanpa data server baru) -->
+<div id="langkahKartu" aria-live="polite"></div>
 <div id="profilOverlay">
   <div id="profilCard">
     <div class="profil-head"></div>
@@ -2334,7 +2458,7 @@ function makeId(nama, room) {
   while (clean.length < 4) clean += 'X';
   return 'KOSAN-' + String(room).padStart(2, '0') + '-' + clean;
 }
-var JUMLAH_KAMAR = 60; /* Gedung E & F (Opsi D, 17 Nov): A K1-10, B K11-20, C K21-30, D K31-40, E K41-50, F K51-60 */
+var JUMLAH_KAMAR = 80; /* Gedung G & H (1 Des): G K61-70, H K71-80 — Gedung E & F (Opsi D, 17 Nov): A K1-10, B K11-20, C K21-30, D K31-40, E K41-50, F K51-60 */
 function previewFor(nama, occupants) {
   var occ = occupants || OCCUPANTS || [];
   var key = normalize(nama);
@@ -2359,7 +2483,7 @@ function previewFor(nama, occupants) {
 
 /* Batas jalan avatar (halaman berpagar) + tabrakan gedung/meja.
    Murni matematika — bisa diuji di node tanpa WebGL. */
-var YARD = { minX: -68.4, maxX: 46, minZ: -17, maxZ: 28 }; /* Gedung E & F (Opsi D, 17 Nov): minX -19 -> -58,4 (komplek sebelah di barat); pagar barat baru x=-59,4 (konvensi pagar 1 m di luar batas). Revisi 17 Nov: minX -58,4 -> -68,4 (jalan 9->20 m, gedung geser 10 m ke barat; minX = muka barat koridor tangga E/F — avatar di koridor dijepit ke batas YARD, jadi minX HARUS di muka koridor, bukan di muka gedung). Ronde 61 — Gedung B: halaman diperlebar ke timur. Gedung C & D (15 Nov): maxZ 17 -> 28 (brief 27): butuh lorong 0,6 m di BELAKANG C/D (z 27,4..28) — tanpa itu pintu naik tangga D (z 26,1..26,6, x 44,4..45,6) terkurung (dinding D + kolong tangga + batas halaman). Pagar selatan z=29 (konvensi pagar 1 m di luar batas). */
+var YARD = { minX: -102, maxX: 46, minZ: -17, maxZ: 28 }; /* Gedung E & F (Opsi D, 17 Nov): minX -19 -> -58,4 (komplek sebelah di barat); pagar barat baru x=-59,4 (konvensi pagar 1 m di luar batas). Revisi 17 Nov: minX -58,4 -> -68,4 (jalan 9->20 m, gedung geser 10 m ke barat; minX = muka barat koridor tangga E/F — avatar di koridor dijepit ke batas YARD, jadi minX HARUS di muka koridor, bukan di muka gedung). Ronde 61 — Gedung B: halaman diperlebar ke timur. Gedung C & D (15 Nov): maxZ 17 -> 28 (brief 27): butuh lorong 0,6 m di BELAKANG C/D (z 27,4..28) — tanpa itu pintu naik tangga D (z 26,1..26,6, x 44,4..45,6) terkurung (dinding D + kolong tangga + batas halaman). Pagar selatan z=29 (konvensi pagar 1 m di luar batas). */
 var BUILDING = { minX: -14.4, maxX: 12.4, minZ: -14.4, maxZ: -5.4 }; /* Fase 1 Task 1: dinding barat baru x=-14 (dilebarin ke barat) */
 var BUILDING_B = { minX: 17.6, maxX: 44.4, minZ: -14.4, maxZ: -5.4 }; /* Fase 1 Task 2: dinding timur baru x=44 (dilebarin ke timur) */ /* Ronde 61 — Gedung B (kembaran Gedung A, offset x=+30) */
 /* Gedung C & D (15 Nov, posisi disetujui Ryan): CERMINAN TEPAT A/B terhadap
@@ -2375,6 +2499,11 @@ var BUILDING_D = { minX: 17.6, maxX: 44.4, minZ: 18.6, maxZ: 27 }; /* K31-K40 */
    saling berhadapan lewat plaza. Tangga keduanya di sisi BARAT (cermin A/C). */
 var BUILDING_E = { minX: -66.8, maxX: -40, minZ: -7, maxZ: 2 }; /* K41-K50 */
 var BUILDING_F = { minX: -66.8, maxX: -40, minZ: 18, maxZ: 27 }; /* K51-K60 */
+/* Gedung G & H (1 Des — "20 kamar di barat"): KLON E/F digeser 33,6 m ke barat (gang 5,2 m di antara
+   tangga E/F dan muka timur G/H). G muka selatan, H muka utara, halaman sendiri z 2..18; tangga di barat.
+   YARD.minX -102 = muka barat koridor tangga G/H; pagar barat x -103. */
+var BUILDING_G = { minX: -100.4, maxX: -73.6, minZ: -7, maxZ: 2 }; /* K61-K70 */
+var BUILDING_H = { minX: -100.4, maxX: -73.6, minZ: 18, maxZ: 27 }; /* K71-K80 */
 var CERMIN_CD_Z = 12.6; /* z' = 12,6 - z (A/B -> C/D) */
 /* (TABLE_BOX meja teras DICABUT — Halaman modern 15 Nov: mejanya sudah dihapus
    bersama teras luar (vonis Ryan 06:16) tapi kotaknya masih menahan avatar di
@@ -2411,7 +2540,9 @@ var STAIR_SOLIDS = [
      (dari lorong belakang selatan). Kotak solid = bagian ramp di bawah
      kepala (y < 2,64): E sampai z -1,6, F dari z 21,6. */
   { minX: -68.4, maxX: -66.8, minZ: -6.1, maxZ: -1.6 }, /* koridor E */
-  { minX: -68.4, maxX: -66.8, minZ: 21.6, maxZ: 26.1 } /* koridor F */
+  { minX: -68.4, maxX: -66.8, minZ: 21.6, maxZ: 26.1 }, /* koridor F */
+  { minX: -102, maxX: -100.4, minZ: -6.1, maxZ: -1.6 }, /* koridor G (Gedung G & H, 1 Des: E/F geser -33,6) */
+  { minX: -102, maxX: -100.4, minZ: 21.6, maxZ: 26.1 } /* koridor H */
 ];
 /* Fase 0 (Masterplan Kosan Modern) — kotak padat bedeng lapangan
    (4 segmen; dipakai loop resolveAABB di cabang halaman). */
@@ -2451,6 +2582,20 @@ var PLAZA_SOLIDS = [
   { minX: -40.55, maxX: -40.25, minZ: 2.45, maxZ: 2.75 },
   { minX: -66.55, maxX: -66.25, minZ: 17.25, maxZ: 17.55 },
   { minX: -40.55, maxX: -40.25, minZ: 17.25, maxZ: 17.55 },
+  /* Gedung G & H (1 Des) — kolom kanopi (E/F geser -33,6) + isi Halaman Barat */
+  { minX: -100.15, maxX: -99.85, minZ: 2.45, maxZ: 2.75 },
+  { minX: -74.15, maxX: -73.85, minZ: 2.45, maxZ: 2.75 },
+  { minX: -100.15, maxX: -99.85, minZ: 17.25, maxZ: 17.55 },
+  { minX: -74.15, maxX: -73.85, minZ: 17.25, maxZ: 17.55 },
+  { minX: -89.0, maxX: -85.0, minZ: 8.0, maxZ: 12.0 }, /* bangku lingkar + pohon peneduh (pusat -87, 10; r 1,95) */
+  { minX: -90.4, maxX: -88.6, minZ: 3.22, maxZ: 3.75 }, /* bangku utara (-89,5, 3,5) */
+  { minX: -85.4, maxX: -83.6, minZ: 16.22, maxZ: 16.75 }, /* bangku selatan (-84,5, 16,5) */
+  { minX: -75.45, maxX: -74.55, minZ: 3.05, maxZ: 3.95 }, /* planter timur laut (-75, 3,5) */
+  { minX: -99.45, maxX: -98.55, minZ: 16.05, maxZ: 16.95 }, /* planter barat daya (-99, 16,5) */
+  { minX: -94.65, maxX: -94.35, minZ: 5.85, maxZ: 6.15 }, { minX: -79.65, maxX: -79.35, minZ: 5.85, maxZ: 6.15 }, /* 4 lampu tiang halaman */
+  { minX: -94.65, maxX: -94.35, minZ: 13.85, maxZ: 14.15 }, { minX: -79.65, maxX: -79.35, minZ: 13.85, maxZ: 14.15 },
+  { minX: -70.6, maxX: -69.8, minZ: 2.0, maxZ: 8.15 }, /* gapura Halaman Barat: planter pagar tanaman utara + pilar (celah z 8,15..11,85) */
+  { minX: -70.6, maxX: -69.8, minZ: 11.85, maxZ: 18.0 }, /* planter selatan + pilar */
   /* Pagar barat LAMA (Opsi D) — padat kecuali celah z 8..12 (tanpa ini avatar
      menembus pagar karena YARD kini meluas ke barat; avatar di tepi celah
      didorong masuk celah oleh sumbu penetrasi terkecil). */
@@ -2587,6 +2732,25 @@ var HALAMAN_EF_PLANTER = [
   { x: -65.4, z: 3.5 }, /* barat laut (celah antar-pintu) */
   { x: -41.4, z: 16.5 } /* tenggara (celah antar-pintu) */
 ];
+/* Gedung G & H (1 Des) — Halaman Barat: di antara G & H (26,8 x 16 m, sama luas dengan halaman E/F) tapi
+   DIBUAT BEDA: pohon peneduh di bangku lingkar (bukan cemara), paving tengah bertint sejuk, 4 lampu tiang,
+   gapura + pagar tanaman di gang penghubung x -70,2. Pintu G/H di x -97/-92/-87/-82/-77. */
+var HALAMAN_GH = { minX: -100.4, maxX: -73.6, minZ: 2, maxZ: 18 };
+var HALAMAN_GH_PUSAT = { x: -87, z: 10, r: 1.95 };
+var HALAMAN_GH_BANGKU = [{ x: -89.5, z: 3.5, hadap: 'selatan' }, { x: -84.5, z: 16.5, hadap: 'utara' }];
+var HALAMAN_GH_PLANTER = [{ x: -75, z: 3.5 }, { x: -99, z: 16.5 }];
+var HALAMAN_GH_LAMPU = [[-94.5, 6], [-79.5, 6], [-94.5, 14], [-79.5, 14]];
+var GAPURA_GH_X = -70.2;
+/* Titik muncul PENGHUNI = halaman depan gedungnya sendiri (tamu tetap di (0,12)). Tiap titik: di tanah, bebas tabrakan
+   (ruang bebas >= 1,5 m terhadap gedung, kolong tangga, PLAZA_SOLIDS) — dijaga tes tests/muncul-gedung.test.js.
+   rot = hadap avatar KE gedungnya (PI = utara, 0 = selatan); yaw = kamera di belakang avatar, gedung di depan. */
+var SPAWN_GEDUNG = {
+  A: { x: -0.9, z: -3.6, rot: Math.PI, yaw: 0 }, B: { x: 31.1, z: -3.6, rot: Math.PI, yaw: 0 },
+  C: { x: -9.4, z: 16.0, rot: 0, yaw: Math.PI }, D: { x: 36.1, z: 15.6, rot: 0, yaw: Math.PI },
+  E: { x: -60.8, z: 4.8, rot: Math.PI, yaw: 0 }, F: { x: -60.8, z: 14.8, rot: 0, yaw: Math.PI },
+  G: { x: -97.4, z: 4.8, rot: Math.PI, yaw: 0 }, H: { x: -96.9, z: 15.0, rot: 0, yaw: Math.PI }
+};
+function spawnGedung(room) { var g = gedungDariKamar(room); return g ? SPAWN_GEDUNG[g] : null; }
 /* Ronde 8 (18 Nov — Ryan 18:03 "gas favoritlu, buat yang bagus, detailnya
    bagus"): TAMAN di strip UTARA jalan akses (x -40..-20, z -17..8) +
    LAPANGAN BULUTANGKIS di strip SELATAN (x -40..-20, z 12..28).
@@ -2631,7 +2795,7 @@ function collideBuilding(x, z) {
   }
   /* Gedung C & D (15 Nov) — cek ketiga + keempat, pola sama (nilai A/B tidak berubah). */
   /* Gedung E & F (Opsi D, 17 Nov) — cek kelima + keenam, pola sama. */
-  [BUILDING_C, BUILDING_D, BUILDING_E, BUILDING_F].forEach(function (Bx) {
+  [BUILDING_C, BUILDING_D, BUILDING_E, BUILDING_F, BUILDING_G, BUILDING_H].forEach(function (Bx) { /* Gedung G & H (1 Des): cek ketujuh + kedelapan */
     var cx0 = Bx.minX - r, cx1 = Bx.maxX + r, cz0 = Bx.minZ - r, cz1 = Bx.maxZ + r;
     if (x > cx0 && x < cx1 && z > cz0 && z < cz1) {
       var e1 = x - cx0, e2 = cx1 - x, e3 = z - cz0, e4 = cz1 - z, mm = Math.min(e1, e2, e3, e4);
@@ -2810,6 +2974,8 @@ function gedungDariKamar(room) { /* 1-10 A, 11-20 B, 21-30 C, 31-40 D, 41-50 E, 
   if (room >= 31 && room <= 40) return 'D';
   if (room >= 41 && room <= 50) return 'E';
   if (room >= 51 && room <= 60) return 'F';
+  if (room >= 61 && room <= 70) return 'G'; /* Gedung G & H (1 Des) */
+  if (room >= 71 && room <= 80) return 'H';
   return null;
 }
 function petaLabelLokasi(realm) { /* alam -> nama tempat yang kebaca */
@@ -2881,7 +3047,7 @@ function mpRealmDikenal(realm) {
   if (realm === 'jalan') return realm; /* Tahap 3a: Jalan Kampung di luar gerbang (klien lama memetakannya ke yard sampai dimuat ulang) */
   if (realm === 'toko') return realm; /* Toko Perabot (24 Nov): interior toko di Jalan Kampung (klien lama memetakannya ke yard sampai dimuat ulang) */
   if (typeof realm === 'string' && /^kota(-(hotel|kafe|butik|arkade))?$/.test(realm)) return realm; /* Kota (22 Nov): jalan kota + 4 interior (klien lama memetakannya ke yard sampai dimuat ulang) */
-  if (typeof realm === 'string' && /^room-(?:[1-9]|[1-5][0-9]|60)$/.test(realm)) return realm; /* Gedung E & F: room-1..60 (dulu ..40 — pemain di K41-60 akan tampak di halaman) */
+  if (typeof realm === 'string' && /^room-(?:[1-9]|[1-7][0-9]|80)$/.test(realm)) return realm; /* Gedung G & H (1 Des): room-1..80 */ /* Gedung E & F: room-1..60 (dulu ..40 — pemain di K41-60 akan tampak di halaman) */
   if (typeof realm === 'string' && /^kerja-(kafe|warung|ronda|laundry)(-[^/]+)?$/.test(realm)) return realm; /* Alam Kerja (17 Nov): realm kerja per job — 'kerja-<job>' atau privat 'kerja-<job>-<id>' (satu segmen topik, tanpa '/') */
   return 'yard'; /* realm tak dikenal -> perlakukan sebagai yard (§2.7) */
 }
@@ -2982,7 +3148,7 @@ function mpAksesoriSama(a, b) {
 /* Butik Maison Luna (28 Nov) — busana butik (blazer, kulot, heels, baret, tas tangan, ...: indeks BUSANA_SLOT di blok BUTIK-LUNA,
    dibeli pakai Rupiah di butik Kota). Field OPSIONAL di pos + presence (pola aksesori); klien lama mengabaikannya, nilai asing = -1.
    Kosmetik saja: field ini tidak membuktikan kepemilikan dan tidak pernah memicu apa pun di server. */
-var MP_BUSANA_KUNCI = [['bAtasan', 4], ['bBawahan', 2], ['bAlas', 2], ['bTopi', 1], ['bTas', 1]];
+var MP_BUSANA_KUNCI = [['bAtasan', 5], ['bBawahan', 2], ['bAlas', 2], ['bTopi', 1], ['bTas', 1]]; /* bAtasan 4 = Jaket Penghuni Rajin (hadiah absen; klien lama membacanya -1 = atasan biasa) */
 function mpBacaBusana(m) { /* -> { bAtasan, bBawahan, bAlas, bTopi, bTas }: indeks sah, selain itu -1 */
   var o = {}, ada = m && typeof m === 'object';
   MP_BUSANA_KUNCI.forEach(function (k) { o[k[0]] = ada ? mpRupaDikenal(m[k[0]], k[1]) : -1; });
@@ -3058,7 +3224,7 @@ function mpValidasiPos(m, selfId) {
     potong: mpRupaDikenal(m.potong, GAYA_RAMBUT.length), atasan: mpRupaDikenal(m.atasan, GAYA_ATASAN.length),
     bawahan: mpRupaDikenal(m.bawahan, GAYA_BAWAHAN.length), alas: mpRupaDikenal(m.alas, GAYA_ALAS.length), /* Perabot modern — gaya (-1 = bawaan) */
     topi: mpRupaDikenal(m.topi, 2), kacamata: mpRupaDikenal(m.kacamata, 2), tas: mpRupaDikenal(m.tas, 2), kerja: mpKerjaDikenal(m.kerja), /* Kerja & Belanja — aksesori + status kerja (-1 / null = tidak ada) */
-    bAtasan: mpRupaDikenal(m.bAtasan, 4), bBawahan: mpRupaDikenal(m.bBawahan, 2), bAlas: mpRupaDikenal(m.bAlas, 2), bTopi: mpRupaDikenal(m.bTopi, 1), bTas: mpRupaDikenal(m.bTas, 1) }; /* Butik Maison Luna — busana butik (-1 = tidak ada) */
+    bAtasan: mpRupaDikenal(m.bAtasan, 5), bBawahan: mpRupaDikenal(m.bBawahan, 2), bAlas: mpRupaDikenal(m.bAlas, 2), bTopi: mpRupaDikenal(m.bTopi, 1), bTas: mpRupaDikenal(m.bTas, 1) }; /* Butik Maison Luna — busana butik (-1 = tidak ada) */
 }
 function mpValidasiPresence(m, selfId) {
   if (!m || typeof m !== 'object') return null;
@@ -3073,7 +3239,7 @@ function mpValidasiPresence(m, selfId) {
     potong: mpRupaDikenal(m.potong, GAYA_RAMBUT.length), atasan: mpRupaDikenal(m.atasan, GAYA_ATASAN.length),
     bawahan: mpRupaDikenal(m.bawahan, GAYA_BAWAHAN.length), alas: mpRupaDikenal(m.alas, GAYA_ALAS.length), /* Perabot modern — gaya (-1 = bawaan) */
     topi: mpRupaDikenal(m.topi, 2), kacamata: mpRupaDikenal(m.kacamata, 2), tas: mpRupaDikenal(m.tas, 2), kerja: mpKerjaDikenal(m.kerja), /* Kerja & Belanja */
-    bAtasan: mpRupaDikenal(m.bAtasan, 4), bBawahan: mpRupaDikenal(m.bBawahan, 2), bAlas: mpRupaDikenal(m.bAlas, 2), bTopi: mpRupaDikenal(m.bTopi, 1), bTas: mpRupaDikenal(m.bTas, 1), /* Butik Maison Luna */
+    bAtasan: mpRupaDikenal(m.bAtasan, 5), bBawahan: mpRupaDikenal(m.bBawahan, 2), bAlas: mpRupaDikenal(m.bAlas, 2), bTopi: mpRupaDikenal(m.bTopi, 1), bTas: mpRupaDikenal(m.bTas, 1), /* Butik Maison Luna */
     foto: (typeof m.foto === 'string' && m.foto.length <= 300 && /^https:\/\/[^ \t\r\n]+$/.test(m.foto)) ? m.foto : null }; /* Foto profil (18 Nov) — URL https saja, maks 300 karakter */
 }
 function mpProsesPesan(topik, teks, selfId) {
@@ -3802,7 +3968,7 @@ function bahanHalaman() {
 var HL_LUBANG_TANAH = [[-15.55, -5.95], [45.55, -5.95], [45.55, -2.05], [41.95, -2.05], [41.95, 14.05], [45.55, 14.05], [45.55, 18.55],
   [16.15, 18.55], [16.15, 28.95], [13.85, 28.95], [13.85, 18.55], [-15.55, 18.55], [-15.55, 14.05], [-11.95, 14.05], [-11.95, -2.05], [-15.55, -2.05]]; /* (x, z) */
 function geoTanahHalaman() {
-  var L = 70, s = new THREE.Shape([new THREE.Vector2(-L, -L), new THREE.Vector2(L, -L), new THREE.Vector2(L, L), new THREE.Vector2(-L, L)]);
+  var L = 70, LB = L + 65, s = new THREE.Shape([new THREE.Vector2(-LB, -L), new THREE.Vector2(L, -L), new THREE.Vector2(L, L), new THREE.Vector2(-LB, L)]); /* Gedung G & H (1 Des): tepi barat -70 -> -135 (pagar barat x -103) */
   s.holes.push(new THREE.Path(HL_LUBANG_TANAH.map(function (p) { return new THREE.Vector2(p[0], -p[1]); }))); /* bidang diputar -90 derajat di x: y bentuk = -z dunia */
   var g = new THREE.ShapeGeometry(s), pos = g.attributes.position, uv = g.attributes.uv;
   for (var i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + L) / (2 * L), (pos.getY(i) + L) / (2 * L)); /* UV = PlaneGeometry 140 m lama: petak rumput tidak bergeser */
@@ -3836,6 +4002,79 @@ function bangunHalamanModern() {
   kt(Kk, H.selasar, 0xffffff, 8.4, 0.05, 16, -44.2, 0.025, 10, 1.2); /* ujung timur halaman x -48,4..-40 */
   Kk.cat(0x7d7871); Kk.tambah(G.polos, new THREE.RingGeometry(1.7, 2.3, 32), -53.4, 0.053, 10, -Math.PI / 2, 0, 0); /* medalion sekeliling cemara (border bedengan) */
   kt(Kk, H.selasar, 0xffffff, 20, 0.05, 4, -30, 0.025, 10, 1.2);
+  /* === Gedung G & H (1 Des) — HALAMAN BARAT (x -100,4..-73,6, z 2..18) + gang penghubung (x -73,6..-66,8) === */
+  kt(Kk, H.selasar, 0xffffff, 6.8, 0.05, 16, -70.2, 0.025, 10, 1.2); /* gang penghubung: halaman E/F -> Halaman Barat (andesit menerus) */
+  kt(Kk, H.selasar, 0xffffff, 8.4, 0.05, 16, -77.8, 0.025, 10, 1.2); /* ujung timur x -82..-73,6 */
+  kt(Kk, H.ubin, 0xd3e0e2, 10, 0.05, 16, -87, 0.025, 10, 1.2); /* tengah x -92..-82: ubin plaza tint sejuk (halaman E/F: tint hangat) */
+  kt(Kk, H.selasar, 0xffffff, 8.4, 0.05, 16, -96.2, 0.025, 10, 1.2); /* ujung barat x -100,4..-92 */
+  [-92, -82].forEach(function (x) { kt(Kk, H.selasar, 0x8f8a82, 0.3, 0.006, 16, x, 0.053, 10, 1.2); }); /* dua garis aksen andesit gelap di sambungan paving */
+  Kk.cat(0x7d7871); Kk.tambah(G.polos, new THREE.RingGeometry(2.25, 2.75, 40), -87, 0.054, 10, -Math.PI / 2, 0, 0); /* cincin andesit gelap di sekeliling bangku lingkar */
+  /* bangku lingkar beton + dudukan kayu, bedeng tanah + semak + pohon peneduh di tengah (pohon dibangun kosPohonBangun) */
+  K.cat(BETON); K.tambah(G.beton, new THREE.CylinderGeometry(1.86, 1.9, 0.42, 40), -87, 0.26, 10); /* badan beton (alas di paving 0,05, atas 0,47) */
+  K.cat(0xffffff); K.tambah(G.kayuA, new THREE.CylinderGeometry(1.95, 1.95, 0.06, 40), -87, 0.5, 10); /* dudukan kayu (atas 0,53) */
+  K.cat(BETON); K.tambah(G.beton, new THREE.CylinderGeometry(1.36, 1.36, 0.16, 32), -87, 0.6, 10); /* bibir bedeng (atas 0,68) */
+  K.cat(0x6b4a2f); K.tambah(G.polos, new THREE.CylinderGeometry(1.26, 1.26, 0.04, 32), -87, 0.69, 10); /* tanah (atas 0,71) */
+  [[0.75, 0.2, 0.3, 0x3f7a3a], [-0.6, 0.55, 0.27, 0x4f8c42], [-0.7, -0.45, 0.3, 0x3f7a3a], [0.35, -0.8, 0.26, 0x4f8c42], [0.1, 0.85, 0.24, 0x5a9a4a], [0.85, -0.4, 0.22, 0x5a9a4a]].forEach(function (q) {
+    K.cat(q[3]); K.tambah(G.polos, new THREE.SphereGeometry(q[2], 12, 9), -87 + q[0], 0.71 + q[2] * 0.62, 10 + q[1]); /* semak 3 tone */
+  });
+  [[0.95, 0.55, 0xe78fb3], [-0.85, 0.3, 0xf2c94c], [-0.4, -0.85, 0xffffff], [0.6, -0.7, 0xe78fb3], [0.0, 1.05, 0xf2c94c], [-0.95, -0.15, 0xffffff]].forEach(function (q) {
+    K.cat(q[2]); K.tambah(G.polos, new THREE.SphereGeometry(0.06, 8, 6), -87 + q[0], 0.98, 10 + q[1]); /* bunga */
+  });
+  [[1.62, 0], [-1.62, 0], [0, 1.62], [0, -1.62]].forEach(function (q) { /* 4 lampu sorot kecil di bibir bangku (Basic) */
+    kt(K, G.polos, HITAM, 0.12, 0.05, 0.12, -87 + q[0], 0.555, 10 + q[1]);
+    kt(Kk, G.nyala, LAMPU, 0.08, 0.03, 0.08, -87 + q[0], 0.595, 10 + q[1]);
+  });
+  KOS_POHON.push({ jenis: 'bulat', x: -87, z: 10, s: 1.3, alam: 'halaman' }); /* pohon peneduh (gaya pohon Kota, sama dengan pohon halaman utama) */
+  HALAMAN_GH_BANGKU.forEach(function (b) { /* 2 bangku (pola HL_BANGKU): sandaran di sisi fasad, menghadap pohon */
+    var zs = b.hadap === 'selatan' ? b.z - 0.23 : b.z + 0.23;
+    [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, b.x + o, 0.21, b.z); });
+    kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, b.x, 0.455, b.z, 1);
+    [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, b.x + o, 0.69, zs); });
+    kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, b.x, 0.83, zs, 1);
+  });
+  HALAMAN_GH_PLANTER.forEach(function (q) { /* 2 planter bunga (pola planter halaman E/F) */
+    var p = [q.x, q.z];
+    kt(K, G.beton, BETON, 0.9, 0.4, 0.9, p[0], 0.2, p[1]);
+    kt(Kk, G.polos, 0x6b4a2f, 0.7, 0.02, 0.7, p[0], 0.41, p[1]);
+    K.cat(0x3f7a3a); K.tambah(G.polos, new THREE.SphereGeometry(0.28, 12, 9), p[0] - 0.15, 0.62, p[1]);
+    K.cat(0x4f8c42); K.tambah(G.polos, new THREE.SphereGeometry(0.22, 10, 8), p[0] + 0.18, 0.66, p[1] - 0.1);
+    K.cat(0xffffff); K.tambah(G.polos, new THREE.SphereGeometry(0.06, 8, 6), p[0] - 0.15, 0.88, p[1] + 0.05);
+    K.cat(0xf2c94c); K.tambah(G.polos, new THREE.SphereGeometry(0.06, 8, 6), p[0] + 0.2, 0.86, p[1] + 0.12);
+    K.cat(0xe78fb3); K.tambah(G.polos, new THREE.SphereGeometry(0.05, 8, 6), p[0] + 0.05, 0.9, p[1] - 0.18);
+  });
+  HALAMAN_GH_LAMPU.forEach(function (p) { /* 4 lampu tiang (pola lampu tiang selatan plaza) */
+    kt(K, G.polos, BETON, 0.3, 0.08, 0.3, p[0], 0.07, p[1]);
+    kt(K, G.polos, HITAM, 0.1, 2.72, 0.1, p[0], 1.47, p[1]);
+    kt(K, G.polos, 0xc9a24a, 0.16, 0.05, 0.16, p[0], 2.8, p[1]); /* rapihan 1 Des: kerah kuningan */
+    kt(K, G.polos, HITAM, 0.34, 0.03, 0.34, p[0], 2.835, p[1]);
+    kt(Kk, G.nyala, LAMPU, 0.28, 0.36, 0.28, p[0], 3.03, p[1]); /* rapihan 1 Des: kepala lentera Basic lebih besar (0,2 x 0,26 tenggelam di malam) */
+    kt(K, G.polos, HITAM, 0.38, 0.05, 0.38, p[0], 3.235, p[1]);
+    kt(K, G.polos, 0xc9a24a, 0.1, 0.06, 0.1, p[0], 3.29, p[1]);
+  });
+  [[2.0, 7.55], [12.45, 18.0]].forEach(function (zz) { /* gapura: planter beton + pagar tanaman di kiri-kanan pilar (pola planter utara plaza) */
+    var Lp = zz[1] - zz[0], cz = (zz[0] + zz[1]) / 2;
+    kt(K, G.beton, BETON, 0.8, 0.42, Lp, GAPURA_GH_X, 0.26, cz, 2);
+    kt(K, H.pagar, 0xffffff, 0.56, 0.5, Lp - 0.3, GAPURA_GH_X, 0.72, cz, 0.5);
+  });
+  /* rapihan 1 Des — GAPURA Halaman Barat standar hero: alas batu alam + topi beton, pilar arang berpanel jati + gelang kuningan,
+     lentera kuningan (kaca = Basic), balok papan besar bergaris kuningan + garis LED di bawah balok (Basic). Semua masuk gabungan K/Kk. */
+  var GP_ARANG = 0x30353c, GP_KUNING = 0xc9a24a;
+  [7.85, 12.15].forEach(function (gz) {
+    kt(K, G.batu, 0xffffff, 0.76, 0.5, 0.76, GAPURA_GH_X, 0.3, gz, 1); /* alas batu 0,05..0,55 */
+    kt(K, G.beton, BETON, 0.84, 0.06, 0.84, GAPURA_GH_X, 0.58, gz, 2);
+    kt(K, G.polos, GP_ARANG, 0.56, 2.75, 0.56, GAPURA_GH_X, 1.985, gz); /* pilar 0,61..3,36 */
+    [-1, 1].forEach(function (sx) { kt(Kk, G.kayuA, 0xffffff, 0.02, 2.2, 0.34, GAPURA_GH_X + sx * 0.29, 1.98, gz, 1); }); /* panel jati muka timur + barat */
+    [0.72, 3.22].forEach(function (y) { kt(Kk, G.polos, GP_KUNING, 0.6, 0.05, 0.6, GAPURA_GH_X, y, gz); }); /* gelang kuningan */
+    kt(K, G.beton, BETON, 0.72, 0.1, 0.72, GAPURA_GH_X, 3.41, gz, 2); /* topi pilar 3,36..3,46 */
+    kt(Kk, G.polos, GP_KUNING, 0.32, 0.04, 0.32, GAPURA_GH_X, 3.48, gz); /* lentera: alas */
+    kt(Kk, G.nyala, LAMPU, 0.24, 0.3, 0.24, GAPURA_GH_X, 3.65, gz); /* kaca menyala (Basic, satu kotak) */
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (q) { kt(Kk, G.polos, GP_KUNING, 0.03, 0.3, 0.03, GAPURA_GH_X + q[0] * 0.13, 3.65, gz + q[1] * 0.13); });
+    kt(Kk, G.polos, GP_KUNING, 0.36, 0.05, 0.36, GAPURA_GH_X, 3.825, gz);
+    kt(Kk, G.polos, GP_KUNING, 0.08, 0.08, 0.08, GAPURA_GH_X, 3.89, gz);
+  });
+  kt(K, G.polos, GP_ARANG, 0.18, 1.2, 3.74, GAPURA_GH_X, 2.72, 10); /* balok papan 2,12..3,32 (kolong 2,1 m) */
+  [2.145, 3.295].forEach(function (y) { kt(Kk, G.polos, GP_KUNING, 0.21, 0.05, 3.74, GAPURA_GH_X, y, 10); }); /* lis kuningan atas + bawah */
+  kt(Kk, G.nyala, LAMPU, 0.1, 0.03, 3.5, GAPURA_GH_X, 2.103, 10); /* garis LED di bawah balok */
   [-1, 31].forEach(function (x) { kt(Kk, H.selasar, 0xdddddd, 0.6, 0.006, 16, x, 0.033, 6, 1.2); }); /* garis aksen 0,6 m (satu baris batu andesit) di sumbu pintu tengah A/C + B/D, lewat celah planter */
   kt(Kk, G.polos, BETON, 0.14, 0.055, 14, -12.07, 0.0275, 7); /* kanstin plaza barat, timur, selatan */
   kt(Kk, G.polos, BETON, 0.14, 0.055, 14, 42.07, 0.0275, 7);
@@ -4290,7 +4529,9 @@ function bangunGedungCD(meshAB, doorXA, doorXB) {
     { nama: 'C', kotak: BUILDING_C, sumberB: false, awal: 21, doorX: doorXA, mat: G.pintuA, cermin: CERMIN_CD_Z, offX: 0, utara: true },
     { nama: 'D', kotak: BUILDING_D, sumberB: true, awal: 31, doorX: doorXB, mat: G.pintuB, cermin: CERMIN_CD_Z, offX: 0, utara: true },
     { nama: 'E', kotak: BUILDING_E, sumberB: false, awal: 41, doorX: doorXA, mat: G.pintuA, cermin: 0, offX: -52.4, offZ: 7.4, utara: false },
-    { nama: 'F', kotak: BUILDING_F, sumberB: false, awal: 51, doorX: doorXA, mat: G.pintuA, cermin: 12.6, offX: -52.4, utara: true }
+    { nama: 'F', kotak: BUILDING_F, sumberB: false, awal: 51, doorX: doorXA, mat: G.pintuA, cermin: 12.6, offX: -52.4, utara: true },
+    { nama: 'G', kotak: BUILDING_G, sumberB: false, awal: 61, doorX: doorXA, mat: G.pintuA, cermin: 0, offX: -86.0, offZ: 7.4, utara: false }, /* Gedung G & H (1 Des): E/F geser -33,6 */
+    { nama: 'H', kotak: BUILDING_H, sumberB: false, awal: 71, doorX: doorXA, mat: G.pintuA, cermin: 12.6, offX: -86.0, utara: true }
   ];
   defs.forEach(function (d) {
     var badan = new THREE.Group(), depan = new THREE.Group();
@@ -4362,7 +4603,7 @@ function buildWorld() {
     m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     return m;
   }
-  fenceRun(-69.4, -18, 47, -18); /* Gedung E & F (Opsi D): pagar utara dipanjangkan ke barat (x -69,4 — revisi 17 Nov: YARD minX -68,4, pagar 1 m di luar batas) */
+  fenceRun(-103, -18, 47, -18); /* Gedung G & H (1 Des): pagar utara/selatan dipanjangkan, pagar barat x -103 (YARD.minX -102 + 1 m) */ /* Gedung E & F (Opsi D): pagar utara dipanjangkan ke barat (x -69,4 — revisi 17 Nov: YARD minX -68,4, pagar 1 m di luar batas) */
   /* Gedung C & D (15 Nov): halaman diperluas ke selatan — pagar barat/timur
      sampai z=29, pagar selatan pindah z=18 -> 29 (YARD.maxZ 28 + 1 m), gerbang
      pindah dari x 0 (kini di belakang Gedung C) ke celah C-D x 15 (keputusan Vesper). */
@@ -4374,9 +4615,9 @@ function buildWorld() {
      di koridor dijepit batas YARD ke dalam dinding gedung. Lihat README-EF.) */
   fenceRun(-20, -18, -20, 8);
   fenceRun(-20, 12, -20, 29);
-  fenceRun(-69.4, -18, -69.4, 29);
+  fenceRun(-103, -18, -103, 29);
   fenceRun(47, -18, 47, 29);
-  fenceRun(-69.4, 29, 13.4, 29);
+  fenceRun(-103, 29, 13.4, 29);
   fenceRun(16.6, 29, 47, 29);
   /* Gerbang barat (Opsi D) — 2 pilar batu + papan "KOMPLEK TETANGGA", cermin
      bangunGerbangHalaman (diputar 90°: papan menghadap timur/halaman; daun
@@ -4396,7 +4637,22 @@ function buildWorld() {
     Kg.selesai();
     var papanBarat = jalanPapan('KOMPLEK TETANGGA', 'gedung E · gedung F', '#f7f5ef', 2.2, '#141414'); /* Ronde 7 (18 Nov, Ryan 06:24: tulisannya hitam, papannya putih) — papan putih + tulisan hitam + bingkai hitam solid; posisi + ukuran TETAP */
     papanBarat.position.set(-19.925, 2.62, 10); papanBarat.rotation.y = Math.PI / 2; scene.add(papanBarat); /* menghadap halaman (timur) */
-    var papanBaratBarat = papanBarat.clone(); papanBaratBarat.position.set(-20.075, 2.62, 10); papanBaratBarat.rotation.y = -Math.PI / 2; scene.add(papanBaratBarat); /* Ronde 6: sisi barat — nama terbaca dari jalan (papan 1 sisi cuma kebaca dari yard; clone = 1 draw call, tekstur sama, teks TIDAK mirror — putar 180° sumbu Y) */
+    var papanBaratBarat = papanBarat.clone(); papanBaratBarat.position.set(-20.075, 2.62, 10); papanBaratBarat.rotation.y = -Math.PI / 2; scene.add(papanBaratBarat);
+    /* Gedung G & H (1 Des, rapihan) — papan gapura Halaman Barat: 3,4 x 1,0 m (dulu 2,2 x 0,69), subteks besar; gapuranya di bangunHalamanModern */
+    var papanGhTex = teksturLukis(1024, 300, function (ctx, w, h) {
+      ctx.fillStyle = '#f7f5ef'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#141414'; ctx.lineWidth = 10; ctx.strokeRect(11, 11, w - 22, h - 22);
+      ctx.strokeStyle = '#b8903e'; ctx.lineWidth = 4; ctx.strokeRect(26, 26, w - 52, h - 52);
+      ctx.fillStyle = '#141414'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var fs = 132; do { ctx.font = '800 ' + fs + 'px "Baloo 2", "Nunito", sans-serif'; fs -= 2; } while (fs > 40 && ctx.measureText('HALAMAN BARAT').width > w - 110);
+      ctx.fillText('HALAMAN BARAT', w / 2, h * 0.4);
+      ctx.fillStyle = '#b8903e'; ctx.fillRect(w / 2 - 250, h * 0.615, 500, 4);
+      ctx.fillStyle = '#141414'; ctx.font = '800 62px "Nunito", sans-serif'; ctx.fillText('GEDUNG G  ·  GEDUNG H', w / 2, h * 0.8);
+    });
+    lukisUlangSetelahFont(papanGhTex);
+    var papanGh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4 * 300 / 1024), new THREE.MeshBasicMaterial({ map: papanGhTex }));
+    papanGh.position.set(GAPURA_GH_X + 0.102, 2.72, 10); papanGh.rotation.y = Math.PI / 2; scene.add(papanGh); /* menghadap timur (halaman E/F) */
+    var papanGhBarat = papanGh.clone(); papanGhBarat.position.set(GAPURA_GH_X - 0.102, 2.72, 10); papanGhBarat.rotation.y = -Math.PI / 2; scene.add(papanGhBarat); /* Ronde 6: sisi barat — nama terbaca dari jalan (papan 1 sisi cuma kebaca dari yard; clone = 1 draw call, tekstur sama, teks TIDAK mirror — putar 180° sumbu Y) */
   })();
   /* KUNCI E&F 19 Nov — palang sementara di celah pagar barat (x -20, z 8..12):
      pagar putih menutup celah + papan SEGERA DIBUKA (pola palang Jalan Kampung)
@@ -7370,10 +7626,14 @@ var BUSANA = {
 };
 var BUSANA_URUT = ['luna_baret', 'luna_loafers', 'luna_kulot', 'luna_heels', 'luna_batik', 'luna_rok', 'luna_cardigan', 'luna_blazer', 'luna_tas', 'luna_jaket'];
 /* indeks yang dikirim ke pemain lain = urutan di sini (JANGAN diubah urutannya: klien lama + baru harus sepakat) */
-var BUSANA_SLOT = { atasan: ['luna_blazer', 'luna_jaket', 'luna_batik', 'luna_cardigan'], bawahan: ['luna_kulot', 'luna_rok'], alas: ['luna_heels', 'luna_loafers'], topi: ['luna_baret'], tas: ['luna_tas'] };
+var BUSANA_SLOT = { atasan: ['luna_blazer', 'luna_jaket', 'luna_batik', 'luna_cardigan', 'jaket_rajin'], bawahan: ['luna_kulot', 'luna_rok'], alas: ['luna_heels', 'luna_loafers'], topi: ['luna_baret'], tas: ['luna_tas'] };
 var BUSANA_KUNCI = { atasan: 'bAtasan', bawahan: 'bBawahan', alas: 'bAlas', topi: 'bTopi', tas: 'bTas' };
+/* Busana HADIAH (1 Des): bukan barang butik — TIDAK ada di BUSANA / BUSANA_URUT (busanaDari = null -> tidak bisa dibeli, tidak tampil di toko).
+   Didapat dari absen 7 hari beruntun; dipakai / dilepas seperti busana butik (satu slot), disiarkan dengan indeks BUSANA_SLOT (di AKHIR daftar). */
+var BUSANA_HADIAH = { jaket_rajin: { nama: 'Jaket Penghuni Rajin', jenis: 'busana', slot: 'atasan', dari: 'absen' } };
+function busanaApa(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(BUSANA_HADIAH, id)) ? BUSANA_HADIAH[id] : busanaDari(id); } /* butik ATAU hadiah */
 function busanaDari(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(BUSANA, id)) ? BUSANA[id] : null; }
-function busanaIndeks(id) { var b = busanaDari(id); return b ? BUSANA_SLOT[b.slot].indexOf(id) : -1; }
+function busanaIndeks(id) { var b = busanaApa(id); return b ? BUSANA_SLOT[b.slot].indexOf(id) : -1; }
 function busanaBaca(m) { /* -> { bAtasan, bBawahan, bAlas, bTopi, bTas }: indeks sah, selain itu -1 */
   var o = {}, ada = m && typeof m === 'object';
   Object.keys(BUSANA_SLOT).forEach(function (s) { var k = BUSANA_KUNCI[s], v = ada ? m[k] : -1; o[k] = (typeof v === 'number' && Math.floor(v) === v && v >= 0 && v < BUSANA_SLOT[s].length) ? v : -1; });
@@ -7382,7 +7642,7 @@ function busanaBaca(m) { /* -> { bAtasan, bBawahan, bAlas, bTopi, bTas }: indeks
 function busanaSusun(pilih, milik) { /* pilihan pakai { slot: id } + daftar milik [id] -> { bAtasan: indeks, ... } (hanya yang DIMILIKI) */
   var o = {}, p = (pilih && typeof pilih === 'object') ? pilih : {}, m = Array.isArray(milik) ? milik : [];
   Object.keys(BUSANA_SLOT).forEach(function (s) {
-    var id = Object.prototype.hasOwnProperty.call(p, s) ? p[s] : null, b = busanaDari(id);
+    var id = Object.prototype.hasOwnProperty.call(p, s) ? p[s] : null, b = busanaApa(id);
     if (b && b.slot === s && m.indexOf(id) >= 0) o[BUSANA_KUNCI[s]] = BUSANA_SLOT[s].indexOf(id);
   });
   return o;
@@ -7489,9 +7749,9 @@ function lunaMat(kunci, lukis, w, h, ulang, dua) {
 }
 function lunaAtasanMat(j) {
   return j === 0 ? lunaMat('blazer', lunaLukisBlazer, 64, 64, [10, 4]) : (j === 1 ? lunaMat('kulit', lunaLukisKulit, 64, 64, [3, 3])
-    : (j === 2 ? lunaMat('batik', lunaLukisBatik, 128, 128, [6, 2]) : lunaMat('rajut', lunaLukisRajut, 64, 64, [8, 3])));
+    : (j === 2 ? lunaMat('batik', lunaLukisBatik, 128, 128, [6, 2]) : (j === 4 ? lunaMat('rajin', function (ctx, w, h) { ctx.fillStyle = '#a3202f'; ctx.fillRect(0, 0, w, h); var r = acak(977), i; for (i = 0; i < 700; i++) { ctx.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.09)'; ctx.fillRect(r() * w, r() * h, 1, 2); } }, 64, 64, [4, 3]) : lunaMat('rajut', lunaLukisRajut, 64, 64, [8, 3]))));
 }
-function lunaAtasanGelap(j) { return krPolos('luna:gelap' + j, [0x172038, 0x131110, 0x2e1a10, 0xc7b086][j]); }
+function lunaAtasanGelap(j) { return krPolos('luna:gelap' + j, [0x172038, 0x131110, 0x2e1a10, 0xc7b086, 0x7c1422][j]); }
 function lunaLenganPanjang(j) { return j !== 2; } /* kemeja batik lengan pendek */
 function lunaAtasan(j, warnaDalam, badan, gelap, terang, vb) {
   /* j: 0 blazer, 1 jaket kulit, 2 kemeja batik, 3 cardigan. warnaDalam = warna kaus pilihan pemain (kelihatan di balik bukaan). */
@@ -7501,6 +7761,14 @@ function lunaAtasan(j, warnaDalam, badan, gelap, terang, vb) {
   function bola(warna, th, t, d, r, pipih) { var p = lunaP(th, t, d); return vb(warna, new THREE.SphereGeometry(r, 8, 6), p[0], p[1], p[2], 0, th, 0, 1, 1, pipih || 0.55); }
   function kerahBuka(R, pipa, celah) { return krBagian(new THREE.TorusGeometry(R, pipa, 5, 18, PI * 2 - 2 * celah), 0, 1.36, 0.01, PI / 2 - 0.12, 0, PI / 2 + celah); } /* kerah terbuka di depan */
   var kelim = krBagian(new THREE.TorusGeometry(0.27, 0.022, 4, 18), 0, 0.84, 0, PI / 2);
+  if (j === 4) { /* Jaket Penghuni Rajin (hadiah absen): rib pinggang + kerah rib + plaket + 5 kancing emas + lambang dada + bintang punggung */
+    gelap.push(krBagian(new THREE.TorusGeometry(0.272, 0.034, 5, 20), 0, 0.842, 0, PI / 2));
+    gelap.push(krBagian(new THREE.TorusGeometry(0.175, 0.04, 5, 18), 0, 1.35, 0.01, PI / 2 - 0.12));
+    gelap.push(g(T([-0.04, 0.86], [0.04, 0.86], [0.04, 1.4], [-0.04, 1.4], 0.006, 1, 8)));
+    [0.92, 1.03, 1.14, 1.25, 1.35].forEach(function (y) { terang.push(bola(0xf0b93a, 0, y, 0.011, 0.014)); });
+    terang.push(bola(0xf3e9d2, 0.6, 1.2, 0.006, 0.05, 0.3)); terang.push(bola(0xf0b93a, PI, 1.12, 0.006, 0.07, 0.25));
+    return;
+  }
   if (j === 0) { /* blazer navy: bukaan V + kerah jas (lapel) + 2 kancing emas + 2 tutup saku + saku dada dengan sapu tangan + belahan punggung */
     badan.push(kelim); badan.push(kerahBuka(0.172, 0.03, 0.62));
     terang.push(v(warnaDalam, T([-0.035, 1.0], [0.035, 1.0], [0.4, 1.5], [-0.4, 1.5], 0.004, 6, 8)));
@@ -8478,12 +8746,12 @@ function kbAtlas(gender, S, N) { /* satu tekstur per tampilan (S.kunciAtlas) dan
     for (i = 0; i < 230; i++) { var x = r() * w, lw = 0.8 + r() * 2.2; c.strokeStyle = r() < 0.55 ? S.rambutT : 'rgba(0,0,0,0.5)'; c.globalAlpha = 0.25 + r() * 0.45; c.lineWidth = lw; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (r() - 0.5) * 10, h * 0.33, x + (r() - 0.5) * 10, h * 0.66, x + (r() - 0.5) * 8, h); c.stroke(); }
     c.globalAlpha = 1; var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(0.2, 'rgba(0,0,0,0.06)'); g.addColorStop(0.36, 'rgba(255,235,210,0.2)'); g.addColorStop(0.52, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }); /* ubun-ubun gelap penuh; kilau lembut melingkar di tengah tinggi kepala (bukan di puncak -> tidak terbaca botak) */
   kbWil(c, 'aksen', function (c, w, h) { c.fillStyle = S.aksenW || (cewek ? S.sepatuA : S.aksen); c.fillRect(0, 0, w, h); kbRajut(c, w, h, 0.08); });
-  kbWil(c, 'rib', function (c, w, h) { kbRib(c, w, h, tA === 'hoodie' ? kbWarna(S.dasar, -0.1) : (tA === 'flanel' || tA === 'jaket' ? kbWarna(S.dasar, -0.2) : (tA === 'cardigan' ? kbWarna(S.dasar, -0.14) : S.aksen))); });
+  kbWil(c, 'rib', function (c, w, h) { if (tA === 'rajin') return kbRajinRib(c, w, h); kbRib(c, w, h, tA === 'hoodie' ? kbWarna(S.dasar, -0.1) : (tA === 'flanel' || tA === 'jaket' ? kbWarna(S.dasar, -0.2) : (tA === 'cardigan' ? kbWarna(S.dasar, -0.14) : S.aksen))); });
   kbWil(c, 'sol', function (c, w, h) { if (tL !== 'sneakers') return kbLukisSol(c, w, h, S); c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, w, h); c.fillStyle = S.sepatuA; c.fillRect(0, h * 0.4, w, 7); c.fillStyle = 'rgba(0,0,0,0.14)'; for (var x = 0; x < w; x += 9) c.fillRect(x, h * 0.74, 2.5, h * 0.26); });
   kbWil(c, 'kaus', function (c, w, h) { if (tL !== 'sneakers') return kbLukisKausKaki(c, w, h, S); kbRib(c, w, h, S.kaus); c.fillStyle = S.sepatuA; c.fillRect(0, 7, w, 5); c.fillRect(0, 17, w, 3); });
   kbWil(c, 'tali', function (c, w, h) { c.fillStyle = '#fbf6ea'; c.fillRect(0, 0, w, h); kbTenun(c, w, h, 0.06);
     if (S.logam) { ['#c9a24a', '#c9ced6', '#7a4f2c'].forEach(function (wl, q) { var x = w * (0.6 + q * 0.135), ww = w * 0.135; c.fillStyle = wl; c.fillRect(x, 0, ww + 1, h); var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,0.45)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); c.fillStyle = g; c.fillRect(x, 0, ww + 1, h); }); } }); /* contoh warna logam/kayu: emas 0,6-0,735 | perak -0,87 | kayu -1 */
-  kbWil(c, 'kain2', function (c, w, h) { c.fillStyle = tA === 'flanel' ? kbWarna(S.dasar, -0.16) : (tA === 'batik' ? '#3a2012' : (tA === 'daster' ? '#ff8c2e' : (tA === 'blazer' ? kbWarna(S.dasar, 0.07) : (tA === 'cardigan' ? kbWarna(S.dasar, -0.1) : S.dasar)))); c.fillRect(0, 0, w, h);
+  kbWil(c, 'kain2', function (c, w, h) { if (tA === 'rajin') return kbRajinKerah(c, w, h); c.fillStyle = tA === 'flanel' ? kbWarna(S.dasar, -0.16) : (tA === 'batik' ? '#3a2012' : (tA === 'daster' ? '#ff8c2e' : (tA === 'blazer' ? kbWarna(S.dasar, 0.07) : (tA === 'cardigan' ? kbWarna(S.dasar, -0.1) : S.dasar)))); c.fillRect(0, 0, w, h);
     if (tA === 'hoodie') kbRajut(c, w, h, 0.06); else if (tA === 'kulit') kbKulitSerat(c, w, h, 49); else if (tA === 'cardigan') { kbRajut(c, w, h, 0.1); for (var xr = 0; xr < w; xr += 6) { c.fillStyle = 'rgba(120,92,52,0.2)'; c.fillRect(xr, 0, 1.6, h); } } else if (tA === 'blazer') kbBintik(c, w, h, 50, 1500, 0.07, true); else kbTenun(c, w, h, 0.045);
     var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.2)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   kbWil(c, 'atas', function (c, w, h) { kbLukisAtas(c, w, h, S); });
@@ -8503,7 +8771,7 @@ function kbAtlas(gender, S, N) { /* satu tekstur per tampilan (S.kunciAtlas) dan
 /* ================= tambahan agen PAKAIAN (29 Nov 2026): palet game, set parametrik, lukisan model baru ================= */
 var KB_PALET_BAJU = ['#f6ce7d', '#2a9d8f', '#e8836f', '#9bb58a', '#3d5a80', '#b39ddb', '#3a3f45'];
 var KB_PALET_RAMBUT = ['#3a2a1e', '#1d1b1f', '#6b4226', '#a0673a', '#6e2a35'];
-var KB_ATASAN = ['kaus', 'kemeja', 'hoodie', 'garis', 'jaket'], KB_ATASAN_B = ['blazer', 'kulit', 'batik', 'cardigan'];
+var KB_ATASAN = ['kaus', 'kemeja', 'hoodie', 'garis', 'jaket'], KB_ATASAN_B = ['blazer', 'kulit', 'batik', 'cardigan', 'rajin']; /* 'rajin' = Jaket Penghuni Rajin (hadiah absen; indeks 4, di AKHIR) */
 var KB_BAWAHAN = ['rok', 'pendek', 'jeans', 'plisket', 'jogger'], KB_BAWAHAN_B = ['kulot', 'panjang'];
 var KB_ALAS = ['sneakers', 'kanvas', 'sandal', 'boots'], KB_ALAS_B = ['heels', 'loafers'];
 var KB_POTONG = ['panjang', 'pendek', 'bob', 'kuncir', 'cepol', 'keriting'];
@@ -8520,20 +8788,21 @@ function kbSetGame(gender, pilih) { /* pilihan menu Tampilan game -> set karakte
   var cewek = gender === 'cewek', D = KB_SET[gender][0];
   function n(v, d, mx) { return (typeof v === 'number' && v >= 0 && v <= mx) ? Math.floor(v) : d; }
   var baju = n(pilih.baju, cewek ? 0 : 1, 6), rb = n(pilih.rambut, 0, 4), pt = n(pilih.potong, cewek ? 0 : 1, 5), at = n(pilih.atasan, 0, 4), bw = n(pilih.bawahan, cewek ? 0 : 1, 4), al = n(pilih.alas, 0, 3);
-  var bA = n(pilih.bAtasan, -1, 3), bB = n(pilih.bBawahan, -1, 1), bL = n(pilih.bAlas, -1, 1);
+  var bA = n(pilih.bAtasan, -1, 4), bB = n(pilih.bBawahan, -1, 1), bL = n(pilih.bAlas, -1, 1);
   var atas = bA >= 0 ? KB_ATASAN_B[bA] : KB_ATASAN[at], bawah = bB >= 0 ? KB_BAWAHAN_B[bB] : KB_BAWAHAN[bw], alas = bL >= 0 ? KB_ALAS_B[bL] : KB_ALAS[al];
   if (ibu) { baju = 0; rb = 0; pt = 0; atas = 'daster'; bawah = 'daster'; alas = 'sandal'; }
   var wb = KB_PALET_BAJU[baju], terang = kbLum(wb) > 0.55, wr = KB_PALET_RAMBUT[rb];
   var gaya = KB_RAMBUT_NAMA[pt]; /* sementara: 4 gaya lama (agen RAMBUT menggantinya lewat kbRambut + S.potongNama) */
   var S = { nama: atas + ' & ' + bawah, kulit: D.kulit, rona: D.rona, mata: D.mata, rambut: wr, rambutT: kbHex(wr, 0.22), gaya: gaya, potong: pt, potongNama: KB_POTONG[pt],
     atas: atas, dasar: wb, aksen: terang ? '#2f4466' : '#f6f1e4', aksen2: terang ? '#ffffff' : '#e0a03a', dalamW: wb, aksenW: wb, logam: true,
-    lenganPanjang: atas === 'hoodie' || atas === 'jaket' || atas === 'blazer' || atas === 'kulit' || atas === 'cardigan',
+    lenganPanjang: atas === 'hoodie' || atas === 'jaket' || atas === 'blazer' || atas === 'kulit' || atas === 'cardigan' || atas === 'rajin',
     bawah: bawah, bawahW: KB_BAWAH_W[bawah], alas: alas, sepatu: KB_ALAS_W[alas][0], sepatuA: KB_ALAS_W[alas][1], kaus: '#ffffff', gender: gender, ibu: ibu, pilih: { baju: baju, rambut: rb, potong: pt, atasan: at, bawahan: bw, alas: al, bAtasan: bA, bBawahan: bB, bAlas: bL, ibu: ibu } };
   if (atas === 'blazer') { S.dasar = '#25345a'; S.aksen = '#c9a24a'; S.aksenW = '#c9a24a'; }
   else if (atas === 'kulit') { S.dasar = '#2b2725'; S.aksen = '#c9ced6'; S.aksenW = '#8a2f2f'; }
   else if (atas === 'batik') { S.dasar = '#4a2a18'; S.aksen = '#e9d3a2'; S.aksenW = '#c9a24a'; }
   else if (atas === 'cardigan') { S.dasar = '#e6d8bd'; S.aksen = '#7a4f2c'; S.aksenW = wb; }
   else if (atas === 'jaket') { S.dalamW = '#f7f5ef'; }
+  else if (atas === 'rajin') { S.dasar = KB_RAJIN_W.badan; S.aksen = KB_RAJIN_W.krem; S.aksenW = wb; }
   else if (atas === 'daster') { S.dasar = '#2f5d8a'; S.aksen = '#efe0b9'; S.aksenW = '#ff8c2e'; S.gaya = 'sanggul'; S.potongNama = 'sanggul'; S.sepatu = '#7c5227'; S.sepatuA = '#4f3218'; S.nama = 'Ibu Kos'; }
   S.kunciAtlas = ibu ? 'ibu' : (gender + '|b' + baju + 'r' + rb + '|' + atas + '|' + bawah + '|' + alas); S.kunci = S.kunciAtlas + '|p' + pt; return S;
 }
@@ -8561,6 +8830,81 @@ function kbKausDalam(c, x, w2, h, S) { /* kaus dalam di bukaan depan: kain + lin
   c.strokeStyle = kbWarna(S.dalamW, -0.22); c.lineWidth = 5; c.beginPath(); c.arc(x, 14, 30, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
   var g = c.createLinearGradient(0, 0, 0, 70); g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - w2, 0, 2 * w2, 70);
   [-1, 1].forEach(function (s) { var q = c.createLinearGradient(x + s * w2, 0, x + s * (w2 - 13), 0); q.addColorStop(0, 'rgba(0,0,0,0.34)'); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(x + (s < 0 ? -w2 : w2 - 13), 0, 13, h); }); c.restore(); }
+/* ==== JAKET-RAJIN-START ==== */
+/* Jaket Penghuni Rajin (1 Des 2026) — hadiah absen 7 hari beruntun, TIDAK dijual. Varsity modern: badan wol merah hati, lengan kulit krem,
+   rib kerah / manset / pinggang merah tua bergaris krem, kancing jepret emas, lambang rumah kos di dada kiri, "PENGHUNI RAJIN" di punggung.
+   Lukisan memakai huruf balok buatan sendiri (bukan font) supaya sama di semua HP. Satuan kanvas wilayah 'atas': 512 x 384 (lebar = keliling badan,
+   tengah = depan; punggung di sambungan x 0 / w -> dilukis dua kali). Satu piksel mendatar ±1,35x lebih lebar di badan daripada tegak -> bentuk dipersempit 0,74. */
+var KB_RAJIN_W = { badan: '#a3202f', gelap: '#7c1422', krem: '#f8eed6', emas: '#f0b93a', tinta: '#3d0a12' };
+var KB_RAJIN_E = { th: 0.63, dth: 0.215, f: 0.3, df: 0.0625 }; /* lambang dada: sudut tengah, setengah lebar (rad), pecahan tinggi kanvas, setengah tinggi */
+var KB_RAJIN_HURUF = {
+  P: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]]], E: [[[4, 0], [0, 0], [0, 6], [4, 6]], [[0, 3], [3, 3]]], N: [[[0, 6], [0, 0], [4, 6], [4, 0]]],
+  G: [[[4, 1], [3, 0], [1, 0], [0, 1], [0, 5], [1, 6], [3, 6], [4, 5], [4, 3], [2, 3]]], H: [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]],
+  U: [[[0, 0], [0, 5], [1, 6], [3, 6], [4, 5], [4, 0]]], I: [[[2, 0], [2, 6]]], R: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]], [[2, 3], [4, 6]]],
+  A: [[[0, 6], [0, 2], [2, 0], [4, 2], [4, 6]], [[0, 4], [4, 4]]], J: [[[4, 0], [4, 5], [3, 6], [1, 6], [0, 5]]] };
+function kbRajinTulis(c, teks, cx, cy, lw, lh, tebal, lengkung, warna, tepi, garisTepi, jarakK) { /* huruf balok rata tengah di cx; cy = tepi atas huruf; lengkung = naik (px) di tengah baris */
+  var n = teks.length, jarak = lw * (jarakK || 0.36), maju = [], tot = 0, i;
+  for (i = 0; i < n; i++) { maju.push(teks.charAt(i) === 'I' ? lw * 0.16 : lw); tot += maju[i] + (i ? jarak : 0); }
+  function gambar(wr, tb) { var xx = cx - tot / 2; c.strokeStyle = wr; c.lineWidth = tb; c.lineJoin = 'round'; c.lineCap = 'round';
+    for (i = 0; i < n; i++) { var g = KB_RAJIN_HURUF[teks.charAt(i)], t = (xx + maju[i] / 2 - cx) / (tot / 2 || 1); c.save(); c.translate(xx + maju[i] / 2, cy + lh / 2 - lengkung * (1 - t * t)); c.rotate(t * lengkung * 0.006);
+      g.forEach(function (ln) { c.beginPath(); ln.forEach(function (p, k) { var px = (p[0] / 4 - 0.5) * maju[i], py = (p[1] / 6 - 0.5) * lh; if (k) c.lineTo(px, py); else c.moveTo(px, py); }); c.stroke(); });
+      c.restore(); xx += maju[i] + jarak; } }
+  gambar(tepi, tebal + 2 * garisTepi); gambar(warna, tebal);
+}
+function kbRajinBintang(c, x, y, rx, ry, warna) { c.fillStyle = warna; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.45 : 1; c.lineTo(x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k); } c.closePath(); c.fill(); }
+function kbRajinGarisRib(c, w, y0, y1) { for (var x = 0; x < w; x += 5) { c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(x, y0, 1.6, y1 - y0); c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x + 2.4, y0, 1.2, y1 - y0); } }
+function kbRajinRib(c, w, h) { /* manset: rajut merah tua + dua garis krem melingkar */
+  var W = KB_RAJIN_W; c.fillStyle = W.gelap; c.fillRect(0, 0, w, h); c.fillStyle = W.krem; c.fillRect(0, h * 0.385, w, h * 0.075); c.fillRect(0, h * 0.54, w, h * 0.075); kbRajinGarisRib(c, w, 0, h);
+}
+function kbRajinKerah(c, w, h) { /* kerah rib: garis krem sejajar panjang kerah (u = keliling penampang: muka luar di sekitar 0,25; muka dalam 0,75) */
+  var W = KB_RAJIN_W, i; c.fillStyle = W.gelap; c.fillRect(0, 0, w, h); c.fillStyle = W.krem;
+  [0.175, 0.268, 0.675, 0.768].forEach(function (u) { c.fillRect(w * u, 0, w * 0.057, h); });
+  for (i = 0; i < h; i += 5) { c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(0, i, w, 1.6); c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(0, i + 2.4, w, 1.2); }
+}
+function kbRajinPunggung(c, cx, h) { /* emblem punggung, tengah di cx (sambungan kanvas: tepi kiri / kanan kehilangan ±3 px -> digeser sedikit ke dalam) */
+  var W = KB_RAJIN_W; cx += cx < 10 ? 3 : -3;
+  kbRajinTulis(c, 'PENGHUNI', cx, h * 0.395, 12, 30, 3.8, 5, W.krem, W.tinta, 1.7, 0.5);
+  kbRajinTulis(c, 'RAJIN', cx, h * 0.51, 16, 44, 5.6, 0, W.emas, W.tinta, 2.2);
+  c.strokeStyle = W.tinta; c.lineWidth = 6.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - 50, h * 0.663); c.quadraticCurveTo(cx, h * 0.69, cx + 50, h * 0.663); c.stroke();
+  c.strokeStyle = W.krem; c.lineWidth = 3.2; c.beginPath(); c.moveTo(cx - 50, h * 0.663); c.quadraticCurveTo(cx, h * 0.69, cx + 50, h * 0.663); c.stroke();
+  kbRajinBintang(c, cx, h * 0.74, 15, 20, W.tinta); kbRajinBintang(c, cx, h * 0.74, 12, 16, W.emas);
+}
+function kbRajinLambang(c, x, y, rx, ry) { /* lambang dada: cakram krem berbingkai emas + rumah kos merah + bintang emas kecil */
+  var W = KB_RAJIN_W;
+  c.fillStyle = W.tinta; c.beginPath(); c.ellipse(x, y, rx * 1.1, ry * 1.1, 0, 0, TAU); c.fill();
+  c.fillStyle = W.emas; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
+  c.fillStyle = W.krem; c.beginPath(); c.ellipse(x, y, rx * 0.8, ry * 0.8, 0, 0, TAU); c.fill();
+  c.fillStyle = W.badan; c.beginPath(); c.moveTo(x - rx * 0.6, y - ry * 0.04); c.lineTo(x, y - ry * 0.56); c.lineTo(x + rx * 0.6, y - ry * 0.04); c.closePath(); c.fill(); /* atap */
+  c.fillRect(x - rx * 0.42, y - ry * 0.06, rx * 0.84, ry * 0.52); /* badan rumah */
+  c.fillStyle = W.krem; c.fillRect(x - rx * 0.12, y + ry * 0.14, rx * 0.24, ry * 0.32); /* pintu */
+  c.fillStyle = W.emas; c.fillRect(x - rx * 0.34, y + ry * 0.02, rx * 0.16, ry * 0.12); c.fillRect(x + rx * 0.18, y + ry * 0.02, rx * 0.16, ry * 0.12); /* jendela menyala */
+}
+function kbRajinAtas(c, w, h) { /* dasar sudah diisi S.dasar (merah hati) */
+  var W = KB_RAJIN_W, i, hb = h * 0.14, y0 = h - hb, jg = 'rgba(255,225,205,0.34)';
+  kbBintik(c, w, h, 61, 6000, 0.075, true); /* wol kempa */
+  for (i = 0; i < w; i += 4) { c.fillStyle = 'rgba(0,0,0,0.035)'; c.fillRect(i, 0, 1.2, h); }
+  kbJahit(c, [[0, h * 0.115], [w, h * 0.115]], jg); kbJahit(c, [[w * 0.25, 60], [w * 0.25, y0]], 'rgba(0,0,0,0.3)'); kbJahit(c, [[w * 0.75, 60], [w * 0.75, y0]], 'rgba(0,0,0,0.3)');
+  /* plaket kancing di depan tengah */
+  c.fillStyle = W.gelap; c.fillRect(w / 2 - 11, 0, 22, y0); kbJahit(c, [[w / 2 - 8, 0], [w / 2 - 8, y0]], jg); kbJahit(c, [[w / 2 + 8, 0], [w / 2 + 8, y0]], jg);
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(w / 2 - 14, 0, 3, y0); c.fillRect(w / 2 + 11, 0, 3, y0);
+  [0.17, 0.335, 0.5, 0.665, 0.82].forEach(function (f) { kbTombol(c, w / 2, h * f, 5.2, W.emas); });
+  /* bibir saku miring krem */
+  [-1, 1].forEach(function (s) { var xa = w * (0.5 + s * 0.94 / TAU), xb = w * (0.5 + s * 1.1 / TAU); kbGaris(c, xa + s * 2, h * 0.565 + 3, xb + s * 2, h * 0.715 + 3, 'rgba(0,0,0,0.42)', 10); kbGaris(c, xa, h * 0.565, xb, h * 0.715, W.krem, 7); kbGaris(c, xa, h * 0.565, xb, h * 0.715, 'rgba(120,80,40,0.5)', 1.2, [4, 3]); });
+  /* lambang dada kiri (di bawahnya, versi penuh, ada tambalan timbul berbentuk cakram) */
+  kbRajinLambang(c, w * (0.5 + KB_RAJIN_E.th / TAU), h * KB_RAJIN_E.f, w * KB_RAJIN_E.dth / TAU / 1.1, h * KB_RAJIN_E.df / 1.1);
+  /* emblem punggung: sambungan kanvas ada di tengah punggung -> dua kali */
+  kbRajinPunggung(c, 0, h); kbRajinPunggung(c, w, h);
+  /* rib pinggang: merah tua + dua garis krem */
+  c.fillStyle = W.gelap; c.fillRect(0, y0, w, hb); c.fillStyle = W.krem; c.fillRect(0, y0 + hb * 0.22, w, hb * 0.16); c.fillRect(0, y0 + hb * 0.54, w, hb * 0.16); kbRajinGarisRib(c, w, y0, h);
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(0, y0 - 3, w, 3);
+}
+function kbRajinLengan(c, w, h) { /* lengan kulit krem: y 0 bahu, h/2 siku, 0,88 h pergelangan (manset rib dari wilayah 'rib') */
+  var W = KB_RAJIN_W; c.fillStyle = W.krem; c.fillRect(0, 0, w, h); kbBintik(c, w, h, 62, 2600, 0.05, true);
+  var g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(120,90,50,0.16)'); g.addColorStop(0.3, 'rgba(255,255,255,0.14)'); g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,90,50,0.16)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  kbJahit(c, [[0, h * 0.075], [w, h * 0.075]], 'rgba(120,80,40,0.55)'); kbJahit(c, [[0, h * 0.5], [w, h * 0.5]], 'rgba(120,80,40,0.28)'); kbJahit(c, [[0, h * 0.86], [w, h * 0.86]], 'rgba(120,80,40,0.55)');
+  c.fillStyle = W.gelap; c.fillRect(0, h * 0.885, w, h * 0.115);
+}
+/* ==== JAKET-RAJIN-END ==== */
 function kbLukisAtasBaru(c, w, h, S) {
   var i, d = S.dasar, a = S.aksen, t = S.atas, terang = kbLum(d) > 0.55, jg = terang ? 'rgba(50,40,30,0.4)' : 'rgba(255,255,255,0.42)', x0, y0;
   if (t === 'kemeja' || t === 'batik') { var bt = t === 'batik';
@@ -8605,6 +8949,7 @@ function kbLukisAtasBaru(c, w, h, S) {
     [-1, 1].forEach(function (s) { c.save(); c.translate(s < 0 ? w / 2 - bc - 15 : w / 2 + bc, 0); kbRibDatar(c, 15, h, rbw); c.restore(); });
     for (i = 0; i < 4; i++) kbTombol(c, w / 2 + bc + 7.5, h * 0.36 + i * 46, 6, '#7a4f2c');
     kbJahit(c, [[w * 0.25, 60], [w * 0.25, h * 0.88]], 'rgba(120,92,52,0.35)'); kbJahit(c, [[w * 0.75, 60], [w * 0.75, h * 0.88]], 'rgba(120,92,52,0.35)'); }
+  else if (t === 'rajin') kbRajinAtas(c, w, h);
   else if (t === 'daster') { kbBatikIbu(c, w, h, w / 10); var ax = w / 2 - 64, ay = h * 0.3, aw = 128;
     c.save(); c.beginPath(); c.rect(ax, ay, aw, h - ay); c.clip(); c.fillStyle = '#ff8c2e'; c.fillRect(ax, ay, aw, h); c.translate(ax, ay); kbTenun(c, aw, h, 0.05); c.restore();
     c.save(); c.setLineDash([7, 5]); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 3; c.strokeRect(ax + 7, ay + 7, aw - 14, h); c.restore(); c.strokeStyle = 'rgba(120,50,0,0.5)'; c.lineWidth = 2; c.strokeRect(ax, ay, aw, h); }
@@ -8620,6 +8965,7 @@ function kbLukisLenganBaru(c, w, h, S) { /* pendek: y 0 bahu .. h ujung lengan; 
     for (i = 0; i < 3; i++) kbTombol(c, w * 0.75, h * (0.76 + i * 0.045), 4, '#c9a24a'); }
   else if (t === 'kulit') { kbKulitSerat(c, w, h, 48); var jk = 'rgba(255,240,225,0.28)'; kbJahit(c, [[0, h * 0.1], [w, h * 0.1]], jk); kbJahit(c, [[0, h * 0.5], [w, h * 0.5]], jk); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(0, h * 0.89, w, h * 0.11); kbJahit(c, [[0, h * 0.89], [w, h * 0.89]], jk);
     kbRitsleting(c, w * 0.75, h * 0.68, w * 0.75, h * 0.99, 7); kbTombol(c, w * 0.6, h * 0.945, 4, '#c9ced6'); }
+  else if (t === 'rajin') kbRajinLengan(c, w, h);
   else if (t === 'cardigan') { kbRajut(c, w, h, 0.1); for (i = 0; i < w; i += 16) { c.fillStyle = 'rgba(120,92,52,0.17)'; c.fillRect(i, 0, 2, h); c.fillStyle = 'rgba(255,255,255,0.24)'; c.fillRect(i + 8, 0, 2.5, h); } c.save(); c.translate(0, h * 0.89); kbRib(c, w, h * 0.11, kbWarna(d, -0.14)); c.restore(); }
   else kbTenun(c, w, h, 0.04);
 }
@@ -8987,8 +9333,8 @@ var KB_BENTUK = {
     kepala: { rx: 0.15, ryA: 0.165, ryB: 0.155, rzF: 0.14, rzB: 0.152, rahang: 0.36, dagu: 0.08, pipi: 0 }, muka: { ex: 0.058, ey: -0.006, ew: 0.047, eh: 0.045, ny: -0.054, my: -0.098 } }
 };
 var KB_SAKU = { n: [0.846, 0.52, 0.121], rK: 0.04, rP: 0.054, lebar: 1.25, a0: -30, a1: 210, np: 7, angkat: 0.0055, w: 0.009, h: 0.0045 }; /* mulut saku: arah pusat dari sendi paha, jari-jari (kaus / lengan panjang), busur U */
-var KB_TEBAL = { hoodie: 0.018, jaket: 0.016, blazer: 0.011, kulit: 0.013, cardigan: 0.015 }; /* tambahan jari-jari badan oleh atasan tebal */
-var KB_TEBAL_L = { hoodie: 0.017, jaket: 0.016, blazer: 0.012, kulit: 0.013, cardigan: 0.015 }; /* tambahan jari-jari lengan panjang (bawaan 0,011) */
+var KB_TEBAL = { hoodie: 0.018, jaket: 0.016, blazer: 0.011, kulit: 0.013, cardigan: 0.015, rajin: 0.016 }; /* tambahan jari-jari badan oleh atasan tebal */
+var KB_TEBAL_L = { hoodie: 0.017, jaket: 0.016, blazer: 0.012, kulit: 0.013, cardigan: 0.015, rajin: 0.016 }; /* tambahan jari-jari lengan panjang (bawaan 0,011) */
 function kbAtasProfil(prims, Lt) { /* tinggi permukaan ATAS paha (kain / kulit yang sungguh ada di mesh) di atas sumbu paha, sepanjang paha: u = 0,2 .. 1,1 (0 pinggul, 1 lutut). Dipakai untuk meletakkan telapak saat duduk -> ikut ujung celana pendek, kulot, jogger, dst. */
   var u0 = 0.2, du = 0.025, n = 37, h = [], k, p, t;
   for (k = 0; k < n; k++) { var y = -(u0 + k * du) * Lt, best = 0;
@@ -9111,7 +9457,7 @@ function buatKarakterBaru(gender, S, opt) {
     if (tebal) { var e0 = l - 0.018; T[0] = [-0.12, 0.15 + e0, 0.112 + e0, 0.118 + e0]; T[1] = [-0.05, 0.16 + e0, 0.117 + e0, 0.122 + e0]; T.splice(2, 0, [0.02, 0.146 + e0, 0.108 + e0, 0.108 + e0]); } yt = 0.352; }
   else { T = [[-0.1, B.hipW * 0.92 + 0.016 + l, 0.108 + l, 0.114 + l], [0, B.hipW + 0.013 + l, 0.112 + l, 0.118 + l], [0.1, 0.143 + l, 0.105 + l, 0.098 + l], [0.2, 0.163 + l, 0.111 + l, 0.1 + l], [0.275, 0.173 + l, 0.1 + l, 0.098 + l], [0.325, 0.176 + l * 0.6 + (lp ? 0 : 0.016), 0.084 + l, 0.086 + l], [0.36, 0.1, 0.066, 0.07], [0.377, 0.06, 0.052, 0.054]]; yt = 0.377; }
   if (atas === 'blazer' || atas === 'cardigan') T[0][0] = cewek ? -0.138 : -0.128; /* potongan lebih panjang */
-  if (atas === 'jaket') { T[0][1] -= 0.006; T[0][2] -= 0.005; T[0][3] -= 0.005; } /* rib bawah bomber mengatup */
+  if (atas === 'jaket' || atas === 'rajin') { T[0][1] -= 0.006; T[0][2] -= 0.005; T[0][3] -= 0.005; } /* rib bawah bomber / varsity mengatup */
   if (!S.contoh && (tebal || !cewek)) T.forEach(function (r) { var yp = r[0] + B.pinggang; if (yp > B.pinggang + (rok ? 0.075 : 0.02)) return; var b = kbBaris(RB, Math.max(yp, RB[0][0])), m = 0.007; if (rok) { var bt = kbBaris(rokC.map(function (q) { return [q[0], q[1], q[2], q[3] === undefined ? q[2] : q[3], 0, 0]; }).sort(function (p1, p2) { return p1[0] - p2[0]; }), yp); b[1] = Math.max(b[1], bt[1]); b[2] = Math.max(b[2], bt[2]); b[3] = Math.max(b[3], bt[3]); } /* atasan yang jatuh di luar bawahan: kelim selalu di luar kain bawahan (rok melebar, kulot) dan di luar pangkal paha */
     r[1] = Math.max(r[1], b[1] + m); r[2] = Math.max(r[2], b[2] + m); r[3] = Math.max(r[3], b[3] + m);
     if (!rok && yp < B.rK) { var rc = Math.sqrt(Math.max(0, (B.rK + 0.006) * (B.rK + 0.006) - yp * yp)), rx = B.kakiX + rc + 0.005, kz = rc / Math.sqrt(1 - (B.kakiX / rx) * (B.kakiX / rx)) + 0.004; r[1] = Math.max(r[1], rx); r[2] = Math.max(r[2], kz); r[3] = Math.max(r[3], kz); } });
@@ -9134,6 +9480,14 @@ function buatKarakterBaru(gender, S, opt) {
     for (s = -1; s <= 1; s += 2) dd.push(kbUV(kbSapu([[s * 0.026, yt + 0.014, rn + 0.02], [s * 0.046, yt - 0.014, 0.077], [s * 0.056, yt - 0.04, 0.088]], [0.015, 0.02, 0.004], 0.005, 6, { atas: [0, 0, 1], halus: 2 }), 'kain2', 0, 0, 1, 0.5)); } /* ujung kerah */
   if (atas === 'jaket') { kerahBusur(0.027, 0.011, 'rib', 0.1, 0.9, 0.006); /* rib kerah bomber + pita ritsleting terangkat di kedua tepi bukaan */
     if (!Rg) for (s = -1; s <= 1; s += 2) pita([[s * 0.41, yT(0.985)], [s * 0.41, yT(0.6)], [s * 0.41, yT(0.3)], [s * 0.44, yT(0.07)]], 0.007, 0.0045, 0.003, 'rib', 0, 0.1, 1, 0.9); }
+  if (atas === 'rajin') { kerahBusur(0.028, 0.0115, 'kain2', 0.04, 0.96, 0.006); /* Jaket Penghuni Rajin: kerah rib bergaris + plaket terangkat + 5 kancing jepret emas + lambang dada timbul + bibir saku */
+    if (!Rg) { pita([[0, yT(0.975)], [0, yT(0.7)], [0, yT(0.42)], [0, yT(0.15)]], 0.0105, 0.004, 0.0025, 'atas', 0.40, 0.866, 0.44, 0.886);
+      [0.83, 0.665, 0.5, 0.335, 0.18].forEach(function (f) { var pk = kbDiTabung(TN, yT(f), 0, 0.0094); dd.push(kbTaruh(logam(kbElips(0.0074, 0.0074, 0.003, 12, 5), 0), pk[0], pk[1], pk[2], 0, 0, 0)); });
+      var eb = function (u, v) { var x = 2 * u - 1, y = 2 * v - 1; return [(x * Math.sqrt(1 - y * y / 2) + 1) / 2, (y * Math.sqrt(1 - x * x / 2) + 1) / 2]; }; /* petak -> cakram */
+      var ep = kbSektor(TN, KB_RAJIN_E.th - KB_RAJIN_E.dth, KB_RAJIN_E.th + KB_RAJIN_E.dth, yT(KB_RAJIN_E.f + KB_RAJIN_E.df), yT(KB_RAJIN_E.f - KB_RAJIN_E.df), 0.0038, 6, 6, { dalam: 0.0065, bentuk: eb });
+      for (i = 0; i < ep.uv.length; i += 2) { var eq = eb(ep.uv[i], ep.uv[i + 1]); ep.uv[i] = eq[0]; ep.uv[i + 1] = eq[1]; }
+      dd.push(kbUV(ep, 'atas', 0.5 + (KB_RAJIN_E.th - KB_RAJIN_E.dth) / TAU, 1 - KB_RAJIN_E.f - KB_RAJIN_E.df, 0.5 + (KB_RAJIN_E.th + KB_RAJIN_E.dth) / TAU, 1 - KB_RAJIN_E.f + KB_RAJIN_E.df));
+    } }
   if (atas === 'blazer') { kerahBusur(0.024, 0.0065, 'kain2', 0, 0.5, 0.004); /* kerah jas: kerah tengkuk + dua kelepak (lapel) di tepi bukaan V */
     for (s = -1; s <= 1; s += 2) dd.push(kbUV(kbSapu(kbJalurTabung(TN, [[s * 0.7, yT(0.035)], [s * 0.52, yT(0.21)], [s * 0.3, yT(0.42)], [s * 0.1, yT(0.585)]], 0.0055), [0.014, 0.031, 0.024, 0.006], 0.0048, q(6, 4), { pusat: [0, 0.2, 0], halus: q(2, 1) }), 'kain2', 0, 0, 1, 0.5));
     if (!Rg) { [-1, 1].forEach(function (s2) { dd.push(kbUV(kbSektor(TN, s2 * 1.257 - 0.44, s2 * 1.257 + 0.44, yT(0.762), yT(0.71), 0.0045, 4, 2, { dalam: 0.007 }), 'atas', s2 > 0 ? 0.63 : 0.23, 0.238, s2 > 0 ? 0.77 : 0.37, 0.29)); }); /* tutup saku */
@@ -9160,7 +9514,7 @@ function buatKarakterBaru(gender, S, opt) {
     [0.1, 0.07, 0.04, 0.01, -0.02, -0.05, -0.08, -0.12, -0.16].forEach(function (yk) { var bk = kbBaris(rcS, yk), zk = bk[2] * Math.sqrt(Math.max(0, 1 - (B.kakiX / bk[1]) * (B.kakiX / bk[1]))); kelim.titik.push(B.kakiX, yk, zk, -B.kakiX, yk, zk, 0, yk, bk[2]); }); }
   var badanMesh = kbMesh(dd, kelim && !Rg ? kbBahanKelim(mat) : mat, dada); if (kelim && !Rg) kelim.U = badanMesh.material.userData.uKelim;
   /* ---------- lengan (dibuat untuk sisi +x, dicerminkan untuk sisi lain) ---------- */
-  var r1 = B.rL, rs = r1 + (KB_TEBAL_L[atas] || 0.011), La = B.La, Lf = B.Lf, atasL = [], bawahL = [], ribM = hoodie || atas === 'jaket' || atas === 'cardigan', sl = q(10, 7);
+  var r1 = B.rL, rs = r1 + (KB_TEBAL_L[atas] || 0.011), La = B.La, Lf = B.Lf, atasL = [], bawahL = [], ribM = hoodie || atas === 'jaket' || atas === 'cardigan' || atas === 'rajin', sl = q(10, 7);
   if (!lp) { var Rb = r1 + 0.006, sb2 = q(12, 8), lb = kbTabung([[-0.118, r1 * 0.97], [-0.124, Rb - 0.003], [-0.1, Rb - 0.002], [-0.04, Rb], [-0.008, Rb * 0.97], [0.007, Rb * 0.84], [0.016, Rb * 0.6], [0.021, Rb * 0.3]], sb2, { vi: true, ta: 0.002 }), VB = [0, 0.1, 0.22, 0.62, 0.8, 0.9, 0.96, 1]; /* lengan kaus: bahu membulat rendah (kubah), ujung sedikit menguncup -> menyatu dengan garis bahu badan */
     for (i = 0; i < 8; i++) for (s = 0; s <= sb2; s++) lb.uv[(i * (sb2 + 1) + s) * 2 + 1] = VB[i];
     atasL.push(kbUV(lb, 'lengan'));
@@ -13087,6 +13441,7 @@ function dompetMuat() {
     if (JSON.stringify(aksesoriSayaMp()) !== aksLama) { mpKirimPresence(); mpKirimPos(); } /* barang milik baru diketahui: pemain lain ikut melihat aksesori */
     if (dompetTerbuka()) dompetRender();
     if (cardEl.classList.contains('open') && document.getElementById('ibuGelembung')) ibuSewaTombol();
+    if (typeof absenSesudahDompet === 'function') absenSesudahDompet(); /* Absen harian + tiga langkah pertama (typeof: tes lama memotong dompetMuat sendirian) */
     return DOMPET.data;
   });
   return janji;
@@ -13414,6 +13769,245 @@ function lampuHiasToggle() {
   dekorTerapkan(); bunyi('saklar');
   toastKosan(nyala ? '💡 Lampu tumblr dinyalakan' : '💡 Lampu tumblr dimatikan');
 }
+/* ================= Absen harian ke Ibu Kos (1 Des 2026) =================
+   Penghuni (bukan tamu) absen sekali per hari. Hari (tanggal WIB), hari beruntun, dan hadiah dihitung SERVER:
+   GET /api/dompet -> field `absen`; POST /api/belanja {aksi: 'absen'}. Klien hanya menampilkan.
+   Blok aturan di bawah disalin VERBATIM dari api/_lib/absen.js (dipakai klien hanya untuk daftar hadiah 7 kotak). */
+/* ==== ABSEN-START ==== */
+var ABSEN_HADIAH = [2000, 2000, 2500, 2500, 3000, 3500, 4500]; /* Rupiah, hari ke-1..7 beruntun */
+var ABSEN_BARANG = { barang: 'jaket_rajin', nama: 'Jaket Penghuni Rajin', sebut: 'jaket Penghuni Rajin', ikon: '🧥' }; /* hadiah hari ke-7: busana atasan (slot atasan, indeks siaran bAtasan 4), bukan barang katalog: tidak bisa dibeli. Lihat GANTI-HADIAH.md */
+function absenKemarin(tanggal) { /* 'YYYY-MM-DD' -> tanggal sehari sebelumnya */
+  var d = new Date(tanggal + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10);
+}
+/* catatan = { terakhir: 'YYYY-MM-DD', beruntun: 1..7, total } | null; tanggal = hari ini (WIB).
+   -> { hariIni: sudah absen hari ini?, beruntun: kotak yang sudah terisi (0..7), berikut: hari ke- absen berikutnya (1..7),
+        hadiah: Rupiah absen berikutnya, barang: absen berikutnya berhadiah barang?, total } */
+function absenStatus(catatan, tanggal) {
+  var c = catatan && typeof catatan.terakhir === 'string' ? catatan : null;
+  var b = c ? Math.max(1, Math.min(7, Number(c.beruntun) || 1)) : 0, total = c ? Math.max(0, Number(c.total) || 0) : 0;
+  var hariIni = !!c && c.terakhir === tanggal, sambung = !!c && c.terakhir === absenKemarin(tanggal);
+  var isi = hariIni ? b : (sambung && b < 7 ? b : 0);
+  var berikut = hariIni ? (b < 7 ? b + 1 : 1) : isi + 1;
+  return { hariIni: hariIni, beruntun: isi, berikut: berikut, hadiah: ABSEN_HADIAH[berikut - 1], barang: berikut === 7, total: total, mingguBaru: !hariIni && sambung && b === 7 }; /* mingguBaru: kemarin genap 7 hari -> mulai lagi dari 1 TANPA bolos */
+}
+/* ==== ABSEN-END ==== */
+var ABSEN = { sibuk: false, baru: 0, ditawarkan: '', pesan: '', barangBaru: false };
+var ABSEN_GAMBAR = 'data:image/webp;base64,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';
+function absenData() { var d = DOMPET.data; return (ktaIsResident() && d && d.absen && typeof d.absen.berikut === 'number') ? d.absen : null; }
+function absenBisa() { /* masih bisa absen hari ini? (tanggal dompet dimuat = hari ini; lewat tengah malam WIB -> muat ulang dulu) */
+  var a = absenData(); return !!a && !a.hariIni && DOMPET.data.tanggalMuat === suasanaTanggal(Date.now());
+}
+function absenTerbuka() { var o = document.getElementById('absenOverlay'); return !!(o && o.classList.contains('open')); }
+function absenKoinSvg(kelas) {
+  return '<svg class="' + kelas + '" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b83d"/><circle cx="12" cy="12" r="7.6" fill="#ffd978"/>'
+    + '<path d="M9 16V8h3.4a2.4 2.4 0 0 1 0 4.8H9m2.6 0l2.6 3.2" fill="none" stroke="#a8690a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function absenCapSvg() {
+  return '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#2fa866"/><circle cx="18" cy="18" r="12.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.2" opacity=".85"/>'
+    + '<path d="M11 18.6l4.6 4.6L25.4 13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function absenIbuSvg() { /* potret Ibu Kos: sanggul, kacamata, daster batik biru */
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="13" r="8" fill="#3a2b25"/><path d="M14 30c0-12 8-19 18-19s18 7 18 19v6H14z" fill="#3a2b25"/>'
+    + '<path d="M12 64c1-12 9-18 20-18s19 6 20 18z" fill="#2f5d8a"/><path d="M22 49c3 4 6 6 10 6s7-2 10-6" fill="none" stroke="#efe0b9" stroke-width="2.2"/>'
+    + '<circle cx="19" cy="57" r="1.6" fill="#efe0b9"/><circle cx="45" cy="57" r="1.6" fill="#efe0b9"/><circle cx="32" cy="60" r="1.6" fill="#efe0b9"/>'
+    + '<rect x="27.5" y="40" width="9" height="9" rx="3" fill="#e9b98f"/><ellipse cx="32" cy="31" rx="13" ry="14.5" fill="#f3c9a2"/>'
+    + '<path d="M19 28c2-9 8-13 13-13s11 4 13 13c-5-1-9-4-11-8-3 5-9 8-15 8z" fill="#3a2b25"/><path d="M22 20c2-2 4-3 6-3" stroke="#cfcfcf" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="26" cy="32" r="4.6" fill="#fff" fill-opacity=".35" stroke="#5a3a1c" stroke-width="1.5"/><circle cx="38" cy="32" r="4.6" fill="#fff" fill-opacity=".35" stroke="#5a3a1c" stroke-width="1.5"/>'
+    + '<path d="M30.6 32h2.8" stroke="#5a3a1c" stroke-width="1.5"/><circle cx="26" cy="32.4" r="1.5" fill="#2a1a14"/><circle cx="38" cy="32.4" r="1.5" fill="#2a1a14"/>'
+    + '<path d="M27 39.5c3 2.6 7 2.6 10 0" fill="none" stroke="#a8452f" stroke-width="1.9" stroke-linecap="round"/><circle cx="21.5" cy="37" r="2.4" fill="#f09a8a" opacity=".55"/><circle cx="42.5" cy="37" r="2.4" fill="#f09a8a" opacity=".55"/></svg>';
+}
+function absenHadiahGambar(kelas) { /* gambar hadiah hari ke-7 (Jaket Penghuni Rajin): render 3D aslinya (data URL) atau gambar vektor berwarna */
+  if (ABSEN_GAMBAR) return '<img class="' + kelas + '" alt="" src="' + ABSEN_GAMBAR + '">';
+  return '<svg class="' + kelas + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="59" rx="18" ry="3" fill="#000" opacity=".15"/>'
+    + '<path d="M22 12l-13 7-5 27 9 3 4-16v22h30V33l4 16 9-3-5-27-13-7c-2 4-6 6-10 6s-8-2-10-6z" fill="#a3202f"/>'
+    + '<path d="M22 12l-13 7-5 27 9 3 4-16 2-14z M42 12l13 7 5 27-9 3-4-16-2-14z" fill="#f3e9d2"/>'
+    + '<path d="M22 12c2 4 6 6 10 6s8-2 10-6l-3-2c-1 3-4 4-7 4s-6-1-7-4z" fill="#7c1422"/><path d="M17 50h30v5H17z" fill="#7c1422"/><path d="M17 52h30" stroke="#f0b93a" stroke-width="1.4"/>'
+    + '<path d="M4.6 43.5l8.6 2.9M59.4 43.5l-8.6 2.9" stroke="#7c1422" stroke-width="3.4"/><path d="M32 18v32" stroke="#7c1422" stroke-width="1.4"/>'
+    + '<circle cx="32" cy="24" r="1.5" fill="#f0b93a"/><circle cx="32" cy="32" r="1.5" fill="#f0b93a"/><circle cx="32" cy="40" r="1.5" fill="#f0b93a"/>'
+    + '<path d="M40.5 23l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="#f0b93a"/></svg>';
+}
+function absenPunyaHadiah() { var d = DOMPET.data; return !!(d && Array.isArray(d.barang) && d.barang.indexOf(ABSEN_BARANG.barang) >= 0); }
+function absenHadiahDipakai() { return typeof busanaPilihan === 'function' && busanaPilihan().atasan === ABSEN_BARANG.barang; }
+function absenKataIbu(a) {
+  if (ABSEN.pesan) return ABSEN.pesan;
+  if (a.hariIni) return a.beruntun >= 7 ? 'Seminggu penuh! Ibu bangga. Besok mulai kumpulin lagi dari hari pertama, ya.' : 'Udah absen hari ini. Besok mampir lagi ya, Nak — jangan sampai bolong!';
+  if (a.barang) return absenPunyaHadiah() ? 'Hari ke-7 lagi! Jaketmu masih awet, kan? Nih uang jajan paling gede minggu ini.' : 'Hari ke-7! Absen sekarang, ' + ABSEN_BARANG.sebut + ' dari Ibu langsung jadi punyamu.';
+  if (a.beruntun > 0) return 'Rajin banget, udah ' + a.beruntun + ' hari. Nih, uang jajan hari ini.';
+  if (a.mingguBaru) return 'Seminggu kemarin penuh, mantap! Minggu baru, hitungan mulai lagi dari hari 1, ya.';
+  if (a.total > 0) return 'Eh, kemarin ke mana? Hitungannya mulai lagi dari awal, ya. Yuk absen.';
+  return 'Penghuni baru, ya? Tiap hari absen ke Ibu, dapat uang jajan. Hari ke-7 ada hadiah!';
+}
+function absenRender() {
+  var kartu = document.getElementById('absenCard'), a = absenData();
+  if (!kartu) return;
+  if (!a) { absenTutup(); return; }
+  var bisa = absenBisa(), isi = a.beruntun, kini = a.hariIni ? 0 : a.berikut, h = '';
+  h += '<button id="absenClose" type="button" aria-label="Tutup"><svg class="kb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
+  h += '<div class="absen-pita"><h2 id="absenJudul">Absen ke Ibu Kos</h2><p>Sekali sehari. Tujuh hari beruntun = hadiah khusus.</p></div>';
+  h += '<div class="absen-ibu">' + absenIbuSvg() + '<div class="absen-kata" id="absenKata">' + escapeHtml(absenKataIbu(a)) + '</div></div>';
+  h += '<div class="absen-runtun"><span>' + (isi > 0 ? '<span class="absen-api">🔥</span> <b>' + isi + ' hari</b> beruntun' : (a.mingguBaru ? 'Minggu baru dimulai' : 'Belum ada hari beruntun')) + '</span><span>Total absen: ' + a.total + '</span></div>';
+  h += '<div class="absen-kisi">';
+  for (var i = 1; i <= 7; i++) {
+    var sudah = i <= isi, kelas = 'absen-hari' + (i === 7 ? ' h7' : '') + (sudah ? ' sudah' : '') + (i === kini ? ' kini' : '') + (sudah && i === ABSEN.baru ? ' baru' : '');
+    var cap = sudah ? '<span class="absen-cap">' + absenCapSvg() + '</span>' : '';
+    if (i === 7) h += '<div class="' + kelas + '">' + absenHadiahGambar('absen-gambar') + '<div class="absen-isi7"><small>Hari 7' + (absenPunyaHadiah() ? ' · sudah punya' : '') + '</small><em>' + escapeHtml(ABSEN_BARANG.nama) + '</em><b>+ ' + rupiah(ABSEN_HADIAH[6]) + '</b></div>' + cap + '</div>';
+    else h += '<div class="' + kelas + '"><small>Hari ' + i + '</small>' + absenKoinSvg('absen-koin') + '<b>' + rupiah(ABSEN_HADIAH[i - 1]) + '</b>' + cap + '</div>';
+  }
+  h += '</div><div class="absen-bawah">';
+  h += '<button id="absenTombol" type="button"' + (bisa ? (ABSEN.sibuk ? ' disabled' : '') : ' class="netral"') + '>'
+    + (bisa ? (ABSEN.sibuk ? 'Mencatat absen…' : 'Absen hari ini · +' + rupiah(a.hadiah) + (a.barang && !absenPunyaHadiah() ? ' + jaket' : '')) : (a.hariIni ? 'Sip, sampai besok!' : 'Tutup')) + '</button>';
+  if (ABSEN.barangBaru && absenPunyaHadiah() && !absenHadiahDipakai()) h += '<button id="absenPakai" type="button">' + ABSEN_BARANG.ikon + ' Pakai jaketnya sekarang</button>';
+  h += '<p class="absen-catatan">' + (a.hariIni ? 'Besok: hari ke-' + a.berikut + ' · ' + rupiah(a.hadiah) + (a.barang && !absenPunyaHadiah() ? ' + ' + escapeHtml(ABSEN_BARANG.nama) : '') + '. ' : '') + 'Bolos sehari, hitungan balik ke hari 1. Hari berganti jam 00.00 WIB.</p></div>';
+  kartu.innerHTML = h;
+  document.getElementById('absenClose').addEventListener('click', absenTutup);
+  document.getElementById('absenTombol').addEventListener('click', bisa ? absenKirim : absenTutup);
+  var pk = document.getElementById('absenPakai');
+  if (pk) pk.addEventListener('click', function () { if (typeof busanaPakai === 'function') busanaPakai(ABSEN_BARANG.barang, true); ABSEN.pesan = 'Wah, cakep! Cocok banget sama kamu. Lepas-pasangnya dari menu Tampilan, bagian Hadiah, ya.'; if (typeof rupaRender === 'function' && document.querySelector('#rupaPanel.open')) rupaRender(); absenRender(); });
+}
+function absenBuka() {
+  var o = document.getElementById('absenOverlay');
+  if (!o) return;
+  if (!ktaIsResident()) { toastKosan('Absen harian khusus penghuni — daftar dulu jadi penghuni ya!'); return; } /* tamu: ditolak di layar (server juga menolak: 401) */
+  if (!absenData()) { toastKosan(DOMPET.memuat ? 'Sebentar, Ibu lagi buka buku absen…' : 'Buku absen belum bisa dibuka. Coba lagi sebentar ya.'); if (!DOMPET.memuat) dompetMuat(); return; }
+  if (DOMPET.data.tanggalMuat !== suasanaTanggal(Date.now())) dompetMuat(); /* hari sudah berganti sejak dompet dimuat */
+  ABSEN.baru = 0; ABSEN.pesan = '';
+  if (typeof closeCard === 'function' && cardEl.classList.contains('open')) closeCard();
+  o.classList.add('open'); document.body.classList.add('absen-open');
+  absenRender();
+}
+function absenTutup() {
+  var o = document.getElementById('absenOverlay');
+  if (o) o.classList.remove('open');
+  document.body.classList.remove('absen-open');
+  ABSEN.baru = 0; ABSEN.pesan = ''; ABSEN.barangBaru = false;
+}
+function absenKoinTerbang(n) {
+  var kartu = document.getElementById('absenCard');
+  if (!kartu) return;
+  for (var i = 0; i < n; i++) (function (i) {
+    var k = document.createElement('div'); k.className = 'absen-terbang'; k.innerHTML = absenKoinSvg('');
+    k.firstChild.style.width = '22px'; k.firstChild.style.height = '22px';
+    k.style.setProperty('--dx', Math.round((i - (n - 1) / 2) * 34 + (Math.random() - 0.5) * 20) + 'px');
+    k.style.setProperty('--dy', -Math.round(120 + Math.random() * 90) + 'px');
+    k.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 300) + 'deg');
+    k.style.animationDelay = (i * 60) + 'ms';
+    kartu.appendChild(k); setTimeout(function () { if (k.parentNode) k.parentNode.removeChild(k); }, 1200 + i * 60);
+  })(i);
+}
+function absenKirim() {
+  if (ABSEN.sibuk || !absenBisa()) return; /* ketuk dua kali = satu permintaan (server juga menolak dobel: 409) */
+  var untuk = DOMPET.untuk;
+  ABSEN.sibuk = true; absenRender();
+  apiKosan('POST', '/api/belanja', { aksi: 'absen' }).then(function (r) {
+    ABSEN.sibuk = false;
+    if (untuk !== DOMPET.untuk) return; /* ganti akun saat absen */
+    var d = DOMPET.data;
+    if (r.status === 200 && r.data && r.data.absen && d) {
+      dompetBerubah();
+      d.absen = r.data.absen; d.saldo = r.data.saldo; d.tanggalMuat = suasanaTanggal(Date.now());
+      ABSEN.baru = r.data.hari;
+      if (r.data.barang === ABSEN_BARANG.barang) {
+        if (d.barang.indexOf(ABSEN_BARANG.barang) < 0) d.barang.push(ABSEN_BARANG.barang);
+        ABSEN.pesan = 'Seminggu penuh! Nih ' + ABSEN_BARANG.sebut + ' dari Ibu — cuma buat yang rajin absen. Pakai dari menu Tampilan, bagian Hadiah.';
+        ABSEN.barangBaru = true; toastKosan(ABSEN_BARANG.ikon + ' ' + ABSEN_BARANG.nama + ' masuk lemarimu!');
+      } else ABSEN.pesan = r.data.hari >= 7 ? 'Seminggu penuh lagi! Ibu bangga sama kamu.' : 'Makasih udah absen. Nih ' + rupiah(r.data.jumlah) + ' buat jajan. Besok lagi, ya!';
+      bunyi('kasir'); dompetHudPerbarui(); absenRender(); absenKoinTerbang(Math.max(3, Math.min(7, Math.round(r.data.jumlah / 500))));
+      toastKosan('✅ Absen hari ke-' + r.data.hari + ' · +' + rupiah(r.data.jumlah));
+      ibuAbsenTombol(); if (typeof langkahRender === 'function') langkahRender();
+      dompetMuat();
+      return;
+    }
+    if (r.status === 409 && r.data && r.data.galat === 'sudah_absen') { ABSEN.pesan = 'Lho, kamu kan udah absen hari ini. Besok lagi, ya.'; dompetBerubah(); dompetMuat().then(function () { if (absenTerbuka()) absenRender(); }); absenRender(); return; }
+    ABSEN.pesan = pesanApi(r, 'Buku absennya lagi dipakai. Coba lagi sebentar ya.'); absenRender();
+  });
+}
+/* tombol absen di kartu Ibu Kos (penghuni: buka kartu absen; tamu: keterangan) */
+function ibuAbsenTombol() {
+  var lama = document.getElementById('ibuAbsenBtn');
+  if (lama) lama.remove();
+  if (!cardEl.classList.contains('open') || !document.getElementById('ibuGelembung')) return;
+  var b = document.createElement('button'), a = absenData();
+  b.id = 'ibuAbsenBtn';
+  if (!ktaIsResident()) b.innerHTML = iconSvg('cek') + ' Absen harian (khusus penghuni)';
+  else if (!a) b.innerHTML = iconSvg('cek') + ' Absen harian';
+  else if (absenBisa()) b.innerHTML = iconSvg('cek') + ' Absen hari ini · +' + rupiah(a.hadiah);
+  else b.innerHTML = iconSvg('cek') + ' Sudah absen · ' + a.beruntun + ' hari beruntun';
+  b.addEventListener('click', absenBuka);
+  var sewa = document.getElementById('ibuSewaBtn');
+  if (sewa) cardActions.insertBefore(b, sewa); else cardActions.appendChild(b);
+}
+/* dipanggil tiap dompet selesai dimuat: segarkan tombol + kartu; tawarkan absen SEKALI per akun per muat halaman bila belum absen hari ini */
+function absenSesudahDompet() {
+  ibuAbsenTombol();
+  if (absenTerbuka() && !ABSEN.sibuk) absenRender();
+  if (typeof langkahRender === 'function') langkahRender();
+  if (!absenBisa() || ABSEN.ditawarkan === DOMPET.untuk) return;
+  ABSEN.ditawarkan = DOMPET.untuk;
+  var untuk = DOMPET.untuk, coba = 0;
+  (function tunggu() { /* jangan menimpa kartu/panel lain: tunggu layar lega (maks 90 dtk), hanya di halaman kos */
+    if (untuk !== DOMPET.untuk || !absenBisa() || absenTerbuka()) return;
+    var sibuk = document.body.classList.contains('card-open') || !!document.querySelector('#ktaOverlay.open, #pinOverlay.open, #profilOverlay.open, #dompetPanel.open, #kerjaPanel.open, #rupaPanel.open, #warnaPanel.open')
+      || myRealm !== 'yard' || !!KERJA || !entered;
+    if (!sibuk) { absenBuka(); return; }
+    if (++coba < 60) setTimeout(tunggu, 1500);
+  })();
+}
+document.getElementById('absenOverlay').addEventListener('click', function (e) { if (e.target === this) absenTutup(); });
+/* ================= Tiga langkah pertama penghuni baru (1 Des 2026) =================
+   Penunjuk ringan untuk penghuni yang belum: (1) masuk kamarnya, (2) menyelesaikan satu shift kerja, (3) membeli satu barang.
+   Langkah 2 + 3 diturunkan dari data dompet server yang sudah ada; langkah 1 dicatat di HP ini (atau dianggap beres bila 2/3 beres).
+   Tanpa data server baru, tanpa bonus uang. Bisa ditutup (tidak muncul lagi di HP ini); hilang sendiri sesudah tiga-tiganya beres. */
+var LANGKAH = { lebar: false, selesaiDiumumkan: false };
+function langkahKunci(apa) { return 'kosan3d-langkah-' + apa + '-' + kamarSaya() + '-' + normalize(visitorName); }
+function langkahBaca(apa) { try { return localStorage.getItem(langkahKunci(apa)) === '1'; } catch (e) { return false; } }
+function langkahTulis(apa) { try { localStorage.setItem(langkahKunci(apa), '1'); } catch (e) { /* abaikan */ } }
+function langkahHitung(d, pernahKamar) { /* MURNI — dites node. d = data /api/dompet. -> [kamar, kerja, belanja] */
+  var shift = 0, id, beli = 0;
+  if (d && d.pekerjaan) for (id in d.pekerjaan) shift += Number(d.pekerjaan[id] && d.pekerjaan[id].shift) || 0;
+  if (d && d.pekerjaanKota) for (id in d.pekerjaanKota) shift += Number(d.pekerjaanKota[id] && d.pekerjaanKota[id].shift) || 0;
+  if (d && Array.isArray(d.barang)) d.barang.forEach(function (b) { if (b !== 'boneka_capit' && b !== ABSEN_BARANG.barang) beli++; }); /* hadiah bukan belanja */
+  if (d && Array.isArray(d.riwayat) && d.riwayat.some(function (m) { return m && m.jenis === 'beli'; })) beli++; /* jajan kafe (tidak jadi barang) juga belanja */
+  var kerja = shift > 0, belanja = beli > 0;
+  return [!!pernahKamar || kerja || belanja, kerja, belanja];
+}
+function langkahRender() {
+  var el = document.getElementById('langkahKartu');
+  if (!el) return;
+  var d = DOMPET.data, k = kamarSaya();
+  if (!entered || !ktaIsResident() || !d || !k || langkahBaca('tutup')) { el.classList.remove('open'); return; }
+  if (myRealm === 'room-' + k && !langkahBaca('kamar')) langkahTulis('kamar');
+  var L = langkahHitung(d, langkahBaca('kamar')), beres = L[0] && L[1] && L[2];
+  if (beres) {
+    if (el.classList.contains('open') && !LANGKAH.selesaiDiumumkan) { LANGKAH.selesaiDiumumkan = true; toastKosan('🎉 Tiga langkah pertama beres — selamat jadi penghuni beneran!'); }
+    el.classList.remove('open'); return;
+  }
+  var kini = !L[0] ? 0 : (!L[1] ? 1 : 2);
+  var NAMA = ['Masuk kamarmu', 'Kerja satu shift', 'Belanja satu barang'];
+  var KET = ['Kamar ' + k + ', Gedung ' + (gedungDariKamar(k) || '') + '. Ketuk pintunya, masukkan PIN.', 'Buka Dompet, tab Kerja, daftar, lalu selesaikan satu shift. Gajinya masuk dompet.', 'Buka Dompet, tab Toko. Poster kamar cuma ' + rupiah(12000) + '.'];
+  var bawahHud = 0; ['topbar', 'actionbar'].forEach(function (id) { var e = document.getElementById(id); if (e && e.offsetParent !== null) bawahHud = Math.max(bawahHud, e.getBoundingClientRect().bottom); }); /* selalu di BAWAH deret tombol HUD (di HP deretnya bisa 3-4 baris) */
+  if (bawahHud > 0 && bawahHud < innerHeight * 0.5) el.style.top = Math.round(bawahHud + 8) + 'px';
+  var tanda = el.dataset.tanda, baru = L.join('') + '|' + (LANGKAH.lebar ? 1 : 0);
+  if (tanda === baru && el.classList.contains('open')) return; /* tidak berubah: jangan render ulang (dipanggil berkala) */
+  el.dataset.tanda = baru;
+  var h = '<button id="langkahKepala" type="button" aria-expanded="' + (LANGKAH.lebar ? 'true' : 'false') + '"><span class="langkah-titik">';
+  for (var i = 0; i < 3; i++) h += '<i class="' + (L[i] ? 'ok' : (i === kini ? 'kini' : '')) + '"></i>';
+  h += '</span><span><small>Langkah ' + (kini + 1) + ' dari 3</small>' + NAMA[kini] + '</span></button>';
+  h += '<button id="langkahTutup" type="button" aria-label="Tutup penunjuk"><svg class="kb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>';
+  h += '<ul id="langkahDaftar">';
+  for (i = 0; i < 3; i++) h += '<li class="' + (L[i] ? 'ok' : (i === kini ? 'kini' : '')) + '" data-i="' + i + '"><span class="langkah-no">' + (L[i] ? '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6.4l2.6 2.6 5-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (i + 1)) + '</span><span><b>' + NAMA[i] + '</b>' + (L[i] ? '' : escapeHtml(KET[i])) + '</span></li>';
+  h += '</ul>';
+  el.innerHTML = h;
+  el.classList.toggle('lebar', LANGKAH.lebar); el.classList.add('open');
+  document.getElementById('langkahKepala').addEventListener('click', function () { LANGKAH.lebar = !LANGKAH.lebar; langkahRender(); });
+  document.getElementById('langkahTutup').addEventListener('click', function () { langkahTulis('tutup'); el.classList.remove('open'); toastKosan('Penunjuk ditutup. Semangat ya!'); });
+  var li = el.querySelector('li.kini');
+  if (li) li.addEventListener('click', function () {
+    if (kini === 0) toastKosan('🚪 Kamar ' + k + ' ada di Gedung ' + (gedungDariKamar(k) || '') + ' — ketuk pintunya ya');
+    else if (myRealm !== 'yard' && myRealm !== 'jalan') toastKosan('Keluar ke halaman dulu, lalu buka Dompet ya');
+    else { LANGKAH.lebar = false; langkahRender(); dompetBuka(kini === 1 ? 'kerja' : 'toko'); }
+  });
+}
+setInterval(function () { if (typeof entered !== 'undefined' && entered) langkahRender(); }, 2000);
 /* ---- uang kos (sukarela, cap LUNAS di KTA) — dibayar lewat kartu Ibu Kos ---- */
 function ibuSewaTombol() {
   var lama = document.getElementById('ibuSewaBtn');
@@ -14640,6 +15234,7 @@ function showIbuCard() {
   openCard();
   ibuBicara = true; /* SETELAH openCard (openCard mereset penanda) */
   ibuSewaTombol(); /* Kerja & Belanja — bayar uang kos bulan ini (penghuni; dompet dimuat dulu bila belum) */
+  ibuAbsenTombol(); /* Absen harian (penghuni: buka kartu absen; tamu: keterangan) */
   if (ktaIsResident() && !DOMPET.data) dompetMuat();
 }
 /* Tahap 1 — kartu Gazebo + duduk di bangku (spek §4). Pose 'sit' yang
@@ -15708,6 +16303,7 @@ function masukSebagai(nama, resident) {
     setIdentity(nama); /* Ronde 12c: jalur MASUK = set identitas (kamar + ID + label + kartu preview) */
     /* Ronde 57 — framing awal halaman ikut orientasi (portrait = lebih jauh, biar gedung tidak kepotong). */
     if (myRealm === 'yard') { camYaw = 0; camPitch = 0.25; camDist = camDistAwalHalaman(); }
+    if (isResidentSession && myRealm === 'yard') munculDiGedung(); /* Ryan 1 Des: penghuni muncul di depan gedungnya sendiri */
   }
   if (!isResidentSession) setLabel(avatarLabel, visitorName + ' · tamu'); /* perbaikan 9: penanda tamu */
   entered = true;
@@ -15718,6 +16314,17 @@ function masukSebagai(nama, resident) {
   mpKirimPresence(); /* masuk ulang: nama/gender bisa berubah — tulis ulang segera */
   mpKirimPos();
   if (typeof dompetSaatMasuk === 'function') dompetSaatMasuk(); /* Kerja & Belanja — pil saldo + dompet Rupiah (penghuni) */
+}
+function munculDiGedung() { /* hanya dipanggil dari masukSebagai (masuk / muat ulang / login dari mode tamu) saat di halaman; keluar kamar/Kota/Jalan tetap ke tempat asal */
+  var s = spawnGedung(visitorRoom);
+  if (!s || !avatar) return;
+  if (roomPose) bangunDariKasur(true); /* tamu yang sedang duduk lalu login: berdiri dulu */
+  avatarPos.x = s.x; avatarPos.z = s.z; avatarLevel = 0;
+  avatar.rotation.y = s.rot;
+  avatar.position.set(s.x, 0, s.z);
+  camTarget.set(s.x, 0, s.z);
+  camYaw = s.yaw; camPitch = 0.25; camDist = camDistAwalHalaman();
+  flyTarget = null; flyKeep = false;
 }
 /* Perbaikan 9 — tamu SEKALI KETUK: tanpa ketik nama; nama otomatis Tamu-N. */
 function tamuNamaTerpakai() {
@@ -15824,12 +16431,15 @@ function daftarPesan(nama, msg) {
   if (msg.indexOf('kamar sudah terisi') !== -1) return 'Kamar yang kamu tuju baru saja terisi. Coba daftar lagi ya.';
   if (msg.indexOf('Gedung B belum dibuka') !== -1) return 'Gedung B belum dibuka — tunggu video terbaru';
   if (msg.indexOf('Gedung B penuh') !== -1) return 'Gedung B sudah penuh (Kamar 11–20 terisi semua). Coba kode Gedung A — kodenya ada di caption video terbaru @ibu__kos.';
-  if (msg.indexOf('kosan penuh') !== -1) return 'Kosan sudah penuh (60 kamar terisi semua). Tunggu episode berikutnya ya!';
+  if (msg.indexOf('kosan penuh') !== -1) return 'Kosan sudah penuh (80 kamar terisi semua). Tunggu episode berikutnya ya!';
   if (msg.indexOf('Gedung A penuh') !== -1) return 'Gedung A penuh — kode Gedung B ada di caption video terbaru';
   if (msg.indexOf('Gedung C penuh') !== -1) return 'Gedung C sudah penuh (Kamar 21–30 terisi semua) — kode Gedung D ada di caption video terbaru @ibu__kos.';
   if (msg.indexOf('Gedung D penuh') !== -1) return 'Gedung D sudah penuh (Kamar 31–40 terisi semua) — kode Gedung C ada di caption video terbaru @ibu__kos.';
   if (msg.indexOf('Gedung E penuh') !== -1) return 'Gedung E sudah penuh (Kamar 41–50 terisi semua) — kode Gedung F ada di caption video terbaru @ibu__kos.';
   if (msg.indexOf('Gedung F penuh') !== -1) return 'Gedung F sudah penuh (Kamar 51–60 terisi semua) — kode Gedung E ada di caption video terbaru @ibu__kos.';
+  if (msg.indexOf('Gedung G penuh') !== -1) return 'Gedung G sudah penuh (Kamar 61–70 terisi semua) — kode Gedung H ada di caption video terbaru @ibu__kos.';
+  if (msg.indexOf('Gedung H penuh') !== -1) return 'Gedung H sudah penuh (Kamar 71–80 terisi semua) — kode Gedung G ada di caption video terbaru @ibu__kos.';
+  if (msg.indexOf('gedung belum dibuka') !== -1) return 'Gedung ini belum dibuka — tunggu video terbaru @ibu__kos ya.';
   if (msg.indexOf('nama tidak valid') !== -1) return 'Nama terlalu panjang (maks 30 karakter).';
   if (msg.indexOf('kunci salah') !== -1 || msg.indexOf('Kode kunci salah') !== -1) return 'Kode kunci salah, cek lagi kode di caption terbaru @ibu__kos.';
   if (msg.indexOf('Terlalu banyak percobaan') !== -1) return msg;
@@ -15934,8 +16544,8 @@ function masukKosan() {
          gabungan (bisa jadi salah eja); DAFTAR = penuh polos (orang memang
          sedang mendaftarkan nama baru; kalimat sama dengan daftarPesan). */
       entryShowError(entryLoginView
-        ? 'Nama ini belum terdaftar — dan kosan juga sudah penuh (60 kamar terisi semua). Coba cek ejaan namamu, atau masuk sebagai tamu.'
-        : 'Kosan sudah penuh (60 kamar terisi semua). Tunggu episode berikutnya ya!');
+        ? 'Nama ini belum terdaftar — dan kosan juga sudah penuh (80 kamar terisi semua). Coba cek ejaan namamu, atau masuk sebagai tamu.'
+        : 'Kosan sudah penuh (80 kamar terisi semua). Tunggu episode berikutnya ya!');
       return;
     }
     if (entryLoginView) { entryLogin(); } else { entryDaftar(); }
@@ -16545,7 +17155,7 @@ function kunciKlaim() {
    case-insensitive.
    Ronde 61 — DUA kunci: KOSAN = Gedung A (Kamar 1–10), KOSANBARU =
    Gedung B (Kamar 11–20); kunci memilih gedung (RPC yang memetakan). */
-var KUNCI_KODE_LIST = ['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF']; /* tambah kode di sini saat Ryan posting kode baru; Gedung C & D: KOSANC = K21-30, KOSAND = K31-40; Gedung E & F: KOSANE = K41-50, KOSANF = K51-60 */
+var KUNCI_KODE_LIST = ['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF', 'KOSANG', 'KOSANH']; /* Gedung G & H (1 Des): KOSANG = K61-70, KOSANH = K71-80 */ /* tambah kode di sini saat Ryan posting kode baru; Gedung C & D: KOSANC = K21-30, KOSAND = K31-40; Gedung E & F: KOSANE = K41-50, KOSANF = K51-60 */
 function kunciKodeCek(kode) {
   return KUNCI_KODE_LIST.indexOf(String(kode || '').trim().toUpperCase()) !== -1;
 }
@@ -18978,7 +19588,7 @@ function busanaSimpan(p) { try { localStorage.setItem('kosan3d-busana', JSON.str
 function busanaMilik() { /* busana yang DIMILIKI (kata server) — tamu: kosong */
   if (typeof DOMPET === 'undefined' || !DOMPET || typeof ktaIsResident !== 'function' || !ktaIsResident()) return [];
   var d = DOMPET.data;
-  return (d && Array.isArray(d.barang)) ? d.barang.filter(function (b) { return !!busanaDari(b); }) : [];
+  return (d && Array.isArray(d.barang)) ? d.barang.filter(function (b) { return !!busanaApa(b); }) : []; /* butik + hadiah (jaket absen) */
 }
 function busanaSayaMp() { return busanaSusun(busanaPilihan(), busanaMilik()); } /* yang disiarkan ke pemain lain: DIMILIKI + dipakai saja */
 function busanaSayaTampil() { /* yang terlihat di avatar sendiri: milik yang dipakai + barang yang sedang dicoba di butik */
@@ -19000,7 +19610,7 @@ function busanaLepasSlot(slot) { /* slot dipakai barang lain (model gratis / aks
   return ubah;
 }
 function busanaPakai(id, pakai, diam) { /* pakai / lepas busana MILIK sendiri (satu slot satu barang; topi / tas butik menggantikan topi / tas toko) */
-  var b = busanaDari(id);
+  var b = busanaApa(id);
   if (!b || busanaMilik().indexOf(id) < 0) return;
   var p = busanaPilihan(); p[b.slot] = pakai ? id : null; busanaSimpan(p);
   delete LUNA.coba[b.slot];
@@ -19009,7 +19619,7 @@ function busanaPakai(id, pakai, diam) { /* pakai / lepas busana MILIK sendiri (s
     if (a[b.slot]) { a[b.slot] = null; try { localStorage.setItem('kosan3d-aksesori', JSON.stringify(a)); } catch (e) { /* abaikan */ } }
   }
   busanaSegar();
-  if (!diam) toastKosan(pakai ? '👗 ' + b.nama + ' dipakai' : '👗 ' + b.nama + ' dilepas');
+  if (!diam) toastKosan((b.dari ? '🧥 ' : '👗 ') + b.nama + (pakai ? ' dipakai' : ' dilepas'));
 }
 function lunaEl(id) { return document.getElementById(id); }
 function lunaDiButik() { return typeof kotaRuangKini !== 'undefined' && kotaRuangKini === 'butik' && String(myRealm).indexOf('kota') === 0; }
@@ -19198,6 +19808,19 @@ function lunaRupaRender() { /* panel Tampilan: deret busana butik MILIK sendiri 
     t.addEventListener('click', function () { busanaPakai(id, !pakai); rupaRender(); });
     deret.appendChild(t);
   });
+  /* bagian Hadiah: busana hadiah MILIK sendiri (Jaket Penghuni Rajin dari absen 7 hari) — pakai / lepas, satu slot atasan seperti busana butik */
+  var kotakH = lunaEl('rupaHadiah'), deretH = lunaEl('rupaHadiahDeret'), semua = busanaMilik(), hadiah = Object.keys(BUSANA_HADIAH).filter(function (id) { return semua.indexOf(id) >= 0; });
+  if (kotakH && deretH) {
+    kotakH.hidden = !hadiah.length; deretH.innerHTML = '';
+    hadiah.forEach(function (id) {
+      var b = BUSANA_HADIAH[id], t = document.createElement('button'), pakai = p[b.slot] === id;
+      t.type = 'button'; t.setAttribute('aria-pressed', pakai ? 'true' : 'false'); t.setAttribute('data-hadiah', id); t.title = b.nama + (pakai ? ' (dipakai)' : '');
+      t.innerHTML = '<img alt="" src="' + ((typeof ABSEN_GAMBAR === 'string' && ABSEN_GAMBAR) || '') + '"><span><b>' + escapeHtml(b.nama) + '</b><small>' + (pakai ? 'Dipakai — ketuk buat lepas' : 'Ketuk buat pakai') + '</small></span>';
+      t.addEventListener('click', function () { busanaPakai(id, !pakai); rupaRender(); });
+      deretH.appendChild(t);
+    });
+  }
+  milik = milik.concat(hadiah);
   [['atasan', 'rupaAtasan'], ['bawahan', 'rupaBawahan'], ['alas', 'rupaAlas']].forEach(function (q) {
     var w = lunaEl(q[1]); if (!w || !p[q[0]] || milik.indexOf(p[q[0]]) < 0) return;
     [].forEach.call(w.querySelectorAll('button[aria-checked="true"]'), function (x) { x.setAttribute('aria-checked', 'false'); });
@@ -19307,6 +19930,9 @@ function lantaiY(x, z) {
      masuk z 26,1..26,6 dari SELATAN, naik ke utara (cermin A pusat 12,6). */
   if (x >= -68.0 && x <= -66.8 && z >= -6.6 && z <= -6.1) return BALCONY_Y * Math.min(1, (z + 6.6) / 8);
   if (x >= -68.0 && x <= -66.8 && z >= 26.1 && z <= 26.6) return BALCONY_Y * Math.min(1, (26.6 - z) / 8);
+  /* Gedung G & H (1 Des) — E/F geser -33,6 */
+  if (x >= -101.6 && x <= -100.4 && z >= -6.6 && z <= -6.1) return BALCONY_Y * Math.min(1, (z + 6.6) / 8);
+  if (x >= -101.6 && x <= -100.4 && z >= 26.1 && z <= 26.6) return BALCONY_Y * Math.min(1, (26.6 - z) / 8);
   /* Balkon A (x -14,4..11,6) + B (x 18,4..44,4), z -5,4..-4,6 — HANYA overhang
      DI LUAR dinding (z=-5,4) + HANYA bila level avatar = 1 (STICKY).
      Bug A: di tanah (level=0) di bawah kanopi/overhang, lantai = 0 — avatar
@@ -19332,6 +19958,11 @@ function lantaiY(x, z) {
     if (x >= -68.0 && x <= -66.8 && z >= 18.0 && z < 26.1) return BALCONY_Y * Math.min(1, (26.6 - z) / 8);
     if (x >= -68.0 && x <= -40.8 && z >= 2.0 && z <= 2.8) return BALCONY_Y;
     if (x >= -68.0 && x <= -40.8 && z >= 17.2 && z <= 18.0) return BALCONY_Y;
+    /* Gedung G & H (1 Des) — koridor + balkon, E/F geser -33,6 */
+    if (x >= -101.6 && x <= -100.4 && z > -6.1 && z <= 2.0) return BALCONY_Y * Math.min(1, (z + 6.6) / 8);
+    if (x >= -101.6 && x <= -100.4 && z >= 18.0 && z < 26.1) return BALCONY_Y * Math.min(1, (26.6 - z) / 8);
+    if (x >= -101.6 && x <= -74.4 && z >= 2.0 && z <= 2.8) return BALCONY_Y;
+    if (x >= -101.6 && x <= -74.4 && z >= 17.2 && z <= 18.0) return BALCONY_Y;
   }
   return 0;
 }
@@ -19368,7 +19999,12 @@ function clampBalcony(nx, nz) {
     { minX: -67.65, maxX: -67.1, minZ: -6.6, maxZ: 2.3 }, /* koridor E */
     { minX: -67.65, maxX: -41.1, minZ: 2.3, maxZ: 2.8 }, /* balkon E */
     { minX: -67.65, maxX: -67.1, minZ: 17.7, maxZ: 26.6 }, /* koridor F */
-    { minX: -67.65, maxX: -41.1, minZ: 17.2, maxZ: 17.7 } /* balkon F */
+    { minX: -67.65, maxX: -41.1, minZ: 17.2, maxZ: 17.7 }, /* balkon F */
+    /* Gedung G & H (1 Des) — E/F geser -33,6 */
+    { minX: -101.25, maxX: -100.7, minZ: -6.6, maxZ: 2.3 }, /* koridor G */
+    { minX: -101.25, maxX: -74.7, minZ: 2.3, maxZ: 2.8 }, /* balkon G */
+    { minX: -101.25, maxX: -100.7, minZ: 17.7, maxZ: 26.6 }, /* koridor H */
+    { minX: -101.25, maxX: -74.7, minZ: 17.2, maxZ: 17.7 } /* balkon H */
   ];
   for (var i = 0; i < rects.length; i++) {
     var r = rects[i];
@@ -25864,6 +26500,17 @@ function suasanaSiapkan() {
      [x, z, rx, rz, kanal 0 = lantai bawah / 1 = balkon lantai 2, kuat] */
   var gh = [];
   HL_LAMPU_SELATAN.forEach(function (x) { gh.push([x, 13, 3.0, 3.0, 0, 1]); }); /* lampu tiang tepi selatan plaza */
+  /* Gedung G & H (1 Des, rapihan): 4 lampu tiang Halaman Barat (setara lampu tiang plaza), lampu bangku lingkar, lentera + LED gapura, lampu dinding pintu K61-K80 */
+  HALAMAN_GH_LAMPU.forEach(function (p) { gh.push([p[0], p[1], 3.4, 3.4, 0, 1]); });
+  gh.push([HALAMAN_GH_PUSAT.x, HALAMAN_GH_PUSAT.z, 3.1, 3.1, 0, 0.5]);
+  gh.push([GAPURA_GH_X, 10, 2.6, 3.4, 0, 0.9]);
+  for (var ng = 61; ng <= 80; ng++) {
+    var pg2 = ROOM_DOORS[ng];
+    if (!pg2) continue;
+    pg2.mesh.getWorldPosition(suTmp.v);
+    var arahG = pg2.hadapUtara ? -1 : 1;
+    gh.push(pg2.pos.y > 2 ? [suTmp.v.x - 0.5, suTmp.v.z + arahG * 0.74, 1.6, 0.95, 1, 0.75] : [suTmp.v.x - 0.5, suTmp.v.z + arahG * 1.0, 1.7, 1.35, 0, 1]);
+  }
   HL_PLANTER.forEach(function (p) { [p[0] + 0.5, p[1] - 0.5].forEach(function (x) { gh.push([x, -0.9, 1.1, 1.1, 0, 0.7]); }); }); /* lampu taman di ujung planter */
   gh.push([12, 6.5, 3.6, 3.0, 0, 0.6]); /* gazebo: 3 lampu gantung + lis LED (dek kayu sudah jingga: lebih lembut) */
   [4.25, 9.75].forEach(function (z) { gh.push([40, z, 1.9, 2.4, 0, 0.9]); }); /* carport: 2 pasang downlight */
@@ -25881,7 +26528,7 @@ function suasanaSiapkan() {
   });
   gj.push([JALAN_GERBANG_X, -6.2, 1.8, 1.8, 0, 0.9], [-4.5, 5.6, 2.2, 1.4, 0, 0.9], [9.6, 6.0, 1.5, 1.1, 0, 0.8]); /* gerbang, warung, pos ronda */
   gj.push([3.0, 7.4, 3.9, 1.8, 0, 0.85]); /* Kerja & Belanja — Kedai Kopi: lampu untai kanopi + 2 lampu gantung meja bar (teras + trotoar depan) */
-  SU.petaHalaman = suasanaPetaGenang(gh, 512);
+  SU.petaHalaman = suasanaPetaGenang(gh, 1024); /* rapihan 1 Des: peta melebar 65 m ke barat -> 1024 px supaya kerapatan piksel per meter tetap */
   SU.petaJalan = suasanaPetaGenang(gj, 512);
   SU_GENANG.peta.value = SU.petaHalaman.tex; SU_GENANG.kotak.value.copy(SU.petaHalaman.kotak);
   SU.siap = true;
