@@ -10284,7 +10284,7 @@ function kbGameBuat(gender, rupa, opt) {
     tubuh: kbgSoket(1), armL: kbgSoket(1), armR: kbgSoket(1), legL: new THREE.Object3D(), legR: new THREE.Object3D(), ekor: null,
     rok: null, lunaRok: null, lunaTas: null, aks: [], bus: [], aksX: null,
     rig: null, gerak: null, H: null, px: null, pz: 0, yaw: 0, lajuUkur: 0, kbLaju: null,
-    wD: 0, wT: 0, wA: [0, 0], aA: [0, 0], wK: 0, dalamY: 0, dalamZ: 0, tHidup: 0 };
+    wD: 0, wT: 0, wA: [0, 0], aA: [0, 0], wK: 0, dalamY: 0, dalamZ: 0, tHidup: 0, kepY0: 0, namaLok: new THREE.Vector3() };
   if (ibu) P.aksX = { topi: -1, kacamata: -1, tas: -1, kerja: null, bTopi: -1, bTas: -1, ibu: true };
   g.userData.kbParts = P;
   kbgBangunRig(P);
@@ -10308,6 +10308,7 @@ function kbgBangunRig(P) { /* (ulang) bangun rangka di dalam grup luar yang sama
   if (P.tingkat === 'saya') P.gerak.onLangkah = function (kaki, r) { kbGameBunyiLangkah(kaki, r); };
   if (!P.ringan) P.H = KBR.hidupPasang(rig, P.gerak, P.gender, S, { ukuran: P.tingkat === 'saya' ? 384 : 192, sekunder: P.tingkat === 'saya', benih: (KBG_DAFTAR.length * 0.173 + 0.21) % 1 });
   P.gerak.update(1 / 60, 0, 0);
+  P.kepY0 = kbgKepalaLok(P).y - rig.g.position.y; /* tinggi pangkal kepala saat berdiri tegak (lokal grup luar) = acuan label nama */
   if (lama) { if (lama.g.parent) lama.g.parent.remove(lama.g); kbgBuangRig(lama); }
   kbgAksesoriTerap(P);
   kbgAtlasRapikan();
@@ -10705,6 +10706,19 @@ function kbgTick(P, dt) {
   if (rig.aksTasSelaras) rig.aksTasSelaras();
   if (rig.aksPunggung && rig.aksPunggung.length) for (i = 0; i < rig.aksPunggung.length; i++) rig.aksPunggung[i].visible = wt < 0.5; /* ransel / selempang dilepas saat rebah */
   if (rig.tasJinjing) rig.tasJinjing.visible = wt < 0.5;
+  kbgNamaIkut(P, wt);
+}
+/* 1 Des: label nama ikut KEPALA tiap frame. Label = sprite anak grup luar di sumbu grup (0, y, 0); badan baru condong maju saat lari (kepala +-0,4 m di depan sumbu),
+   miring saat belok, naik-turun -> nama tertinggal di belakang kepala. Sekarang label digeser sebesar perpindahan pangkal kepala dari posisi berdiri tegak
+   (tinggi/ukuran saat berdiri diam tidak berubah). Rebah (tidur): geseran dilepas (letak lama; label memang disembunyikan). */
+var kbgVN = new THREE.Vector3();
+function kbgKepalaLok(P) { P.rig.kepala.updateWorldMatrix(true, false); kbgVN.setFromMatrixPosition(P.rig.kepala.matrixWorld); return P.g.worldToLocal(kbgVN); }
+function kbgNamaIkut(P, wt) {
+  var h = kbgKepalaLok(P), k = 1 - wt, N = P.namaLok, i, c, a = P.g.children;
+  N.set(h.x * k, (h.y - P.kepY0) * k, h.z * k);
+  for (i = 0; i < a.length; i++) { c = a[i]; if (!c.isSprite) continue;
+    if (c.userData.kbY0 === undefined) c.userData.kbY0 = c.position.y;
+    c.position.set(N.x, c.userData.kbY0 + N.y, N.z); }
 }
 function kbgAkar(o) { while (o.parent) o = o.parent; return o; }
 function kbGameTickSemua(dt) {
@@ -15115,6 +15129,7 @@ function emoteTick(st, grup, tidur, now, ls) {
   var ukuran = 0.95 * Math.max(0.5, ls);
   grup.updateWorldMatrix(true, false);
   emotePos.set(0, tidur ? 1.6 : 2.05, 0); /* 2,05 = tinggi label nama (lokal grup) */
+  if (!tidur && grup.userData.kbParts && grup.userData.kbParts.namaLok) emotePos.add(grup.userData.kbParts.namaLok); /* karakter baru: gelembung ikut label nama (ikut kepala) */
   grup.localToWorld(emotePos);
   emotePos.y += (tidur ? 0.45 : 0.3 * ls + 0.08) + ukuran / 2 + a.naik;
   st.spr.position.copy(emotePos);
