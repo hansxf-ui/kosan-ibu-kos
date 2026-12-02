@@ -131,31 +131,26 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, ge
       lama.push({ room, name: n, gender: a.p_gender, pin_hash: a.p_pin_hash, gagal: 0, kunci: 0 });
       return room;
     },
-    /* tiru kosan_register_gh (supabase/migrations/20261201_gedung_g_h.sql; gerbang gedung_gh_open: tertutup = tolak):
-       KOSANG -> kamar kosong terendah 61-70, KOSANH -> 71-80; nama unik di
-       semua kamar; pesan penuh menunjuk gedung lain kalau masih ada kamar. */
+    /* tiru kosan_register_gh (supabase/migrations/20261202_kode_satu.sql; gerbang gedung_gh_open: tertutup = tolak):
+       KOSANBARU / KOSANG -> kamar kosong terendah 61-70, penuh -> 71-80; KOSANH -> 71-80, penuh -> 61-70;
+       nama unik di semua kamar; G + H penuh -> 'kosan penuh'. */
     async registerGh(a) {
       panggilan.push('registerGh');
       const tolak = (m) => { const e = new Error(m); e.status = 400; throw e; };
       if (!bendera.gedung_gh_open) tolak('gedung belum dibuka');
       const key = String(a.p_key || '').trim().toUpperCase();
-      if (key !== 'KOSANG' && key !== 'KOSANH') tolak('kunci salah');
+      if (key !== 'KOSANBARU' && key !== 'KOSANG' && key !== 'KOSANH') tolak('kunci salah');
       const n = normalize(a.p_name);
       if (!n || n.length > 30) tolak('nama tidak valid');
       if (!/^[a-z0-9 _.\-]+$/.test(n) || !/[a-z0-9]/.test(n)) tolak('username tidak valid');
       if (!['Cewek', 'Cowok'].includes(a.p_gender)) tolak('gender tidak valid');
       if (!/^[0-9a-f]{8}$/.test(a.p_pin_hash)) tolak('pin tidak valid');
       if (lama.some((x) => normalize(x.name) === n)) tolak('nama sudah terdaftar');
-      const [lo, hi] = key === 'KOSANG' ? [61, 70] : [71, 80];
+      const urut = key === 'KOSANH' ? [[71, 80], [61, 70]] : [[61, 70], [71, 80]];
       const terisi = new Set(lama.map((x) => x.room));
-      let room = (a.p_room >= lo && a.p_room <= hi && !terisi.has(a.p_room)) ? a.p_room : 0;
-      for (let r = lo; !room && r <= hi; r++) if (!terisi.has(r)) room = r;
-      if (!room) {
-        const lain = key === 'KOSANG' ? [71, 80] : [61, 70];
-        const isiLain = lama.filter((x) => x.room >= lain[0] && x.room <= lain[1]).length;
-        if (isiLain < 10) tolak(key === 'KOSANG' ? 'Gedung G penuh — kode Gedung H ada di caption video terbaru' : 'Gedung H penuh — kode Gedung G ada di caption video terbaru');
-        tolak('kosan penuh');
-      }
+      let room = (a.p_room >= urut[0][0] && a.p_room <= urut[0][1] && !terisi.has(a.p_room)) ? a.p_room : 0;
+      for (const [lo, hi] of urut) for (let r = lo; !room && r <= hi; r++) if (!terisi.has(r)) room = r;
+      if (!room) tolak('kosan penuh');
       lama.push({ room, name: n, gender: a.p_gender, pin_hash: a.p_pin_hash, gagal: 0, kunci: 0 });
       return room;
     },

@@ -190,7 +190,7 @@ async function login(app, username, pin) {
 const daftarBody = (o) => Object.assign({ username: 'sari', gender: 'cewek', kunci: 'KOSANG', pin: '975310', ingat: false }, o || {});
 
 test('server G&H: JUMLAH_KAMAR 80; pendaftaran KOSANG/KOSANH DITOLAK saat bendera gedung_gh_open tertutup (bawaan)', async () => {
-  assert.equal(JUMLAH_KAMAR, 80); assert.deepEqual(KUNCI_GH, ['KOSANG', 'KOSANH']);
+  assert.equal(JUMLAH_KAMAR, 80); assert.deepEqual(KUNCI_GH, ['KOSANBARU', 'KOSANG', 'KOSANH']);
   const { app, db } = siapkan({ penghuni: PENGHUNI.slice(0, 2) });
   assert.equal(db._bendera.gedung_gh_open, false);
   for (const kunci of ['KOSANG', 'KOSANH', 'kosang ']) {
@@ -208,9 +208,9 @@ test('server G&H: bendera terbuka -> KOSANG = K61.., KOSANH = K71..; nama unik l
   const c = await app.daftar(post(daftarBody({ username: 'Gita', kunci: 'KOSANH' }))); assert.equal(c.status, 400); assert.match(c.body.pesan, /nama sudah terdaftar/);
   const e = await app.daftar(post(daftarBody({ username: 'eko', kunci: 'KOSANE' }))); assert.equal(e.status, 200); assert.equal(e.body.room, 42, 'KOSANE tetap ke K41-50 (K41 terisi)');
   for (let r = 62; r <= 70; r++) db._lama.push({ room: r, name: 'g' + r, gender: 'Cewek', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
-  const p = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANG' }))); assert.equal(p.status, 400); assert.match(p.body.pesan, /Gedung G penuh — kode Gedung H/);
-  for (let r = 72; r <= 80; r++) db._lama.push({ room: r, name: 'h' + r, gender: 'Cowok', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
-  const q = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANH' }))); assert.equal(q.status, 400); assert.match(q.body.pesan, /kosan penuh/);
+  const p = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANG' }))); assert.equal(p.status, 200, JSON.stringify(p.body)); assert.equal(p.body.room, 72, '2 Des: G penuh -> jatuh ke H');
+  for (let r = 73; r <= 80; r++) db._lama.push({ room: r, name: 'h' + r, gender: 'Cowok', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
+  const q = await app.daftar(post(daftarBody({ username: 'telat2', kunci: 'KOSANH' }))); assert.equal(q.status, 400); assert.match(q.body.pesan, /kosan penuh/);
   assert.ok(db._lama.every((x) => x.room >= 1 && x.room <= 80));
 });
 

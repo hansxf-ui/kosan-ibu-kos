@@ -16429,6 +16429,7 @@ function daftarPesan(nama, msg) {
   if (msg.indexOf('nama sudah terdaftar') !== -1) return 'Username @' + normalize(nama) + ' sudah dipakai, pilih username lain ya.';
   if (msg.indexOf('username tidak valid') !== -1 || msg.indexOf('Username hanya boleh') !== -1) return 'Username hanya boleh huruf, angka, spasi, _ . - (maks 30 karakter).';
   if (msg.indexOf('kamar sudah terisi') !== -1) return 'Kamar yang kamu tuju baru saja terisi. Coba daftar lagi ya.';
+  if (msg.indexOf('gedung lama penuh') !== -1) return 'Gedung itu udah penuh. Kamar kosong ada di gedung baru, kodenya di caption terbaru @ibu__kos.'; /* 2 Des: kode gedung lama (A-F) yang sudah penuh — bukan "kode salah" */
   if (msg.indexOf('Gedung B belum dibuka') !== -1) return 'Gedung B belum dibuka — tunggu video terbaru';
   if (msg.indexOf('Gedung B penuh') !== -1) return 'Gedung B sudah penuh (Kamar 11–20 terisi semua). Coba kode Gedung A — kodenya ada di caption video terbaru @ibu__kos.';
   if (msg.indexOf('kosan penuh') !== -1) return 'Kosan sudah penuh (80 kamar terisi semua). Tunggu episode berikutnya ya!';

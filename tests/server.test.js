@@ -542,10 +542,10 @@ test('C&D: Gedung C penuh -> pesan menunjuk Gedung D; C + D penuh -> kosan penuh
   const { app, db } = siapkan();
   for (let r = 21; r <= 30; r++) db._lama.push({ room: r, name: 'c' + r, gender: 'Cewek', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
   const a = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANC' })));
-  assert.equal(a.status, 400); assert.match(a.body.pesan, /Gedung C penuh/);
+  assert.equal(a.status, 400); assert.match(a.body.pesan, /gedung lama penuh/); /* 2 Des: kode gedung lama penuh -> diarahkan ke gedung baru */
   for (let r = 31; r <= 40; r++) db._lama.push({ room: r, name: 'd' + r, gender: 'Cowok', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
   const b = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSAND' })));
-  assert.equal(b.status, 400); assert.match(b.body.pesan, /kosan penuh/);
+  assert.equal(b.status, 400); assert.match(b.body.pesan, /gedung lama penuh/); /* 2 Des: G/H masih kosong */
   const { app: app2 } = siapkan();
   const c = await app2.daftar(post(daftarBody({ username: 'Rina', kunci: 'KOSANC' })));
   assert.equal(c.status, 400); assert.match(c.body.pesan, /nama sudah terdaftar/);
@@ -596,10 +596,10 @@ test('E&F: Gedung E penuh -> pesan menunjuk Gedung F; E + F penuh -> kosan penuh
   const { app, db } = siapkan();
   for (let r = 41; r <= 50; r++) db._lama.push({ room: r, name: 'e' + r, gender: 'Cewek', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
   const a = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANE' })));
-  assert.equal(a.status, 400); assert.match(a.body.pesan, /Gedung E penuh/);
+  assert.equal(a.status, 400); assert.match(a.body.pesan, /gedung lama penuh/); /* 2 Des */
   for (let r = 51; r <= 60; r++) db._lama.push({ room: r, name: 'f' + r, gender: 'Cowok', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
   const b = await app.daftar(post(daftarBody({ username: 'telat', kunci: 'KOSANF' })));
-  assert.equal(b.status, 400); assert.match(b.body.pesan, /kosan penuh/);
+  assert.equal(b.status, 400); assert.match(b.body.pesan, /gedung lama penuh/); /* 2 Des: G/H masih kosong */
 });
 
 test('E&F: masuk kamar K41-K60 untuk penghuninya sendiri; kamar 81 / 0 ditolak 400', async () => {

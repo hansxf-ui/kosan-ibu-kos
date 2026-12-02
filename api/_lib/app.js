@@ -106,7 +106,10 @@ const genderDari = (g) => (g === 'Cowok' || g === 'cowok' ? 'cowok' : 'cewek');
 const JUMLAH_KAMAR = 80;
 const KUNCI_CD = ['KOSANC', 'KOSAND'];
 const KUNCI_EF = ['KOSANE', 'KOSANF'];
-const KUNCI_GH = ['KOSANG', 'KOSANH'];
+/* 2 Des (pemilik: "KOSANBARU aja kodenya"): SATU kode G/H = KOSANBARU (G dulu, penuh -> H; diatur RPC). KOSANG/KOSANH tetap diterima.
+   KOSANBARU tidak lagi ke kosan_register lama (Gedung B K11-20 sudah penuh). */
+const KUNCI_GH = ['KOSANBARU', 'KOSANG', 'KOSANH'];
+const KUNCI_LAMA = ['KOSAN', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF']; /* gedung A-F; penuh -> pesan 'gedung lama penuh' */
 
 function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   if (!db) throw new Error('db wajib');
@@ -228,7 +231,17 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     } catch (e) {
       /* pesan RPC (mis. "nama sudah terdaftar", "kunci salah", "Gedung B
          penuh") diteruskan; klien memetakan ke teks yang ramah. */
-      if (e && e.status && e.status < 500) return galat(400, 'daftar_ditolak', String(e.message || '').slice(0, 200));
+      if (e && e.status && e.status < 500) {
+        /* 2 Des: kode gedung lama yang sudah penuh -> bukan 'kunci salah'/'gedung X penuh', tapi arahkan ke gedung baru
+           (selama G/H masih ada kamar kosong; kalau 80 kamar terisi semua pesan RPC diteruskan apa adanya). */
+        const psn = String(e.message || '');
+        if (KUNCI_LAMA.indexOf(String(kunci).trim().toUpperCase()) !== -1 && /penuh/.test(psn)) {
+          let isiGh = 20;
+          try { isiGh = (await db.occupants()).filter((x) => x.room >= 61 && x.room <= 80).length; } catch (e2) { /* biarkan pesan RPC */ }
+          if (isiGh < 20) return galat(400, 'daftar_ditolak', 'gedung lama penuh');
+        }
+        return galat(400, 'daftar_ditolak', psn.slice(0, 200));
+      }
       throw e;
     }
     const penghuni = I.cariPenghuni(await db.occupants(), username);
@@ -572,4 +585,4 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   return { masuk, setupPin: masuk, daftar, sesi, keluar, kamarMasuk, dompet, kerja, belanja, fotoProfil, skor };
 }
 
-module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, BATAS_PENGHUNI, PESAN_KERJA, fotoValidasi };
+module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, KUNCI_LAMA, BATAS_PENGHUNI, PESAN_KERJA, fotoValidasi };
