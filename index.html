@@ -2871,14 +2871,14 @@ function resolveAABB(nx, nz, box, r, bounds) {
    - groundHeight: tanah Kosan datar (0) — cameraPos memakai lantai
      minimum kamera 0,5 m. */
 var SPEED = { walk: 4, run: 7 }; /* fantasy config.js */
-var KOSAN_CAM = { dist: 9.5, min: 3, max: 12 }; /* dist awal 9,5 (framing spawn), zoom 3-12 ala fantasy */
+var KOSAN_CAM = { dist: 8.5, min: 3, max: 12 }; /* dist awal 9,5 (framing spawn), zoom 3-12 ala fantasy */
 /* Ronde 57 — portrait butuh jarak lebih jauh + zoom lebih lebar: layar
    sempit (aspek ~0,45) memotong gedung 24 m di camDist 9,5. Default
    halaman portrait 16 (maks 20), landscape tetap 9,5 (maks 12).
    Kamera ruangan TIDAK berubah (2,8 / 4 / 3 tetap). */
 function isPortrait() { return window.innerHeight > window.innerWidth; }
 function camDistMaks() { return isPortrait() ? 20 : KOSAN_CAM.max; }
-function camDistAwalHalaman() { return isPortrait() ? 16 : KOSAN_CAM.dist; }
+function camDistAwalHalaman() { return isPortrait() ? 13 : KOSAN_CAM.dist; }
 
 function clampJoystick(dx, dy) {
   var mag = Math.hypot(dx, dy);
@@ -8236,6 +8236,11 @@ function damp(a, b, k, dt) { return a + (b - a) * (1 - Math.exp(-k * dt)); }
 function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 function lunak(x, e) { return x >= e ? x : (x <= -e ? 0 : (x + e) * (x + e) / (4 * e)); } /* = max(0, x) dengan sudut dibulatkan selebar e: tidak ada patahan kecepatan sendi */
 var E_LUTUT = 0.3;
+/* 2 Des (vonis pemilik: "kaki kayak main seluncur kiri kanan", "nyerong, gak natural"): gelombang langkah — selama TUMPU (kaki bergerak ke belakang) nilainya turun LURUS +1 -> -1
+   sehingga telapak mundur dengan laju tetap = laju badan (tidak meluncur); selama AYUN kembali mulus (Hermite, kecepatan menyambung di kedua ujung). q = fase kaki. */
+function gelLangkah(q) { q = ((q - Math.PI / 2) % TAU + TAU) % TAU; if (q <= Math.PI) return 1 - 2 * q / Math.PI; var t = (q - Math.PI) / Math.PI; return ((-8 * t + 12) * t - 2) * t - 1; }
+var RAPAT_HASTA = 0.1, KLBH = 0;
+var Q_PG = null, Q_KK = null, E_KK = null;
 function sudutBeda(a, b) { var d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
 var PM_TOP = 4.6, NJ = 14, PM_JUMP_V = 3.95, PM_JUMP_G = 13.5, T_JONGKOK = 0.11, T_DARAT = 0.3;
 /* kanal pose lompat (= Pasar Malam): 0 paha depan, 1 lutut depan, 2 paha belakang, 3 lutut belakang, 4-6 lengan sisi kaki depan (x, buka, siku), 7-9 lengan sisi lain, 10 condong badan, 11 kepala, 12 dada, 13 regang badan.
@@ -8267,11 +8272,13 @@ Gerak.prototype.update = function (dt, laju, yawVel) {
   var mv = clamp(sp / 1.2, 0, 1), rn = clamp((sp - 1.4) / (PM_TOP - 1.4), 0, 1);
   this.m = damp(this.m, mv, 10, dt); this.r = damp(this.r, rn, 7, dt);
   var m = this.m, r = this.r;
-  var langkah = lerp(0.95, 1.75, r) * g.kLangkah; /* panjang siklus Pasar Malam x perbandingan panjang kaki: telapak tidak meluncur */
+  var langkah0 = lerp(0.95, 1.75, r) * g.kLangkah, langkah, capP = 0;
+  if (g.rokJenis === 'panjang') { capP = 4 * (g.Lt + g.Ls) * Math.sin(0.36) * g.kLangkah / (g.kTinggi * 0.83); langkah0 = Math.max(Math.min(langkah0, capP), Math.min(langkah0, laju / 2.5)); } /* rok panjang: langkah pendek-cepat (bukaan paha <= 0,44) sampai irama 2,5 siklus/dtk; di atas itu telapak masih meluncur sebagian = batas kain, lebih kecil dari sebelum */
+  langkah = langkah0 * Math.max(m, 0.35); /* panjang siklus Pasar Malam x perbandingan panjang kaki; jalan pelan: langkah memendek bersama bukaan kaki (irama tetap), bukan siklus panjang dengan ayunan kecil */
   if (this.jState !== 2) this.fase += (laju / langkah) * TAU * dt * (laju > 0.05 * g.kLaju ? 1 : 0); /* di udara siklus dibekukan */
   var p = this.fase, sn = Math.sin(p), cs = Math.cos(p);
   var paruh = Math.floor(p / Math.PI); if (paruh !== this.tapak) { this.tapak = paruh; if (this.onLangkah && sp > 0.6 && this.jState === 0) this.onLangkah(paruh % 2 ? 1 : 0, r); }
-  var A = lerp(0.46, 1.0, r) * m, B = lerp(0.55, 1.35, r) * m, C = lerp(0.42, 1.15, r) * m;
+  var A = lerp(0.46, 1.0, r) * m, B = lerp(0.55, 1.35, r) * m, C = (0.4 + 0.75 * r * Math.sqrt(r)) * m; /* 2 Des: ayunan lengan jalan sedang, lari tetap 1,15 */
   var br = 0, diam = 1 - m; /* napas diam dimatikan (pemilik 29 Nov: seluruh badan kembang kempis saat diam) */
   this.tickLompat(dt, sp);
   this.kedip -= dt; if (this.kedip < -0.12) { this.acak = (this.acak * 9301 + 0.2113) % 1; this.kedip = 1.6 + this.acak * 2.9; }
@@ -8280,18 +8287,31 @@ Gerak.prototype.update = function (dt, laju, yawVel) {
   var bob = this.naikTurun ? ((0.012 * m + 0.05 * r) * Math.abs(sn) - 0.012 * m + diam * 0.004 * br) * g.kTinggi : 0;
   g.tubuh.position.y = bob + this.hop;
   g.tubuh.rotation.z = this.roll; g.tubuh.rotation.x = 0.05 * m + 0.2 * r; g.tubuh.rotation.y = 0;
-  g.pinggul.rotation.set(0, -0.1 * sn * m, 0.035 * cs * m);
-  g.dada.rotation.set(0.03 * r + diam * 0.012 * br, 0.24 * sn * m, 0);
+  g.pinggul.rotation.set(0, 0.08 * sn * m, 0.035 * cs * m); /* 2 Des: pinggul sisi kaki yang melangkah ikut maju, dada berlawanan (bahu ikut lengan yang maju) — dulu terbalik */
+  g.dada.rotation.set(0.03 * r + diam * 0.012 * br, -0.18 * sn * m, 0);
   g.dada.scale.set(1, 1 + diam * 0.014 * br, 1);
   var ly = diam * 0.35 * Math.sin(this.t * 0.43 + 1.3) * Math.max(0, Math.sin(this.t * 0.17 + 1));
   this.lihat = damp(this.lihat, ly, 5, dt);
-  g.kepala.rotation.set(-0.05 * m - 0.14 * r + diam * 0.02 * Math.sin(this.t * 0.9), this.lihat - 0.2 * sn * m, -this.roll * 0.6 + diam * 0.03 * Math.sin(this.t * 0.6));
+  g.kepala.rotation.set(-0.05 * m - 0.14 * r + diam * 0.02 * Math.sin(this.t * 0.9), this.lihat + 0.07 * sn * m, -this.roll * 0.6 + diam * 0.03 * Math.sin(this.t * 0.6));
+  if (!Q_PG) { Q_PG = new THREE.Quaternion(); Q_KK = new THREE.Quaternion(); E_KK = new THREE.Euler(); }
+  Q_PG.copy(g.pinggul.quaternion).invert();
+  var skD = g.kLangkah / (g.kTinggi * 0.83), condong = g.tubuh.rotation.x, ank = g.B && g.B.ank ? g.B.ank : 0.08, snY = Math.sin(g.pinggul.rotation.y);
   for (i = 0; i < 2; i++) {
     var sg = i ? 1 : -1, ps = i ? p + Math.PI : p, s1 = Math.sin(ps), c1 = Math.cos(ps);
-    g.kaki[i].rotation.set(-A * s1 - 0.1 * r, 0, sg * 0.02);
-    g.lutut[i].rotation.set(0.06 * m + B * lunak(c1, E_LUTUT) * (0.6 + 0.4 * r) + 0.25 * r * lunak(-s1, E_LUTUT), 0, 0);
-    g.lengan[i].rotation.set(C * s1 + 0.12 * r, 0, sg * (g.bukaLengan + 0.13 + 0.26 * r + diam * 0.02 * br)); /* lengan berlawanan dengan kaki */
-    g.hasta[i].rotation.set(-(0.16 + 0.35 * m + 0.95 * r) - 0.25 * r * Math.max(0, s1), 0, 0);
+    /* paha: dihitung dari letak telapak yang diminta (mundur lurus selama tumpu, seperempat siklus ke depan dan ke belakang pangkal paha), bukan sinus -> telapak tumpu diam di tanah.
+       Tungkai mengayun murni di bidang arah jalan: putaran + rol pinggul dibatalkan untuk tungkai (dulu ikut memutar tungkai ke luar -> langkah nyerong / V terbalik), tapak dirapatkan sedikit ke garis tengah. */
+    var knT = 0.06 * m + 0.25 * r * lunak(-s1, E_LUTUT), zt = (langkah0 * m / 4) * gelLangkah(ps) / skD + g.kaki[i].position.x * snY;
+    var Rk = Math.sqrt(g.Lt * g.Lt + g.Ls * g.Ls + 2 * g.Lt * g.Ls * Math.cos(knT)), dk = Math.atan2(g.Ls * Math.sin(knT), g.Lt + g.Ls * Math.cos(knT));
+    if (capP) zt = clamp(zt, -Rk * 0.352, Rk * 0.352);
+    var aa = dk + Math.asin(clamp(zt / Rk, -0.97, 0.97)), sh0 = aa - knT; aa = dk + Math.asin(clamp((zt + ank * (Math.sin(sh0) - Math.sin(0.55 * sh0))) / Rk, -0.97, 0.97)); /* telapak hanya ikut 55% sudut betis: koreksi letak sol */
+    var ax = -aa - condong, lbh = 0; if (ax < -1.08) { lbh = -ax; ax = -(1.08 + 0.17 * Math.tanh((-ax - 1.08) / 0.17)); lbh += ax; } /* angkat paha ke depan dibatasi halus <= 1,12 (= puncak lama 1,10): di atas itu telapak sudah di udara, dan rok tidak tersingkap */ if (capP && Math.abs(ax) > 0.4) ax = (ax < 0 ? -1 : 1) * (0.4 + 0.06 * Math.tanh((Math.abs(ax) - 0.4) / 0.06)); /* rok panjang: bukaan paha tetap <= 0,46 (batas kain, sama dengan batas 30 Nov) */
+    E_KK.set(ax, 0, sg * (0.02 - 0.03 * m)); Q_KK.setFromEuler(E_KK); g.kaki[i].quaternion.copy(Q_PG).multiply(Q_KK);
+    g.lutut[i].rotation.set(0.06 * m + B * lunak(c1, E_LUTUT) * (0.6 + 0.4 * r) + 0.25 * r * lunak(-s1, E_LUTUT) + KLBH * lbh, 0, 0); /* bagian angkat paha yang terpotong diganti tekuk lutut: telapak tetap di udara sampai mendarat */
+    /* 2 Des (pemilik: "ayunan tangan lebih rileks natural"): lengan jatuh lebih dekat badan, ayun ke depan sedikit lebih jauh daripada ke belakang, siku menekuk lebih saat ke depan dan hasta + pergelangan menyusul telat (follow-through) */
+    var pa = ps - 0.2, sa = Math.sin(pa), sh = Math.sin(pa - 0.5), jl = 1 - r;
+    g.lengan[i].rotation.set(C * (sa - 0.1 * jl * sa * sa) - 0.03 * m * jl + 0.12 * r, 0, sg * (g.bukaLengan + 0.13 + 0.26 * r + diam * 0.02 * br)); /* lengan berlawanan dengan kaki */
+    g.hasta[i].rotation.set(-(0.16 + 0.2 * m + 0.99 * r) - (0.3 * m * jl + 0.25 * r) * lunak(-sh, 0.3), 0, (i === 0 && g.tasJinjing) ? 0 : -sg * RAPAT_HASTA * m * jl); /* tangan yang menjinjing tas tangan tidak dirapatkan: jarak tas ke badan/rok persis seperti semula */ /* lengan atas tetap terbuka seperti semula (kalau dirapatkan menembus baju tebal: terukur 1,5-22 mm); yang dirapatkan ke badan hanya hasta + tangan */
+    if (g.pgl) g.pgl[i].rotation.set(-0.2 * m * (1 - 0.6 * r) * Math.cos(pa - 0.35), 0, 0);
   }
   this.tickDiam(dt, sp);
   var udara = 0;
@@ -9357,14 +9377,14 @@ function kbBahanRok(mat, jenis, Lt) { /* rok dibentuk di GPU: kain mengikuti pah
   var b = mat.clone(); b.side = THREE.DoubleSide; var U = new THREE.Vector4(0, 0, 0, 0), X = { d: { value: 0 } };
   if (jenis === 'rok') {
     b.onBeforeCompile = function (sh) { sh.uniforms.uRok = { value: U }; sh.uniforms.uRokD = X.d;
-      sh.vertexShader = 'uniform vec4 uRok;\nuniform float uRokD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float kt = smoothstep(0.1, 0.0, transformed.y); float wF = smoothstep(-0.1, -0.02, transformed.z); float wB = 1.0 - smoothstep(0.02, 0.1, transformed.z);\n float aL = 1.0 - smoothstep(0.02, 0.2, transformed.x); float aR = smoothstep(-0.2, -0.02, transformed.x);\n float lf = max(max(uRok.x * aL, uRok.y * aR) * wF, uRokD); float lb = max(uRok.z * aL, uRok.w * aR) * wB; float sd = (lb - lf) * kt;\n float rp = smoothstep(0.02, -0.2, transformed.y); transformed.z -= max(0.0, transformed.z - 0.1) * 0.85 * rp * smoothstep(0.2, 0.9, lf); transformed.z += max(0.0, -transformed.z - 0.1) * 0.85 * rp * smoothstep(0.2, 0.9, max(lb, uRokD)); transformed.z = max(transformed.z, mix(-9.0, -0.092, smoothstep(1.0, 1.35, uRokD) * smoothstep(0.03, -0.03, transformed.y))); float cr = cos(sd); float sr = sin(sd);\n transformed.yz = vec2(cr * transformed.y - sr * transformed.z, sr * transformed.y + cr * transformed.z);\n transformed.y = max(transformed.y, mix(-9.0, -0.094, smoothstep(1.0, 1.35, uRokD) * smoothstep(0.3, 0.22, transformed.z))); }'); };
-    b.customProgramCacheKey = function () { return 'kb-rok7'; };
+      sh.vertexShader = 'uniform vec4 uRok;\nuniform float uRokD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float kt = smoothstep(0.1, 0.0, transformed.y); float wF = smoothstep(-0.1, -0.02, transformed.z); float wB = 1.0 - smoothstep(0.02, 0.1, transformed.z);\n float aL = 1.0 - smoothstep(0.02, 0.2, transformed.x); float aR = smoothstep(-0.2, -0.02, transformed.x);\n float sx = smoothstep(-0.04, 0.02, transformed.x); float sy = smoothstep(-0.04, 0.02, -transformed.x);\n float lf = max(max(mix(uRok.x, min(uRok.x, 0.3 + uRok.y), sx) * aL, mix(uRok.y, min(uRok.y, 0.3 + uRok.x), sy) * aR) * wF, uRokD); float lb = max(mix(uRok.z, min(uRok.z, 0.3 + uRok.w), sx) * aL, mix(uRok.w, min(uRok.w, 0.3 + uRok.z), sy) * aR) * wB; float sd = (lb - lf) * kt;\n float rp = smoothstep(0.02, -0.2, transformed.y); transformed.z -= max(0.0, transformed.z - 0.1) * 0.85 * rp * smoothstep(0.2, 0.9, lf); transformed.z += max(0.0, -transformed.z - 0.1) * 0.85 * rp * smoothstep(0.2, 0.9, max(lb, uRokD)); transformed.z = max(transformed.z, mix(-9.0, -0.092, smoothstep(1.0, 1.35, uRokD) * smoothstep(0.03, -0.03, transformed.y))); float cr = cos(sd); float sr = sin(sd);\n transformed.yz = vec2(cr * transformed.y - sr * transformed.z, sr * transformed.y + cr * transformed.z);\n transformed.y = max(transformed.y, mix(-9.0, -0.094, smoothstep(1.0, 1.35, uRokD) * smoothstep(0.3, 0.22, transformed.z))); }'); };
+    b.customProgramCacheKey = function () { return 'kb-rok8'; };
   } else { /* rok panjang (plisket midi / rok panjang / daster): dua ruas — paha lalu betis. Sudut mutlak: negatif = ke depan.
      Kain depan tiap sisi = min(sudut kaki, 0) (jatuh lurus bila kaki di belakangnya); kain belakang = max(sudut kaki, batas duduk). */
     X.B = { value: new THREE.Vector4(0, 0, 0, 0) }; X.K = { value: new THREE.Vector4(0, 0, 0, 0) }; X.S = { value: 0 }; X.L = { value: Lt };
     b.onBeforeCompile = function (sh) { sh.uniforms.uRok = { value: U }; sh.uniforms.uRokB = X.B; sh.uniforms.uRokK = X.K; sh.uniforms.uRokS = X.S; sh.uniforms.uRokL = X.L;
-      sh.vertexShader = 'uniform vec4 uRok;\nuniform vec4 uRokB;\nuniform vec4 uRokK;\nuniform float uRokS;\nuniform float uRokL;\nfloat kbSisi(float L, float R, float m, float aL, float aR) { return m + (L - m) * (1.0 - aR) + (R - m) * (1.0 - aL); }\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float y0 = transformed.y; float kt = smoothstep(0.1, 0.0, y0);\n float aL = 1.0 - smoothstep(0.02, 0.2, transformed.x); float aR = smoothstep(-0.2, -0.02, transformed.x); float wz = smoothstep(-0.07, 0.07, transformed.z);\n float fU = -kbSisi(uRok.x, uRok.y, max(uRok.x, uRok.y), aL, aR);\n vec2 bb = mix(uRok.zw, uRokB.xy, uRokS); float bU = kbSisi(bb.x, bb.y, max(bb.x, bb.y), aL, aR);\n float fK = kbSisi(uRokK.x, uRokK.y, min(uRokK.x, uRokK.y), aL, aR); float bK = kbSisi(uRokK.z, uRokK.w, max(uRokK.z, uRokK.w), aL, aR);\n float aU = mix(bU, fU, wz); float aK = mix(aU, mix(bK, fK, wz), uRokS);\n float rp = smoothstep(0.02, -0.2, y0) * 0.85 * smoothstep(0.2, 0.9, abs(aU)); float az = abs(transformed.z); transformed.z = sign(transformed.z) * (min(az, 0.1) + max(0.0, az - 0.1) * (1.0 - rp)); transformed.z = max(transformed.z, mix(-9.0, -0.092, smoothstep(1.0, 1.35, -bU) * smoothstep(0.03, -0.03, y0) * (1.0 - wz)));\n float a1 = aU * mix(kt, kt * smoothstep(0.0, -0.12, y0), (1.0 - wz) * step(aU, 0.0)); float c1 = cos(a1); float s1 = sin(a1); vec2 p = vec2(c1 * transformed.y - s1 * transformed.z, s1 * transformed.y + c1 * transformed.z);\n float k2 = smoothstep(-uRokL + 0.05, -uRokL - 0.05, y0); float a2 = (aK - aU) * k2; vec2 pv = vec2(-c1 * uRokL, -s1 * uRokL); vec2 qv = p - pv; float c2 = cos(a2); float s2 = sin(a2);\n p = pv + vec2(c2 * qv.x - s2 * qv.y, s2 * qv.x + c2 * qv.y); p.x = max(p.x, mix(-9.0, -0.094, smoothstep(1.0, 1.35, -bU) * smoothstep(0.3, 0.22, p.y))); transformed.yz = p; }'); };
-    b.customProgramCacheKey = function () { return 'kb-rokP4'; };
+      sh.vertexShader = 'uniform vec4 uRok;\nuniform vec4 uRokB;\nuniform vec4 uRokK;\nuniform float uRokS;\nuniform float uRokL;\nfloat kbSisi(float L, float R, float m, float aL, float aR) { return m + (L - m) * (1.0 - aR) + (R - m) * (1.0 - aL); }\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float y0 = transformed.y; float kt = smoothstep(0.1, 0.0, y0);\n float aL = 1.0 - smoothstep(0.02, 0.2, transformed.x); float aR = smoothstep(-0.2, -0.02, transformed.x); float wz = smoothstep(-0.07, 0.07, transformed.z);\n float jx = smoothstep(-0.04, 0.02, transformed.x); float jy = smoothstep(-0.04, 0.02, -transformed.x); float fU = -min(kbSisi(uRok.x, uRok.y, max(uRok.x, uRok.y), aL, aR), min(mix(uRok.x + 0.3, 9.0, jx), mix(uRok.y + 0.3, 9.0, jy)));\n vec2 bb = mix(uRok.zw, uRokB.xy, uRokS); float bU = min(kbSisi(bb.x, bb.y, max(bb.x, bb.y), aL, aR), min(mix(bb.x + 0.3, 9.0, jx), mix(bb.y + 0.3, 9.0, jy)));\n float fK = kbSisi(uRokK.x, uRokK.y, min(uRokK.x, uRokK.y), aL, aR); float bK = kbSisi(uRokK.z, uRokK.w, max(uRokK.z, uRokK.w), aL, aR);\n float aU = mix(bU, fU, wz); float aK = mix(aU, mix(bK, fK, wz), uRokS);\n float rp = smoothstep(0.02, -0.2, y0) * 0.85 * smoothstep(0.2, 0.9, abs(aU)); float az = abs(transformed.z); transformed.z = sign(transformed.z) * (min(az, 0.1) + max(0.0, az - 0.1) * (1.0 - rp)); transformed.z = max(transformed.z, mix(-9.0, -0.092, smoothstep(1.0, 1.35, -bU) * smoothstep(0.03, -0.03, y0) * (1.0 - wz)));\n float a1 = aU * mix(kt, kt * smoothstep(0.0, -0.12, y0), (1.0 - wz) * step(aU, 0.0)); float c1 = cos(a1); float s1 = sin(a1); vec2 p = vec2(c1 * transformed.y - s1 * transformed.z, s1 * transformed.y + c1 * transformed.z);\n float k2 = smoothstep(-uRokL + 0.05, -uRokL - 0.05, y0); float a2 = (aK - aU) * k2; vec2 pv = vec2(-c1 * uRokL, -s1 * uRokL); vec2 qv = p - pv; float c2 = cos(a2); float s2 = sin(a2);\n p = pv + vec2(c2 * qv.x - s2 * qv.y, s2 * qv.x + c2 * qv.y); p.x = max(p.x, mix(-9.0, -0.094, smoothstep(1.0, 1.35, -bU) * smoothstep(0.3, 0.22, p.y))); transformed.yz = p; }'); };
+    b.customProgramCacheKey = function () { return 'kb-rokP5'; };
   }
   b.userData.uRok = U; b.userData.rokX = X; return b;
 }
@@ -9398,7 +9418,7 @@ function kbRokTitik(rig, x, y, z, out) { /* 30 Nov malam (vonis pemilik: "tangan
   function mix(a, b, t) { return a + (b - a) * t; }
   var aL = 1 - S(0.02, 0.2, x), aR = S(-0.2, -0.02, x), kt = S(0.1, 0, y);
   if (rig.rokJenis === 'rok') {
-    var D = X.d.value, wF = S(-0.1, -0.02, z), wB = 1 - S(0.02, 0.1, z), lf = mx(mx(U.x * aL, U.y * aR) * wF, D), lb = mx(U.z * aL, U.w * aR) * wB, sd = (lb - lf) * kt, rp = S(0.02, -0.2, y), sD = S(1.0, 1.35, D);
+    var D = X.d.value, wF = S(-0.1, -0.02, z), wB = 1 - S(0.02, 0.1, z), sx = S(-0.04, 0.02, x), sy = S(-0.04, 0.02, -x), lf = mx(mx(mix(U.x, mn(U.x, 0.3 + U.y), sx) * aL, mix(U.y, mn(U.y, 0.3 + U.x), sy) * aR) * wF, D), lb = mx(mix(U.z, mn(U.z, 0.3 + U.w), sx) * aL, mix(U.w, mn(U.w, 0.3 + U.z), sy) * aR) * wB, sd = (lb - lf) * kt, rp = S(0.02, -0.2, y), sD = S(1.0, 1.35, D);
     z -= mx(0, z - 0.1) * 0.85 * rp * S(0.2, 0.9, lf); z += mx(0, -z - 0.1) * 0.85 * rp * S(0.2, 0.9, mx(lb, D));
     z = mx(z, mix(-9, -0.092, sD * S(0.03, -0.03, y)));
     var cr = Math.cos(sd), sr = Math.sin(sd), y2 = cr * y - sr * z, z2 = sr * y + cr * z;
@@ -9407,7 +9427,8 @@ function kbRokTitik(rig, x, y, z, out) { /* 30 Nov malam (vonis pemilik: "tangan
   }
   function sisi(L, R, m) { return m + (L - m) * (1 - aR) + (R - m) * (1 - aL); }
   var Bv = X.B.value, Kv = X.K.value, sS = X.S.value, RL = X.L.value, y0 = y, wz = S(-0.07, 0.07, z);
-  var fU = -sisi(U.x, U.y, mx(U.x, U.y)), bx = mix(U.z, Bv.x, sS), by = mix(U.w, Bv.y, sS), bU = sisi(bx, by, mx(bx, by));
+  function jepit(v, L, R) { return mn(v, mn(mix(L + 0.3, 9, S(-0.04, 0.02, x)), mix(R + 0.3, 9, S(-0.04, 0.02, -x)))); }
+  var bx = mix(U.z, Bv.x, sS), by = mix(U.w, Bv.y, sS), fU = -jepit(sisi(U.x, U.y, mx(U.x, U.y)), U.x, U.y), bU = jepit(sisi(bx, by, mx(bx, by)), bx, by);
   var fK = sisi(Kv.x, Kv.y, mn(Kv.x, Kv.y)), bK = sisi(Kv.z, Kv.w, mx(Kv.z, Kv.w)), aU = mix(bU, fU, wz), aK = mix(aU, mix(bK, fK, wz), sS);
   var rq = S(0.02, -0.2, y0) * 0.85 * S(0.2, 0.9, Math.abs(aU)), az = Math.abs(z), sB = S(1.0, 1.35, -bU);
   z = (z > 0 ? 1 : (z < 0 ? -1 : 0)) * (mn(az, 0.1) + mx(0, az - 0.1) * (1 - rq));
@@ -10124,7 +10145,7 @@ function kbAksKentongan(rig, ringan) {
 /* ---------- celemek kerja ---------- */
 function kbAksRokUbah(U, x, y, z, out, yk) { /* = rumus rok v2.8 (kbBahanRok di kb-rakit.js): kain depan ikut paha yang maju, memipih saat duduk. Ruang pinggul. Dipakai celemek HANYA bila karakter memakai rok (celemek harus tetap di luar kain rok). */
   var kt = kbAksMulus(yk === undefined ? 0.1 : yk, 0, y), wF = kbAksMulus(-0.1, -0.02, z), wB = 1 - kbAksMulus(0.02, 0.1, z), aL = 1 - kbAksMulus(0.02, 0.2, x), aR = kbAksMulus(-0.2, -0.02, x);
-  var lf = Math.max(U.x * aL, U.y * aR) * wF, lb = Math.max(U.z * aL, U.w * aR) * wB, sd = (lb - lf) * kt, rp = kbAksMulus(0.02, -0.2, y);
+  var sx = kbAksMulus(-0.04, 0.02, x), sy = kbAksMulus(-0.04, 0.02, -x), lf = Math.max((U.x + (Math.min(U.x, 0.3 + U.y) - U.x) * sx) * aL, (U.y + (Math.min(U.y, 0.3 + U.x) - U.y) * sy) * aR) * wF, lb = Math.max((U.z + (Math.min(U.z, 0.3 + U.w) - U.z) * sx) * aL, (U.w + (Math.min(U.w, 0.3 + U.z) - U.w) * sy) * aR) * wB, sd = (lb - lf) * kt, rp = kbAksMulus(0.02, -0.2, y);
   z -= Math.max(0, z - 0.1) * 0.85 * rp * kbAksMulus(0.2, 0.9, lf); z += Math.max(0, -z - 0.1) * 0.85 * rp * kbAksMulus(0.2, 0.9, lb);
   var cr = Math.cos(sd), sr = Math.sin(sd); out[0] = cr * y - sr * z; out[1] = sr * y + cr * z; out[2] = sd; return out;
 }
@@ -10999,14 +11020,14 @@ function kbgTick(P, dt) {
   G.diamOtomatis = !P.ibu && !sibuk;
   if (sibuk && G.dId >= 0) G.selesaiDiam();
   G.update(dt, laju, KBR.clamp(yv, -8, 8));
-  if (rig.rokJenis === 'panjang') for (i = 0; i < 2; i++) { var kx = rig.kaki[i].rotation.x; rig.kaki[i].rotation.x = KBG_ROKP_BATAS * Math.tanh(kx / KBG_ROKP_BATAS); rig.lutut[i].rotation.x = 0.9 * Math.tanh(rig.lutut[i].rotation.x / 0.9); } /* lanjutan 30 Nov: rok panjang -> ayunan paha dibatasi halus (langkah lebih pendek), kain tidak jadi tenda lebar saat lari */
+  if (rig.rokJenis === 'panjang') for (i = 0; i < 2; i++) { rig.lutut[i].rotation.x = 0.9 * Math.tanh(rig.lutut[i].rotation.x / 0.9); } /* lanjutan 30 Nov: rok panjang -> ayunan paha dibatasi halus (langkah lebih pendek), kain tidak jadi tenda lebar saat lari */
   /* 3. pose di atas gerak */
   P.wD = KBR.damp(P.wD, duduk ? 1 : 0, 16, dt); if (P.wD < 0.004) P.wD = 0;
   if (!duduk && P.wD === 0 && P.dk) { P.dk = null; P.dkK = null; }
   rig.tasTegak = P.wD; /* duduk: tas berdiri tegak di pangkuan */
   P.wT = KBR.damp(P.wT, tidur ? 1 : 0, 16, dt); if (P.wT < 0.004) P.wT = 0;
   var wd = P.wD, wt = P.wT, wp = Math.max(wd, wt), dy = 0, dz = 0;
-  if (rig.pgl) { rig.pgl[0].quaternion.identity(); rig.pgl[1].quaternion.identity(); } /* pergelangan lurus kecuali saat telapak rebah di paha (duduk) */
+  if (rig.pgl && wp > 0) { rig.pgl[0].quaternion.identity(); rig.pgl[1].quaternion.identity(); } /* pergelangan lurus kecuali saat telapak rebah di paha (duduk) */
   if (wp > 0) {
     rig.tubuh.position.y *= 1 - wp; rig.tubuh.rotation.x *= 1 - wp; rig.tubuh.rotation.z *= 1 - wp;
     rig.pinggul.rotation.set(rig.pinggul.rotation.x * (1 - wp), rig.pinggul.rotation.y * (1 - wp), rig.pinggul.rotation.z * (1 - wp));
@@ -11047,11 +11068,11 @@ function kbgTick(P, dt) {
     if (w) P.aA[i] = KBR.damp(P.aA[i], a, 22, dt);
     var Lr = rig.lengan[i].rotation, Hr = rig.hasta[i].rotation, wa = P.wA[i] * (1 - wt);
     if (wa > 0) { var m = Math.abs(P.aA[i]), ax = -0.56 * m, hx = -0.16 - 1.1 * m * (1 - 0.35 * Math.min(m, 1.4));
-      Lr.set(L(Lr.x, ax, wa), L(Lr.y, 0, wa), L(Lr.z, sg * (rig.bukaLengan + 0.1), wa)); Hr.set(L(Hr.x, hx, wa), L(Hr.y, sg * -0.12, wa), 0); }
+      Lr.set(L(Lr.x, ax, wa), L(Lr.y, 0, wa), L(Lr.z, sg * (rig.bukaLengan + 0.1), wa)); Hr.set(L(Hr.x, hx, wa), L(Hr.y, sg * -0.12, wa), L(Hr.z, 0, wa)); if (rig.pgl) rig.pgl[i].rotation.x *= 1 - wa; } /* 2 Des: rapat hasta + ayun pergelangan (jalan) padam halus saat lengan diangkat */
     if (P.wK > 0) { /* sasaran: sisi keranjang (soket badan lama: x +-0,27, y 0,86, z 0,39) */
       var ks = P.tubuh.scale.x, tx = sg * 0.285 * ks - sg * B.bahuX, ty = 0.86 * ks + P.tubuh.position.y - (B.ank + B.Ls + B.Lt + B.pinggang + B.bahuY), tz = 0.39 * ks + P.tubuh.position.z;
       kbgIK(rig, i, tx, ty, tz, kbgIk);
-      Lr.set(L(Lr.x, kbgIk[0], P.wK), L(Lr.y, 0, P.wK), L(Lr.z, kbgIk[1], P.wK)); Hr.set(L(Hr.x, kbgIk[2], P.wK), L(Hr.y, 0, P.wK), 0); }
+      Lr.set(L(Lr.x, kbgIk[0], P.wK), L(Lr.y, 0, P.wK), L(Lr.z, kbgIk[1], P.wK)); Hr.set(L(Hr.x, kbgIk[2], P.wK), L(Hr.y, 0, P.wK), L(Hr.z, 0, P.wK)); if (rig.pgl) rig.pgl[i].rotation.x *= 1 - P.wK; }
   }
   /* 5. kain + lapisan hidup */
   if (KBR.kbRokSelaras) KBR.kbRokSelaras(rig);
