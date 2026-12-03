@@ -63,6 +63,8 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
   const bulan = (s) => { if (!/^\d{4}-\d{2}$/.test(String(s))) throw new Error('bulan tidak valid'); return s; };
   const uang = (n) => { if (!Number.isInteger(n) || n < 0 || n > 1000000) throw new Error('jumlah tidak valid'); return n; };
   const ket = (s) => String(s || '').slice(0, 80);
+  const teksUsul = (s) => { if (typeof s !== 'string' || s.length < 4 || s.length > 160 || /[<>\u0000-\u001f\u007f]/.test(s)) throw new Error('teks usul tidak valid'); return s; };
+  const idUsul = (n) => { if (!Number.isInteger(n) || n < 1 || n > 2147483647) throw new Error('id usul tidak valid'); return n; };
 
   return {
     occupants: async () => (await rpc('kosan_occupants', {})) || [],
@@ -131,6 +133,11 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
       p_skor: uang(a.skor), p_hadiah: a.hadiah ? kode(a.hadiah) : null }),
     skorPapan: async (a) => (await rpc('kosan_skor_papan', { p_minggu: tanggal(a.minggu), p_batas: uang(a.batas) })) || [],
     /* ---- Warna Kamar (26 Nov): fungsi SQL supabase/migrations/20261127_warna_kamar.sql ---- */
+    /* ---- Papan Usul (3 Des): fungsi SQL atomik supabase/migrations/20261203_papan_usul.sql ---- */
+    usulBaca: async (a) => (await rpc('kosan_usul_baca', { p_room: a.room === null ? null : angka(a.room) })) || null,
+    usulTulis: async (a) => rpc('kosan_usul_tulis', { p_room: angka(a.room), p_nama: nama(a.nama), p_teks: teksUsul(a.teks) }),
+    usulDukung: async (a) => rpc('kosan_usul_dukung', { p_room: angka(a.room), p_nama: nama(a.nama), p_usul: idUsul(a.usul), p_dukung: a.dukung === true }),
+    usulTarik: async (a) => rpc('kosan_usul_tarik', { p_room: angka(a.room), p_nama: nama(a.nama) }),
     /* ---- Absen harian (1 Des): fungsi SQL atomik supabase/migrations/20261201_absen.sql ---- */
     absen: async (a) => rpc('kosan_absen', { p_room: angka(a.room), p_nama: nama(a.nama), p_tanggal: tanggal(a.tanggal),
       p_hadiah: (Array.isArray(a.hadiah) ? a.hadiah : []).map(uang), p_barang: kode(a.barang) }),

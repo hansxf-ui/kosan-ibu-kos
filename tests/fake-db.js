@@ -19,6 +19,8 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, ge
     dompet: new Map(), mutasi: [], pekerjaan: new Map(), shift: [], barang: new Map(), sewa: new Map(),
     /* Arkade Ria — meniru tabel kosan_skor (supabase/migrations/20261126_arkade_skor.sql) */
     skor: new Map(),
+    /* Papan Usul — meniru kosan_usul + kosan_usul_suara + baris usul_putaran di kosan_config (20261203_papan_usul.sql) */
+    usul: [], usulPutaran: { angka: 1, buka: true },
     /* Foto profil — meniru tabel kosan_foto_profil + objek Storage `foto-profil` (18 Nov) */
     foto: new Map(), fotoObjek: new Map() };
   const raise = (m) => { const e = new Error(m); e.status = 400; throw e; }; /* RAISE EXCEPTION -> PostgREST 400 */
@@ -280,6 +282,45 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, ge
       t.dompet.set(k, saldo - harga);
       catatMutasi(room, nama, -harga, 'beli', keterangan, saldo - harga);
       return { saldo: saldo - harga };
+    },
+    /* ---- Papan Usul: tiruan kosan_usul_* (supabase/migrations/20261203_papan_usul.sql; atomik: tanpa await di dalam) ---- */
+    async usulBaca({ room }) {
+      panggilan.push('usulBaca');
+      if (room !== null) cekKamar(room);
+      const u = t.usul.filter((x) => x.putaran === t.usulPutaran.angka && x.status === 'aktif')
+        .map((x) => ({ id: x.id, teks: x.teks, nama: x.nama_norm, room: x.room, suara: x.suara.size, aku: room !== null && x.suara.has(room), milikku: room !== null && x.room === room, _d: x.dibuat }))
+        .sort((a, b) => b.suara - a.suara || a._d - b._d || a.id - b.id).slice(0, 80);
+      u.forEach((x) => { delete x._d; });
+      return { putaran: t.usulPutaran.angka, buka: t.usulPutaran.buka, usul: u };
+    },
+    async usulTulis({ room, nama, teks }) {
+      panggilan.push('usulTulis');
+      cekKamar(room);
+      if (typeof teks !== 'string' || Array.from(teks).length < 4 || Array.from(teks).length > 80 || /[<>\u0000-\u001f\u007f]/.test(teks) || teks !== teks.trim()) raise('teks tidak valid');
+      if (!t.usulPutaran.buka) raise('usul_tutup');
+      if (t.usul.some((x) => x.putaran === t.usulPutaran.angka && x.room === room && x.status === 'aktif')) raise('usul_sudah_ada');
+      const id = t.usul.length + 1;
+      t.usul.push({ id, putaran: t.usulPutaran.angka, room, nama_norm: nama, teks, status: 'aktif', dibuat: sekarang(), suara: new Map() });
+      return { id, putaran: t.usulPutaran.angka };
+    },
+    async usulDukung({ room, nama, usul, dukung }) {
+      panggilan.push('usulDukung');
+      cekKamar(room);
+      if (!Number.isInteger(usul) || usul < 1 || typeof dukung !== 'boolean') raise('usul tidak valid');
+      if (!t.usulPutaran.buka) raise('usul_tutup');
+      const x = t.usul.find((y) => y.id === usul && y.putaran === t.usulPutaran.angka && y.status === 'aktif');
+      if (!x) raise('usul_tidak_ada');
+      if (x.room === room) raise('usul_sendiri');
+      if (dukung) { if (!x.suara.has(room)) x.suara.set(room, nama); } else x.suara.delete(room);
+      return { id: usul, suara: x.suara.size, dukung };
+    },
+    async usulTarik({ room, nama }) {
+      panggilan.push('usulTarik');
+      cekKamar(room);
+      const x = t.usul.find((y) => y.putaran === t.usulPutaran.angka && y.room === room && y.status === 'aktif');
+      if (!x) raise('usul_tidak_ada');
+      x.status = 'ditarik';
+      return { id: x.id };
     },
     /* ---- Absen harian: tiruan kosan_absen / kosan_absen_baca (atomik: tanpa await di dalam) ---- */
     async absen({ room, nama, tanggal, hadiah, barang }) {

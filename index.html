@@ -1048,6 +1048,73 @@
      Bukan kartu putih + judul biru: pita gradien + avatar bulat besar
      menumpang pita + nama di tengah + pil kamar + baris berikon.
      Font + palet tetap palet game.) */
+  /* Papan Usul (3 Des) — panel bawah, PALING TINGGI setengah layar, daftar di dalamnya bisa digulir (kepala + kolom tulis tetap).
+     Lanskap pendek: separuh kanan layar. Font + palet game, gaya kartu (pita biru seperti kartu absen). */
+  #usulPanel { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 35; display: none;
+    flex-direction: column; box-sizing: border-box; max-width: 460px; margin: 0 auto; max-height: 50vh; max-height: 50dvh; overflow: hidden;
+    background: #fffdf8; border-radius: 22px; box-shadow: var(--kb-bayang-2), inset 0 0 0 1px rgba(255,255,255,.7); color: var(--kb-teks); }
+  #usulPanel.open { display: flex; animation: kbMuncul .2s ease-out; }
+  /* r6: kabar Papan Usul = toast biasa yang bisa diketuk (wadah #toast tetap tembus sentuh; hanya butir ini yang menangkap) */
+  .toast-item.toast-ketuk { pointer-events: auto; cursor: pointer; padding-right: 13px; box-shadow: inset 0 0 0 1.5px rgba(255,209,26,.75), 0 10px 28px rgba(8,28,58,.34); }
+  .toast-item.toast-ketuk:active { transform: scale(.97); }
+  .toast-panah { flex: none; width: 16px; height: 16px; margin-left: -2px; color: #ffd11a; }
+  .usul-kepala { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 50px 9px 14px; color: #fff;
+    background: linear-gradient(135deg, #1B5FA8 0%, #2E7FD6 58%, #58a6f0 100%); }
+  .usul-kepala .usul-ikon { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
+  .usul-kepala .usul-ikon svg { width: 21px; height: 21px; }
+  .usul-kepala h2 { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 18px; font-weight: 800; margin: 0; line-height: 1.1; color: #fff; }
+  .usul-kepala p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; line-height: 1.25; color: #dcecff; }
+  #usulClose { position: absolute; top: 50%; right: 11px; transform: translateY(-50%); width: 32px; height: 32px; border: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; }
+  .usul-daftar { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 10px 4px; }
+  .usul-kosong { margin: 10px 6px 12px; text-align: center; font-size: 13px; font-weight: 800; color: var(--kb-teks-2); line-height: 1.45; }
+  .usul-item { display: flex; align-items: center; gap: 9px; padding: 8px 9px; margin-bottom: 6px; border-radius: 14px; background: var(--kb-isi); }
+  .usul-item.milikku { background: #fff6dc; box-shadow: inset 0 0 0 1.5px #f0cf78; }
+  .usul-urut { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 13.5px; font-weight: 800; color: var(--kb-teks-2); background: #fff; box-shadow: inset 0 0 0 1.5px var(--kb-garis); }
+  .usul-item.j1 .usul-urut { color: #5a3d00; background: linear-gradient(180deg, #ffe07a, #f5b921); box-shadow: none; }
+  .usul-item.j2 .usul-urut { color: #3c4652; background: linear-gradient(180deg, #eef2f6, #c3ccd6); box-shadow: none; }
+  .usul-item.j3 .usul-urut { color: #55300f; background: linear-gradient(180deg, #f1c9a2, #d6935a); box-shadow: none; }
+  .usul-isi { flex: 1 1 auto; min-width: 0; }
+  .usul-teks { font-size: 13.5px; font-weight: 800; color: var(--kb-teks); line-height: 1.3; overflow-wrap: anywhere; }
+  .usul-meta { margin-top: 1px; font-size: 11px; font-weight: 800; color: var(--kb-teks-2); line-height: 1.3; }
+  .usul-meta b { color: #9a6a00; font-weight: 900; }
+  .usul-dukung { flex: 0 0 auto; min-width: 58px; min-height: 40px; border: none; border-radius: 13px; padding: 4px 9px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    font-family: 'Baloo 2', 'Nunito', sans-serif; background: #fff; color: var(--kb-biru); box-shadow: inset 0 0 0 1.5px var(--kb-garis); }
+  .usul-dukung b { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; line-height: 1.05; }
+  .usul-dukung b svg { width: 14px; height: 14px; }
+  .usul-dukung span { font-family: 'Nunito', sans-serif; font-size: 9.5px; font-weight: 900; letter-spacing: .2px; line-height: 1.1; }
+  .usul-dukung.aku { background: linear-gradient(180deg, #ff7d8f, #e8455d); color: #fff; box-shadow: 0 2px 6px rgba(232, 69, 93, .35); }
+  .usul-dukung.tarik { background: #fff; color: #b3261e; box-shadow: inset 0 0 0 1.5px #efc4c0; }
+  .usul-dukung.mati { color: #8a9bb0; cursor: default; }
+  .usul-dukung:disabled { opacity: .55; cursor: default; }
+  .usul-kaki { flex: 0 0 auto; padding: 7px 10px 10px; border-top: 1px solid var(--kb-garis); background: #fffdf8; }
+  .usul-info { margin: 0; font-size: 12px; font-weight: 800; color: var(--kb-teks-2); line-height: 1.4; text-align: center; }
+  .usul-form { display: flex; align-items: center; gap: 7px; }
+  .usul-form input { flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 40px; border: none; border-radius: 12px; padding: 0 11px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700;
+    color: var(--kb-teks); background: var(--kb-isi); box-shadow: inset 0 0 0 1.5px var(--kb-garis); outline: none; }
+  .usul-form input:focus { box-shadow: inset 0 0 0 2px var(--kb-biru-2); background: #fff; }
+  .usul-form .usul-hitung { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #8a9bb0; min-width: 32px; text-align: right; }
+  .usul-form .usul-hitung.penuh { color: #b3261e; }
+  .usul-form button { flex: 0 0 auto; height: 40px; border: none; border-radius: 12px; padding: 0 14px; cursor: pointer; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 14.5px; font-weight: 800;
+    color: #3d2c00; background: linear-gradient(180deg, #ffdb4d, #ffc700); }
+  .usul-form button:disabled { opacity: .5; cursor: default; }
+  .usul-sembunyi { display: none !important; }
+  @media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+    #usulPanel { left: auto; right: 16px; bottom: 16px; width: 400px; margin: 0; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    #usulPanel { left: auto; right: 8px; top: 50px; bottom: 8px; width: calc(50vw - 12px); max-width: 400px; margin: 0; max-height: none; border-radius: 18px; }
+    .usul-kepala { padding: 6px 46px 6px 12px; } .usul-kepala h2 { font-size: 16px; } .usul-kepala .usul-ikon { flex-basis: 28px; width: 28px; height: 28px; }
+    .usul-item { padding: 6px 8px; margin-bottom: 5px; } .usul-kaki { padding: 6px 8px 8px; }
+  }
+  /* r5 (4 Des): keyboard HP terbuka saat menulis usul -> panel menempel tepat di atas keyboard (letak + tinggi diisi usulKibor dari
+     visualViewport). Ruang sempit (lanskap): tinggal baris tulis saja (kepala + daftar disembunyikan sampai keyboard ditutup). */
+  #usulPanel.kibor { top: auto !important; left: 8px !important; right: 8px !important; width: auto !important; max-width: 460px !important; margin: 0 auto !important; animation: none !important; }
+  #usulPanel.kibor.ciut { max-width: none !important; border-radius: 16px; }
+  #usulPanel.kibor.ciut .usul-kepala, #usulPanel.kibor.ciut .usul-daftar, #usulPanel.kibor.ciut .usul-info { display: none !important; }
+  #usulPanel.kibor.ciut .usul-kaki { border-top: none; padding: 6px 8px; }
+  @media (prefers-reduced-motion: reduce) { #usulPanel { animation: none !important; } }
   /* Absen harian ke Ibu Kos (1 Des) — kartu tengah layar: pita hangat + 7 kotak hari + hadiah hari ke-7.
      Bukan panel datar: cap jatuh, koin terbang, kotak hari ini berdenyut, hadiah berkilau. Font + palet game. */
   #absenOverlay { position: fixed; inset: 0; z-index: 41; display: none; align-items: center; justify-content: center; padding: 14px;
@@ -1998,6 +2065,8 @@
         <!-- Kerja & Belanja — lowongan kerja + toko online (panel Dompet) -->
         <button id="kerjaBtn" class="pillbtn" type="button" title="Lowongan kerja: kafe, warung, ronda, laundry"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Kerja</button>
         <button id="tokoBtn" class="pillbtn" type="button" title="Toko online: aksesori + dekorasi kamar (Rupiah)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Toko Online</button>
+        <!-- Papan Usul (r6, 4 Des) — buka panel usul langsung, tanpa jalan ke papan -->
+        <button id="usulBtn" class="pillbtn" type="button" title="Papan Usul: usul fasilitas baru + dukung usul penghuni lain"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h10M7 12.5h6M8 21l1.5-4M16 21l-1.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Papan Usul</button>
         <!-- Pengaturan (24 Nov) — grafik / suara / nama pemain; Musik + Efek suara pindah ke panelnya -->
         <button id="pgtBtn" class="pillbtn" type="button" title="Pengaturan: grafik, suara, nama pemain"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Pengaturan</button>
         <button id="exitBtn" class="pillbtn" type="button" style="display:none"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="12" r="0.7" fill="currentColor"/></svg> Keluar</button>
@@ -2019,6 +2088,8 @@
         <button id="jalanBtn" type="button" title="Keluar gerbang ke Jalan Kampung (warung, Kedai Kopi, pos ronda, si Oyen)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L4 21M16 3l4 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 4v3M12 10.5v3M12 17v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> JALAN KAMPUNG</button>
         <!-- Kota (22 Nov) — alam terpisah (naik MRT), boleh untuk tamu: luar ruangan -->
         <button id="kotaBtn" type="button" title="Naik MRT ke Kota (plaza Tugu Jam, LED raksasa, hotel, kafe, butik, arkade)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l4-2v13M9 21V4l6 3v14M15 21v-9l4 2v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 10v1.5M11.5 14v1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> KOTA</button>
+        <!-- Papan Usul (r6, 4 Des) — bawa avatar ke depan papan terdekat (boleh untuk tamu: luar ruangan) -->
+        <button id="usulGoBtn" type="button" title="Ke Papan Usul di halaman: usul fasilitas baru + dukung usul penghuni lain"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h10M7 12.5h6M8 21l1.5-4M16 21l-1.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> PAPAN USUL</button>
       </div>
     </div>
     <!-- Tahap 2 — emote: daftar TETAP 8 (tanpa teks bebas). Isi menu dibangun JS (ikon kanvas). -->
@@ -2227,6 +2298,22 @@
 <div id="kerjaPanel" role="dialog" aria-modal="false" aria-label="Sedang bekerja"></div>
 <!-- Kartu profil (18 Nov — gaya SENDIRI, beda dari KTA/room card: pita gradien + avatar menumpang + pil kamar). -->
 <!-- Absen harian ke Ibu Kos (1 Des) — isi di-render absenRender() dari field `absen` di /api/dompet (penghuni saja; hari + hadiah dihitung server) -->
+<div id="usulPanel" role="dialog" aria-modal="false" aria-labelledby="usulJudul">
+  <div class="usul-kepala">
+    <span class="usul-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M7 9h10M7 12.5h6M8 21l1.5-4M16 21l-1.5-4"/></svg></span>
+    <div><h2 id="usulJudul">Papan Usul</h2><p id="usulSub">Ibu bangun apa berikutnya?</p></div>
+    <button id="usulClose" type="button" aria-label="Tutup"><svg class="kb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="usul-daftar" id="usulDaftar" aria-live="polite"></div>
+  <div class="usul-kaki">
+    <p class="usul-info usul-sembunyi" id="usulInfo"></p>
+    <div class="usul-form usul-sembunyi" id="usulForm">
+      <input id="usulTeks" type="text" maxlength="80" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Tulis usulmu buat Ibu…" aria-label="Tulis usul">
+      <span class="usul-hitung" id="usulHitung">0/80</span>
+      <button id="usulKirim" type="button">Kirim</button>
+    </div>
+  </div>
+</div>
 <div id="absenOverlay" role="dialog" aria-modal="true" aria-labelledby="absenJudul">
   <div id="absenCard"></div>
 </div>
@@ -2568,6 +2655,8 @@ var PLAZA_SOLIDS = [
   { minX: 16.85, maxX: 18.15, minZ: 8.35, maxZ: 9.65 },
   { minX: 2.6, maxX: 4.4, minZ: 3.22, maxZ: 3.75 },
   { minX: 25.6, maxX: 27.4, minZ: 3.22, maxZ: 3.75 },
+  { minX: 0.75, maxX: 5.85, minZ: 6.85, maxZ: 7.55 }, /* Papan Usul (r5, 4 Des): alas + tiang + 2 pot, berdiri bebas */
+  { minX: -56.75, maxX: -56.05, minZ: 7.45, maxZ: 12.55 }, /* Papan Usul KEDUA (r6, 4 Des): kembar di Halaman E/F */
   /* (bedeng pagar selatan lama x -18..-2, z 16..17,5 DIBONGKAR — Gedung C &
      D, keputusan Vesper 15 Nov: menghalangi pintu lantai dasar K21-K23) */
   /* Kanopi masuk Gedung C + D — cermin kolom kanopi A/B. */
@@ -3977,6 +4066,140 @@ function geoTanahHalaman() {
 var HL_PLANTER = [[-12, -2.2], [0.2, 13.3], [16.7, 29.8], [32.2, 42]]; /* x planter utara (z -2..0) = kotak PLAZA_SOLIDS */
 var HL_LAMPU_SELATAN = [-7, 37]; /* lampu tiang tepi selatan plaza (z 13): irama lampu -7 / pohon 6,5 / gerbang 15 / pohon 23,5 / lampu 37 (simetris x 15). Tidak ada lampu di x 1,5: berdiri tepat di sebelah spawn (0,12) dan menutup tampilan pertama di HP. */
 var HL_BANGKU = [3.5, 26.5]; /* bangku modern (z 3,5, sandaran di utara), pasangan simetris x 15 */
+/* ---------- Papan Usul (3 Des 2026) — papan fisik berdiri bebas di plaza, menghadap selatan ----------
+   r5 (4 Des): pusat (3,3; 7,2) — berdiri BEBAS di tengah plaza barat, di timur jalur utama x -1 (tepi barat alas 0,75), 3,1 m di
+   selatan bangku (z 3,5), 2,5 m di barat gazebo (kolom x 8,35), 4,8 m di utara bingkai pohon (z 12,35); 7 m dari muka gedung A.
+   Terlihat utuh dari titik muncul tamu (0; 12). (r1-r4: menempel planter utara di (21,5; 0,75) -> ditolak pemilik.)
+   Standar hero, modern mewah: alas batu alam + topi beton, 2 tiang arang bergelang kuningan, panel arang berbingkai jati,
+   atap datar tipis berlis kuningan + plafon jati, kotak usul kuningan di tiang, 2 pot beton berbola daun, bilah jati di punggung.
+   Nyala palsu (tanpa lampu asli): garis LED di bawah atap + di kaki alas = bahan `nyala` (Basic) gabungan; muka papan = Basic.
+   Semua bagian padat masuk gabungan K/Kk bangunHalamanModern (0 draw call baru); muka papan = SATU bidang (1 draw call) yang
+   juga jadi sasaran ketuk (interact 'papanUsul'). Tabrakan: satu kotak di PLAZA_SOLIDS. */
+var PAPAN_USUL = { x: 3.3, z: 7.2 }; /* r5 (4 Des, vonis pemilik: jangan menempel gedung): berdiri bebas di area terbuka plaza */
+/* r6 (4 Des, pemilik: "yang spawn di gedung lain bakal gak liat"): papan KEDUA, kembar, di Halaman E/F (komplek barat) — berdiri bebas di
+   tepi barat cincin cemara, muka menghadap BARAT: terlihat dari titik muncul Gedung E + F (lanskap), dan tepat di depan mata penghuni G/H
+   yang berjalan lewat gapura menuju plaza. Resep, bahan, dan TEKSTUR muka yang sama (usulTex dipakai ulang; 0 tekstur baru). */
+var PAPAN_USUL_2 = { x: -56.4, z: 10, hadap: 'barat' };
+var usulTex, usulMuka, usulMuka2; /* tanpa nilai awal: diisi saat dunia dibangun (bisa lebih dulu dari baris ini dijalankan) */
+function lukisPapanUsul(ctx, w, h) {
+  var d = (typeof USUL !== 'undefined' && USUL && USUL.data) ? USUL.data : null, r = acak(4107), i;
+  var F1 = '"Baloo 2", "Nunito", sans-serif', F2 = '"Nunito", sans-serif';
+  function muat(teks, font, px, maks) { /* kecilkan lalu potong supaya muat satu baris */
+    var t = String(teks), f = px;
+    ctx.font = font.replace('%', f);
+    while (f > px * 0.72 && ctx.measureText(t).width > maks) { f -= 2; ctx.font = font.replace('%', f); }
+    if (ctx.measureText(t).width > maks) { var a = Array.from(t); while (a.length > 4 && ctx.measureText(a.join('') + '…').width > maks) a.pop(); t = a.join('').replace(/\s+$/, '') + '…'; }
+    return t;
+  }
+  function kotak(x, y, bw, bh, rad) { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + bw, y, x + bw, y + bh, rad); ctx.arcTo(x + bw, y + bh, x, y + bh, rad); ctx.arcTo(x, y + bh, x, y, rad); ctx.arcTo(x, y, x + bw, y, rad); ctx.closePath(); }
+  /* latar: kertas gading berserat */
+  ctx.fillStyle = '#f7f1e3'; ctx.fillRect(0, 0, w, h);
+  for (i = 0; i < 900; i++) { ctx.fillStyle = 'rgba(' + (150 + Math.floor(r() * 60)) + ',' + (125 + Math.floor(r() * 50)) + ',80,' + (0.04 + r() * 0.07) + ')'; ctx.fillRect(r() * w, r() * h, 2 + r() * 14, 1); }
+  /* kepala: pita biru tua + garis kuningan */
+  ctx.fillStyle = '#173f73'; ctx.fillRect(0, 0, w, 150);
+  ctx.fillStyle = '#c9a24a'; ctx.fillRect(0, 150, w, 7);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 92px ' + F1; ctx.fillText('PAPAN USUL', 40, 62);
+  ctx.fillStyle = '#ffd97a'; ctx.font = '800 34px ' + F2; ctx.fillText('Ibu bangun apa berikutnya?', 44, 122);
+  var pil = 'PUTARAN ' + (d ? d.putaran : 1);
+  ctx.font = '900 30px ' + F2; var pw = ctx.measureText(pil).width + 44;
+  ctx.fillStyle = '#c9a24a'; kotak(w - pw - 36, 38, pw, 54, 27); ctx.fill();
+  ctx.fillStyle = '#173f73'; ctx.textAlign = 'center'; ctx.fillText(pil, w - pw / 2 - 36, 66);
+  /* isi: 3 usul teratas, atau ajakan */
+  var atas = d ? d.usul.slice(0, 3) : [], y0 = 178, th = 104, MED = [['#ffd75e', '#5a3d00'], ['#d5dce4', '#3c4652'], ['#e3a871', '#55300f']];
+  if (atas.length) {
+    atas.forEach(function (u, n) {
+      var y = y0 + n * (th + 12);
+      ctx.fillStyle = '#ffffff'; kotak(30, y, w - 60, th, 22); ctx.fill();
+      ctx.strokeStyle = n === 0 ? '#e9c35a' : '#dfd6c0'; ctx.lineWidth = n === 0 ? 5 : 3; ctx.stroke();
+      ctx.fillStyle = MED[n][0]; ctx.beginPath(); ctx.arc(86, y + th / 2, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = MED[n][1]; ctx.textAlign = 'center'; ctx.font = '800 46px ' + F1; ctx.fillText(String(n + 1), 86, y + th / 2 + 3);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#e8455d'; ctx.font = '800 50px ' + F1;
+      var sv = String(u.suara), sw = ctx.measureText(sv).width; ctx.fillText(sv, w - 56, y + th / 2 + 3);
+      var hx = w - 56 - sw - 34, hy = y + th / 2 - 2; /* hati */
+      ctx.beginPath(); ctx.moveTo(hx, hy + 17); ctx.bezierCurveTo(hx - 34, hy - 6, hx - 14, hy - 30, hx, hy - 12); ctx.bezierCurveTo(hx + 14, hy - 30, hx + 34, hy - 6, hx, hy + 17); ctx.fill();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#17304f';
+      var maks = hx - 30 - 140;
+      ctx.fillText(muat(u.teks, '800 %px ' + F2, 38, maks), 140, y + 36);
+      ctx.fillStyle = '#6b7d92'; ctx.font = '800 27px ' + F2; ctx.fillText(muat(u.nama + '  ·  Kamar ' + u.kamar, '800 %px ' + F2, 27, maks), 140, y + 76);
+    });
+    if (atas.length < 3) { ctx.textAlign = 'center'; ctx.fillStyle = '#8a7a55'; ctx.font = '800 32px ' + F2; ctx.fillText('Masih ada tempat — tulis usulmu!', w / 2, y0 + atas.length * (th + 12) + (3 - atas.length) * (th + 12) / 2 - 6); }
+  } else {
+    /* belum ada data / belum ada usul: 3 kertas tempel + ajakan */
+    var KT = [['#ffe9a8', -0.05], ['#cfe6ff', 0.035], ['#d9f2d0', -0.025]], AJ = d ? ['Belum ada usul.', 'Jadilah yang', 'pertama!'] : ['Kolam? Kantin?', 'Lapangan?', 'Kamu yang usul!'];
+    KT.forEach(function (k, n) {
+      ctx.save(); ctx.translate(70 + n * 310 + 135, 338); ctx.rotate(k[1]);
+      ctx.fillStyle = 'rgba(60,40,10,.18)'; ctx.fillRect(-131, -121, 270, 250);
+      ctx.fillStyle = k[0]; ctx.fillRect(-135, -125, 270, 250);
+      ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.arc(0, -103, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2b3d55'; ctx.textAlign = 'center'; ctx.fillText(muat(AJ[n], '800 %px ' + F1, 44, 244), 0, -38);
+      ctx.strokeStyle = 'rgba(43,61,85,.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      for (var g = 0; g < 3; g++) { ctx.beginPath(); ctx.moveTo(-95, 18 + g * 30); ctx.lineTo(95 - g * 34, 18 + g * 30); ctx.stroke(); }
+      ctx.restore();
+    });
+  }
+  /* kaki: ajakan ketuk */
+  ctx.fillStyle = '#173f73'; kotak(w / 2 - 330, h - 62, 660, 48, 24); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '800 28px ' + F2; ctx.fillText('Ketuk papan  ·  tulis usul  ·  dukung usul tetangga', w / 2, h - 37);
+}
+function usulPapanSegar() { /* lukis ulang muka papan dari data terbaru (0 alokasi tekstur baru) */
+  if (!usulTex) return;
+  var u = usulTex.userData; u.ctx.clearRect(0, 0, u.w, u.h); u.lukis(u.ctx, u.w, u.h); usulTex.needsUpdate = true;
+}
+function bangunPapanUsul(K, Kk, G, H, kt) { /* r6: dua papan kembar dari satu resep + satu tekstur muka */
+  usulTex = teksturLukis(1024, 576, lukisPapanUsul);
+  lukisUlangSetelahFont(usulTex);
+  usulMuka = usulPapanBangun(PAPAN_USUL, null, K, Kk, G, H, kt);
+  usulMuka2 = usulPapanBangun(PAPAN_USUL_2, usulMuka, K, Kk, G, H, kt);
+}
+function usulPapanBangun(P, kembar, K, Kk, G, H, kt0) {
+  var X = P.x, Z = P.z, ARANG = 0x30353c, KUNING = 0xc9a24a, BETON = 0xc9c4ba, LAMPU = 0xffe9b0;
+  /* arah hadap muka: 0 selatan (resep asli, angka tidak disentuh), 1 barat, 2 utara, 3 timur = resep yang sama diputar per 90 derajat */
+  var a = P.hadap === 'barat' ? 1 : P.hadap === 'utara' ? 2 : P.hadap === 'timur' ? 3 : 0;
+  function wx(lx, lz) { return a === 1 ? X - lz : a === 2 ? X - lx : a === 3 ? X + lz : X + lx; }
+  function wz(lx, lz) { return a === 1 ? Z + lx : a === 2 ? Z - lz : a === 3 ? Z - lx : Z + lz; }
+  function kt(Kp, mat, hex, w, h, d, x, y, z, petak) {
+    if (!a) { kt0(Kp, mat, hex, w, h, d, x, y, z, petak); return; }
+    var lx = x - X, lz = z - Z; kt0(Kp, mat, hex, (a & 1) ? d : w, h, (a & 1) ? w : d, wx(lx, lz), y, wz(lx, lz), petak);
+  }
+  function bola(mat, geo, x, y, z) { if (!a) K.tambah(mat, geo, x, y, z); else K.tambah(mat, geo, wx(x - X, z - Z), y, wz(x - X, z - Z)); }
+  var LM = 3.0, TM = LM * 576 / 1024, CY = 1.99; /* muka papan 3,0 x 1,69 m, pusat 1,99 (1,15..2,83): bagian atas tetap terbaca di atas kepala avatar */
+  kt(K, G.batu, 0xffffff, 3.7, 0.36, 0.56, X, 0.23, Z, 1); /* alas batu alam 0,05..0,41 */
+  kt(K, G.beton, BETON, 3.78, 0.06, 0.64, X, 0.44, Z, 2); /* topi alas 0,41..0,47 */
+  kt(Kk, G.nyala, LAMPU, 3.0, 0.022, 0.022, X, 0.492, Z + 0.3); /* garis LED di kaki papan (Basic) */
+  [-1, 1].forEach(function (s) {
+    kt(K, G.polos, ARANG, 0.16, 2.58, 0.16, X + s * 1.68, 1.76, Z); /* tiang 0,47..3,05 */
+    [0.62, 2.9].forEach(function (y) { kt(Kk, G.polos, KUNING, 0.2, 0.045, 0.2, X + s * 1.68, y, Z); }); /* gelang kuningan */
+    /* pot beton + bola daun di kiri-kanan */
+    kt(K, G.beton, BETON, 0.5, 0.46, 0.5, X + s * 2.28, 0.28, Z + 0.02, 2);
+    kt(Kk, G.polos, 0x4a3a2c, 0.42, 0.02, 0.42, X + s * 2.28, 0.515, Z + 0.02); /* tanah */
+    K.cat(0xffffff); bola(H.pagar, new THREE.SphereGeometry(0.33, 12, 9), X + s * 2.28, 0.8, Z + 0.02);
+    K.cat(0xf2f2f2); bola(H.pagar, new THREE.SphereGeometry(0.2, 10, 7), X + s * 2.28 + s * 0.1, 1.09, Z + 0.05);
+  });
+  kt(K, G.polos, ARANG, LM + 0.2, TM + 0.2, 0.08, X, CY, Z); /* panel papan */
+  [-1, 1].forEach(function (s) {
+    kt(Kk, G.kayuA, 0xffffff, LM + 0.2, 0.075, 0.03, X, CY + s * (TM / 2 + 0.0625), Z + 0.055, 1); /* bingkai jati atas + bawah */
+    kt(Kk, G.kayuA, 0xffffff, 0.075, TM + 0.05, 0.03, X + s * (LM / 2 + 0.0625), CY, Z + 0.055, 1); /* bingkai jati kiri + kanan */
+  });
+  for (var i = 0; i < 11; i++) kt(Kk, G.kayuA, 0xffffff, 0.2, TM + 0.1, 0.025, X - 1.4 + i * 0.28, CY, Z - 0.053, 1); /* bilah jati di punggung (terlihat dari sisi utara plaza) */
+  kt(K, G.polos, ARANG, 3.9, 0.08, 0.9, X, 3.09, Z + 0.12); /* atap datar tipis 3,05..3,13 */
+  kt(Kk, G.kayuA, 0xffffff, 3.7, 0.02, 0.76, X, 3.042, Z + 0.12, 1); /* plafon jati */
+  [Z + 0.575, Z - 0.335].forEach(function (z) { kt(Kk, G.polos, KUNING, 3.92, 0.03, 0.02, X, 3.09, z); }); /* lis kuningan muka depan + belakang atap */
+  kt(Kk, G.nyala, LAMPU, 2.9, 0.022, 0.05, X, 3.022, Z + 0.36); /* garis LED di bawah atap, menyorot muka papan (Basic) */
+  [Z - 0.12, Z + 0.36].forEach(function (z) { kt(Kk, G.polos, KUNING, 3.6, 0.012, 0.035, X, 3.136, z); }); /* 2 garis kuningan tanam di muka atas atap (terlihat dari balkon lantai 2 Gedung B) */
+  /* kotak usul kuningan di tiang timur + celah surat + tutup */
+  kt(K, G.polos, KUNING, 0.26, 0.3, 0.14, X + 1.68, 1.4, Z + 0.15);
+  kt(Kk, G.polos, ARANG, 0.18, 0.022, 0.012, X + 1.68, 1.49, Z + 0.223);
+  kt(Kk, G.polos, ARANG, 0.3, 0.03, 0.18, X + 1.68, 1.565, Z + 0.15);
+  /* muka papan: SATU bidang Basic bertekstur lukis (menyala sendiri di malam hari), sekaligus sasaran ketuk */
+  var muka = kembar ? new THREE.Mesh(kembar.geometry, kembar.material) /* kembar: geometri + bahan + tekstur yang SAMA */
+    : new THREE.Mesh(new THREE.PlaneGeometry(LM, TM), new THREE.MeshBasicMaterial({ map: usulTex }));
+  if (!a) muka.position.set(X, CY, Z + 0.046);
+  else { muka.position.set(wx(0, 0.046), CY, wz(0, 0.046)); muka.rotation.y = [0, -Math.PI / 2, Math.PI, Math.PI / 2][a]; }
+  muka.userData = { interact: 'papanUsul' };
+  scene.add(muka); clickables.push(muka);
+  return muka;
+}
 function bangunHalamanModern() {
   var G = bahanGedung(), H = bahanHalaman();
   var K = new JalanKumpul(scene), Kk = new JalanKumpul(scene); /* K = melempar bayangan, Kk = permukaan/detail */
@@ -4263,6 +4486,7 @@ function bangunHalamanModern() {
     [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, x + o, 0.69, 3.27); });
     kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, x, 0.83, 3.27, 1);
   });
+  bangunPapanUsul(K, Kk, G, H, kt); /* Papan Usul (3 Des): masuk gabungan yang sama (0 draw call baru) + 1 bidang muka */
   K.selesai(true); Kk.selesai(false);
 }
 /* ================= Parkiran + jemuran modern (Ryan 15 Nov: "parkirannya masih yang lama ya?, plakat PARKIR juga buat lebih bagus, jemuran juga" + "Animasi juga") =================
@@ -13486,6 +13710,7 @@ function dompetHudPerbarui() {
 function dompetSetSaldo(s) { if (DOMPET.data && typeof s === 'number') { DOMPET.data.saldo = s; dompetHudPerbarui(); } }
 function dompetTerbuka() { var p = document.getElementById('dompetPanel'); return !!(p && p.classList.contains('open')); }
 function dompetBuka(tab) {
+  if (typeof usulTutup === 'function') usulTutup(); /* Papan Usul: satu panel bawah saja */
   /* panel kerja + dompet di tempat yang sama: selama shift tidak bisa; layar hasil shift ditutup dulu
      (dulu dompet terbuka DI BAWAH panel hasil), kecuali gaji belum tercatat (tombol Coba lagi) */
   if (KERJA && (!KERJA.beres || KERJA.sibuk)) { menuTutup(); toastKosan(KERJA.sibuk ? '💼 Gaji lagi dicatat, sebentar ya' : '💼 Lagi kerja — buka dompet sesudah shift ya'); return; }
@@ -13794,6 +14019,284 @@ function lampuHiasToggle() {
    Penghuni (bukan tamu) absen sekali per hari. Hari (tanggal WIB), hari beruntun, dan hadiah dihitung SERVER:
    GET /api/dompet -> field `absen`; POST /api/belanja {aksi: 'absen'}. Klien hanya menampilkan.
    Blok aturan di bawah disalin VERBATIM dari api/_lib/absen.js (dipakai klien hanya untuk daftar hadiah 7 kotak). */
+/* ---------- Papan Usul (3 Des 2026): usul "Ibu bangun apa berikutnya" + dukungan antar penghuni ----------
+   Server yang menentukan (POST /api/skor, aksi usul / usul_tulis / usul_dukung / usul_tarik); klien hanya menampilkan.
+   Blok aturan teks di bawah SAMA PERSIS dengan api/_lib/usul.js — dipakai untuk memberi tahu lebih awal, bukan untuk dipercaya. */
+/* ==== USUL-START ==== */
+var USUL_MIN = 4, USUL_MAKS = 80;
+var USUL_KASAR_POTONG = ['kontol', 'memek', 'ngentot', 'ngewe', 'bangsat', 'bajingan', 'jancok', 'jancuk', 'goblok', 'tolol', 'lonte', 'pepek', 'pantek', 'peler', 'bokep']; /* dicari di mana pun dalam teks rapat */
+var USUL_KASAR_KATA = ['asu', 'puki', 'perek', 'tai', 'jembut', 'titit', 'toket', 'ngocok', 'coli']; /* hanya sebagai kata utuh ("masuk", "pantai" tetap boleh) */
+function usulRapat(s) { /* huruf kecil, angka/simbol pengganti huruf dibalikkan, huruf berulang dirapatkan -> untuk saringan kata kasar */
+  return String(s).toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't')
+    .replace(/(.)\1+/g, '$1');
+}
+function usulKasar(teks) {
+  var r = usulRapat(teks), kata = r.split(/[^a-z]+/), lekat = r.replace(/[^a-z]/g, ''), i;
+  for (i = 0; i < USUL_KASAR_POTONG.length; i++) if (lekat.indexOf(usulRapat(USUL_KASAR_POTONG[i])) >= 0) return true;
+  for (i = 0; i < USUL_KASAR_KATA.length; i++) if (kata.indexOf(usulRapat(USUL_KASAR_KATA[i])) >= 0) return true;
+  return false;
+}
+/* teks mentah -> { ok: true, teks } | { ok: false, kode, pesan }. Teks yang lolos: satu baris, spasi dirapikan, tanpa karakter kendali. */
+function usulBersih(mentah) {
+  if (typeof mentah !== 'string') return { ok: false, kode: 'format', pesan: 'Tulis usulnya dulu ya.' };
+  var t = mentah.normalize ? mentah.normalize('NFKC') : mentah;
+  t = t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  var n = Array.from(t).length;
+  if (n < USUL_MIN) return { ok: false, kode: 'pendek', pesan: 'Usulnya kependekan — minimal ' + USUL_MIN + ' huruf.' };
+  if (n > USUL_MAKS) return { ok: false, kode: 'panjang', pesan: 'Usulnya kepanjangan — maksimal ' + USUL_MAKS + ' huruf.' };
+  if (/[<>]|&#|&[a-z]+;/i.test(t)) return { ok: false, kode: 'kode', pesan: 'Usul tidak boleh berisi tanda < > atau kode.' };
+  if (/https?:|www\.|:\/\/|\b[a-z0-9-]{2,}\.(com|net|org|id|xyz|io|co|me|ly|gg|tv|app|site|shop|link|online|store|info|biz)\b|\b(wa|t)\.me\b/i.test(t)) return { ok: false, kode: 'tautan', pesan: 'Usul tidak boleh berisi tautan.' };
+  if (/(\d[\s.\-]?){8,}/.test(t)) return { ok: false, kode: 'nomor', pesan: 'Usul tidak boleh berisi nomor telepon.' };
+  if (!/[a-z]/i.test(t)) return { ok: false, kode: 'format', pesan: 'Tulis usulnya pakai kata-kata ya.' };
+  if (usulKasar(t)) return { ok: false, kode: 'kasar', pesan: 'Bahasanya dijaga ya, Nak. Coba tulis ulang.' };
+  return { ok: true, teks: t };
+}
+/* ==== USUL-END ==== */
+var USUL = { data: null, ms: 0, janji: null, sibuk: false, jaga: null, gagal: false };
+function usulApi(body) { return apiKosan('POST', '/api/skor', body); }
+function usulTerbuka() { var p = document.getElementById('usulPanel'); return !!(p && p.classList.contains('open')); }
+function usulTerima(d) { /* bentuk jawaban server: { putaran, buka, penghuni, kamar, maks, usul: [{ id, teks, nama, kamar, suara, aku, milikku }] } */
+  if (!d || !Array.isArray(d.usul)) return false;
+  USUL.data = { putaran: Math.max(1, Math.round(+d.putaran) || 1), buka: d.buka === true, penghuni: d.penghuni === true, kamar: Math.round(+d.kamar) || 0,
+    usul: d.usul.slice(0, 80).map(function (u) {
+      return { id: Math.round(+(u && u.id)) || 0, teks: String(u && u.teks || '').slice(0, 160), nama: String(u && u.nama || '').slice(0, 30), kamar: Math.round(+(u && u.kamar)) || 0,
+        suara: Math.max(0, Math.round(+(u && u.suara)) || 0), aku: !!(u && u.aku === true), milikku: !!(u && u.milikku === true) };
+    }) };
+  USUL.ms = Date.now(); USUL.gagal = false;
+  usulPapanSegar();
+  if (usulTerbuka()) usulRender();
+  return true;
+}
+function usulMuat(paksa) {
+  if (USUL.janji) return USUL.janji;
+  if (!paksa && USUL.data && Date.now() - USUL.ms < 30000) return Promise.resolve(USUL.data);
+  USUL.janji = usulApi({ aksi: 'usul' }).then(function (r) {
+    USUL.janji = null;
+    if (!(r.status === 200 && usulTerima(r.data))) { USUL.gagal = true; if (usulTerbuka()) usulRender(); }
+    return USUL.data;
+  });
+  return USUL.janji;
+}
+function usulBuka() {
+  if (myRealm !== 'yard') return;
+  if (KERJA && (!KERJA.beres || KERJA.sibuk)) { toastKosan('💼 Lagi kerja — lihat papan usul sesudah shift ya'); return; }
+  closeCard(); menuTutup(); dompetTutup(); if (typeof rupaTutup === 'function' && rupaPanel && rupaPanel.classList.contains('open')) rupaTutup();
+  document.getElementById('usulPanel').classList.add('open');
+  usulKibor(); /* catat tinggi layar sebelum keyboard */
+  usulRender();
+  usulMuat(true);
+  if (!USUL.jaga) USUL.jaga = setInterval(function () { if (!usulTerbuka()) { clearInterval(USUL.jaga); USUL.jaga = null; } else if (myRealm !== 'yard') usulTutup(); }, 600); /* pindah alam: panel ikut tutup */
+}
+function usulTutup() {
+  var p = document.getElementById('usulPanel'); if (!p || !p.classList.contains('open')) return;
+  p.classList.remove('open');
+  try { var t = document.getElementById('usulTeks'); if (t) t.blur(); } catch (e) { /* abaikan */ }
+  usulKibor();
+}
+var USUL_HATI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+function usulRender() {
+  var d = USUL.data, daftar = document.getElementById('usulDaftar'), info = document.getElementById('usulInfo'), form = document.getElementById('usulForm'), sub = document.getElementById('usulSub');
+  if (!daftar) return;
+  function tampil(el, ya) { el.classList.toggle('usul-sembunyi', !ya); }
+  if (!d) {
+    daftar.innerHTML = '<p class="usul-kosong">' + (USUL.gagal ? 'Papan belum bisa dimuat. Coba ketuk papannya lagi sebentar lagi ya.' : 'Memuat usul…') + '</p>';
+    tampil(info, false); tampil(form, false); sub.textContent = 'Ibu bangun apa berikutnya?';
+    return;
+  }
+  sub.textContent = 'Ibu bangun apa berikutnya? · Putaran ' + d.putaran + ' · ' + d.usul.length + ' usul';
+  var punya = false, h = '';
+  d.usul.forEach(function (u, i) {
+    if (u.milikku) punya = true;
+    var tombol;
+    if (u.milikku) tombol = '<button type="button" class="usul-dukung tarik" data-usul-tarik="1" aria-label="Tarik usulmu (' + u.suara + ' dukungan)"><b>' + USUL_HATI + u.suara + '</b><span>Tarik</span></button>';
+    else tombol = '<button type="button" class="usul-dukung' + (u.aku ? ' aku' : '') + (!d.penghuni || !d.buka ? ' mati' : '') + '" data-usul-id="' + u.id + '" aria-pressed="' + (u.aku ? 'true' : 'false') + '" aria-label="' + (u.aku ? 'Cabut dukungan' : 'Dukung usul ini') + ' (' + u.suara + ' dukungan)"><b>' + USUL_HATI + u.suara + '</b><span>' + (u.aku ? 'Didukung' : 'Dukung') + '</span></button>';
+    h += '<div class="usul-item' + (i < 3 ? ' j' + (i + 1) : '') + (u.milikku ? ' milikku' : '') + '"><span class="usul-urut">' + (i + 1) + '</span><div class="usul-isi"><div class="usul-teks">' + escapeHtml(u.teks) + '</div>'
+      + '<div class="usul-meta">' + (u.milikku ? '<b>Usulmu</b> · ' : '') + escapeHtml(u.nama) + ' · Kamar ' + u.kamar + '</div></div>' + tombol + '</div>';
+  });
+  daftar.innerHTML = h || '<p class="usul-kosong">Belum ada usul di putaran ini.<br>' + (d.penghuni && d.buka ? 'Jadilah yang pertama menulis!' : 'Penghuni bisa menulis usul di sini.') + '</p>';
+  var pesan = '';
+  if (!d.buka) pesan = 'Papan lagi ditutup Ibu — tunggu putaran berikutnya ya.';
+  else if (!d.penghuni) pesan = 'Kamu masuk sebagai tamu: bisa baca saja. Menulis & mendukung usul khusus penghuni kos.';
+  else if (punya) pesan = 'Usulmu sudah nempel di papan (satu usul per kamar). Mau ganti? Ketuk Tarik dulu.';
+  info.textContent = pesan; tampil(info, !!pesan); tampil(form, !pesan);
+  usulHitung();
+}
+function usulHitung() {
+  var t = document.getElementById('usulTeks'), c = document.getElementById('usulHitung'), b = document.getElementById('usulKirim');
+  if (!t || !c) return;
+  var n = Array.from(t.value.trim()).length;
+  c.textContent = n + '/' + USUL_MAKS; c.classList.toggle('penuh', n > USUL_MAKS);
+  if (b) b.disabled = USUL.sibuk || n < USUL_MIN || n > USUL_MAKS;
+}
+function usulSelesai(r, pesanOk) { /* jawaban aksi tulis / dukung / tarik */
+  USUL.sibuk = false;
+  if (r.status === 200 && usulTerima(r.data)) { if (pesanOk) toastKosan(pesanOk); return true; }
+  if (r.data && r.data.papan) usulTerima(r.data.papan);
+  if (r.status === 401) { toastKosan('📋 Masuk sebagai penghuni dulu ya — tamu cuma bisa baca'); usulMuat(true); }
+  else toastKosan('📋 ' + ((r.data && r.data.pesan) || (r.status === 0 ? 'Koneksi putus — coba lagi ya' : 'Server lagi sibuk — coba lagi sebentar ya')));
+  if (usulTerbuka()) usulRender();
+  return false;
+}
+function usulKirim() {
+  var t = document.getElementById('usulTeks'), d = USUL.data;
+  if (!t || USUL.sibuk || !d) return;
+  if (!d.penghuni) { toastKosan('📋 Masuk sebagai penghuni dulu ya — tamu cuma bisa baca'); return; }
+  var b = usulBersih(t.value);
+  if (!b.ok) { toastKosan('📋 ' + b.pesan); return; }
+  USUL.sibuk = true; usulHitung();
+  usulApi({ aksi: 'usul_tulis', teks: b.teks }).then(function (r) {
+    if (usulSelesai(r, '📋 Usulmu sudah nempel di papan!')) { t.value = ''; try { t.blur(); } catch (e) { /* abaikan */ } }
+    usulHitung();
+  });
+}
+function usulDukung(id) {
+  var d = USUL.data, u = null;
+  if (!d || USUL.sibuk) return;
+  d.usul.forEach(function (x) { if (x.id === id) u = x; });
+  if (!u) return;
+  if (!d.buka) { toastKosan('📋 Papan lagi ditutup Ibu — tunggu putaran berikutnya ya'); return; }
+  if (!d.penghuni) { toastKosan('📋 Masuk sebagai penghuni dulu ya — tamu cuma bisa baca'); return; }
+  USUL.sibuk = true;
+  var dukung = !u.aku;
+  usulApi({ aksi: 'usul_dukung', id: id, dukung: dukung }).then(function (r) { usulSelesai(r, dukung ? '❤️ Dukunganmu tercatat' : '📋 Dukungan dicabut'); });
+}
+function usulTarik() {
+  if (!USUL.data || USUL.sibuk) return;
+  USUL.sibuk = true;
+  usulApi({ aksi: 'usul_tarik' }).then(function (r) { usulSelesai(r, '📋 Usulmu ditarik — boleh tulis yang baru'); });
+}
+/* r5 (4 Des, temuan HP pemilik: lanskap + keyboard = kolom tulis tertutup keyboard). Selama kolom tulis fokus dan keyboard terbuka,
+   panel dipaku tepat di atas keyboard memakai visualViewport (tinggi + offsetTop); ruang < 330 px -> kelas `ciut` (tinggal baris tulis). */
+var USUL_KB = { dasar: 0, lebar: 0 };
+function usulKibor() {
+  var p = document.getElementById('usulPanel'), t = document.getElementById('usulTeks'); if (!p || !t) return;
+  var vv = window.visualViewport, tv = vv ? vv.height : window.innerHeight, ov = vv ? vv.offsetTop : 0, lv = vv ? vv.width : window.innerWidth;
+  function lepas() { if (p.classList.contains('kibor')) { p.classList.remove('kibor', 'ciut'); p.style.bottom = ''; p.style.maxHeight = ''; } }
+  if (!(p.classList.contains('open') && document.activeElement === t)) { USUL_KB.dasar = tv; USUL_KB.lebar = lv; lepas(); return; }
+  if (USUL_KB.lebar && Math.abs(lv - USUL_KB.lebar) > 60) { try { t.blur(); } catch (e) { /* abaikan */ } USUL_KB.dasar = tv; USUL_KB.lebar = lv; lepas(); return; } /* HP diputar saat mengetik */
+  if (tv > USUL_KB.dasar) USUL_KB.dasar = tv;
+  if (!(tv < USUL_KB.dasar - 80 || tv < window.innerHeight * 0.9)) { lepas(); return; } /* keyboard tertutup (mis. tombol kembali) walau kolom masih fokus */
+  var ciut = tv < 330;
+  p.classList.add('kibor'); p.classList.toggle('ciut', ciut);
+  p.style.bottom = Math.max(4, Math.round(window.innerHeight - ov - tv) + 6) + 'px';
+  p.style.maxHeight = Math.max(52, Math.round(ciut ? tv - 12 : Math.min(tv - 12, USUL_KB.dasar * 0.5))) + 'px';
+}
+(function () {
+  var t = document.getElementById('usulTeks');
+  function nanti() { usulKibor(); setTimeout(usulKibor, 120); setTimeout(usulKibor, 400); setTimeout(usulKibor, 900); }
+  t.addEventListener('focus', nanti); t.addEventListener('blur', nanti);
+  window.addEventListener('resize', usulKibor);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', usulKibor); window.visualViewport.addEventListener('scroll', usulKibor); }
+})();
+document.getElementById('usulClose').addEventListener('click', usulTutup);
+document.getElementById('usulKirim').addEventListener('click', usulKirim);
+document.getElementById('usulTeks').addEventListener('input', usulHitung);
+document.getElementById('usulTeks').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); usulKirim(); } e.stopPropagation(); });
+document.getElementById('usulDaftar').addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (!b) return;
+  if (b.hasAttribute('data-usul-tarik')) usulTarik();
+  else if (b.hasAttribute('data-usul-id')) usulDukung(+b.getAttribute('data-usul-id'));
+});
+/* ---------- r6 (4 Des): pintu masuk dari mana saja + kabar saat masuk ---------- */
+var USUL_PAPAN = [PAPAN_USUL, PAPAN_USUL_2];
+var USUL_IKON = '<rect x="3" y="4" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h10M7 12.5h6M8 21l1.5-4M16 21l-1.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+function usulTitikDepan(P) { /* titik berdiri 2,7 m di depan muka papan; rot = avatar menghadap papan, yaw = kamera di belakang avatar */
+  var h = P.hadap || 'selatan', j = 2.7;
+  if (h === 'barat') return { x: P.x - j, z: P.z, rot: Math.PI / 2, yaw: -Math.PI / 2 };
+  if (h === 'timur') return { x: P.x + j, z: P.z, rot: -Math.PI / 2, yaw: Math.PI / 2 };
+  if (h === 'utara') return { x: P.x, z: P.z - j, rot: 0, yaw: Math.PI };
+  return { x: P.x, z: P.z + j, rot: Math.PI, yaw: 0 };
+}
+function usulPergi(diam) { /* "Pergi ke > Papan Usul": dari alam mana pun -> halaman, berdiri di depan papan TERDEKAT, menghadap papan */
+  if (KERJA) { menuTutup(); toastKosan('💼 Lagi kerja — ke papan usul sesudah shift ya'); return false; }
+  if (roomPose) bangunDariKasur(true);
+  if (myRealm === 'toko') exitToko();
+  if (kotaRealmIni(myRealm)) exitKota(false);
+  if (myRealm === 'jalan') exitJalan();
+  if (myRealm === 'living') exitLiving(); else if (myRealm === 'dapur') exitDapur(); else if (myRealm.indexOf('room-') === 0) exitRoom();
+  if (myRealm !== 'yard' || !avatar) return false;
+  var P = USUL_PAPAN[0], dekat = Infinity;
+  USUL_PAPAN.forEach(function (p) { var d = Math.hypot(p.x - avatarPos.x, p.z - avatarPos.z); if (d < dekat) { dekat = d; P = p; } });
+  var t = usulTitikDepan(P);
+  avatarPos.x = t.x; avatarPos.z = t.z; avatarLevel = 0;
+  avatar.rotation.y = t.rot;
+  avatar.position.set(t.x, 0, t.z);
+  camTarget.set(t.x, 0, t.z);
+  camYaw = t.yaw; camPitch = 0.2; camDist = isPortrait() ? 10 : 7;
+  flyTarget = null; flyKeep = false;
+  document.getElementById('exitBtn').style.display = 'none';
+  closeCard();
+  mpSaatPindahAlam(); /* kirim posisi baru segera + snap (pola pindah alam) */
+  if (!diam) toastKosan('Papan Usul — ketuk papannya buat lihat dan dukung usul');
+  return true;
+}
+function usulDariMenu() { /* Menu > Papan Usul: panel langsung terbuka. Di halaman: tanpa pindah tempat. Dari kamar/Jalan/Kota: dibawa ke depan papan dulu (panel usul hanya hidup di halaman) */
+  if (myRealm !== 'yard' && !usulPergi(true)) return;
+  usulBuka();
+}
+document.getElementById('usulBtn').addEventListener('click', function () { usulDariMenu(); });
+/* Kabar saat masuk: SEKALI per buka game, toast biasa yang bisa diketuk -> panel usul. Antre: hanya di halaman, sesudah kartu absen
+   otomatis lewat, saat tidak ada kartu/panel/menu/toast lain. Tidak muncul di kamar / Jalan / Kota / saat kerja. */
+var USUL_KABAR = { sudah: false, absenLihat: false, masukMs: 0, coba: 0 };
+function usulKabarTeks() {
+  var d = USUL.data; if (!d) return '';
+  var n = d.usul.length;
+  if (n > 0) return 'Papan Usul: ' + n + ' usul. Ketuk buat lihat';
+  if (!d.buka) return '';
+  return (d.penghuni || ktaIsResident()) ? 'Papan Usul masih kosong. Jadi yang pertama!' : 'Papan Usul masih kosong. Ketuk buat lihat';
+}
+function usulKabarLega() { /* layar lega untuk kabar? */
+  if (!entered || myRealm !== 'yard' || KERJA) return false;
+  if (document.body.classList.contains('card-open') || document.body.classList.contains('absen-open')) return false;
+  if (document.querySelector('#absenOverlay.open, #ktaOverlay.open, #pinOverlay.open, #profilOverlay.open, #dompetPanel.open, #kerjaPanel.open, #rupaPanel.open, #warnaPanel.open, #pgtPanel.open, #menuDrop.open, #masukMenu.open, #langkahKartu.lebar')) return false;
+  var w = document.getElementById('toast'); if (w && w.querySelector('.toast-item:not(.keluar)')) return false; /* jangan menumpuk di atas toast lain */
+  return true;
+}
+function usulKabarTampil() {
+  var teks = usulKabarTeks(); if (!teks) return false;
+  toastKosan(teks);
+  var w = document.getElementById('toast'), el = w && w.lastElementChild;
+  if (!el || el.dataset.pesan !== teks) return false;
+  el.classList.add('toast-ketuk'); el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.id = 'usulKabar';
+  var ik = el.querySelector('.toast-ikon'); if (ik) ik.innerHTML = '<svg class="uicon" viewBox="0 0 24 24" aria-hidden="true">' + USUL_IKON + '</svg>';
+  var pn = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); pn.setAttribute('class', 'toast-panah'); pn.setAttribute('viewBox', '0 0 24 24'); pn.setAttribute('aria-hidden', 'true');
+  pn.innerHTML = '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  el.insertBefore(pn, el.querySelector('.toast-sisa'));
+  toastJadwal(el, 9000); /* lebih lama dari toast biasa: sempat dibaca + diketuk */
+  el.addEventListener('click', function (e) { e.stopPropagation(); toastTutup(el); usulBuka(); });
+  return true;
+}
+function usulKabarTunggu() {
+  var K = USUL_KABAR;
+  if (K.sudah || ++K.coba > 240) return; /* maks +-6 menit menunggu layar lega */
+  var lagi = function () { setTimeout(usulKabarTunggu, 1500); };
+  if (typeof entered === 'undefined' || !entered) return lagi();
+  if (!K.masukMs) K.masukMs = Date.now();
+  if (usulTerbuka()) { K.sudah = true; return; } /* sudah membuka papan sendiri: kabar tidak perlu */
+  if (absenTerbuka()) { K.absenLihat = true; return lagi(); }
+  var lama = Date.now() - K.masukMs;
+  if (lama < 3500) return lagi(); /* toast sambutan masuk lewat dulu */
+  if (ktaIsResident() && lama < 45000) { /* penghuni: tunggu dompet termuat, lalu kartu absen otomatis (kalau ada) tampil + ditutup dulu */
+    if (!DOMPET.data) return lagi();
+    if (absenBisa() && !K.absenLihat) return lagi();
+  }
+  if (!usulKabarLega()) return lagi();
+  if (!USUL.data || (Date.now() - USUL.ms > 30000 && !USUL.gagal)) { if (!USUL.gagal || K.coba % 20 === 0) usulMuat(false); return lagi(); } /* angka kabar = data segar (maks 30 dtk); server tak terjangkau: pakai data terakhir */
+  if (!usulKabarTeks()) { K.sudah = true; return; }
+  if (!usulKabarLega()) return lagi();
+  K.sudah = usulKabarTampil();
+  if (!K.sudah) lagi();
+}
+usulKabarTunggu();
+(function usulAwal() { /* sekali per muat: isi muka papan dengan 3 usul teratas begitu pemain sudah di halaman (diam-diam; gagal = papan tetap ajakan) */
+  var coba = 0;
+  (function tunggu() {
+    if (USUL.data || ++coba > 150) return;
+    if (typeof entered !== 'undefined' && entered && myRealm === 'yard') { usulMuat(false); return; }
+    setTimeout(tunggu, 2000);
+  })();
+})();
 /* ==== ABSEN-START ==== */
 var ABSEN_HADIAH = [2000, 2000, 2500, 2500, 3000, 3500, 4500]; /* Rupiah, hari ke-1..7 beruntun */
 var ABSEN_BARANG = { barang: 'jaket_rajin', nama: 'Jaket Penghuni Rajin', sebut: 'jaket Penghuni Rajin', ikon: '🧥' }; /* hadiah hari ke-7: busana atasan (slot atasan, indeks siaran bAtasan 4), bukan barang katalog: tidak bisa dibeli. Lihat GANTI-HADIAH.md */
@@ -13967,7 +14470,7 @@ function absenSesudahDompet() {
   var untuk = DOMPET.untuk, coba = 0;
   (function tunggu() { /* jangan menimpa kartu/panel lain: tunggu layar lega (maks 90 dtk), hanya di halaman kos */
     if (untuk !== DOMPET.untuk || !absenBisa() || absenTerbuka()) return;
-    var sibuk = document.body.classList.contains('card-open') || !!document.querySelector('#ktaOverlay.open, #pinOverlay.open, #profilOverlay.open, #dompetPanel.open, #kerjaPanel.open, #rupaPanel.open, #warnaPanel.open')
+    var sibuk = document.body.classList.contains('card-open') || !!document.querySelector('#ktaOverlay.open, #pinOverlay.open, #profilOverlay.open, #dompetPanel.open, #kerjaPanel.open, #rupaPanel.open, #warnaPanel.open, #usulPanel.open')
       || myRealm !== 'yard' || !!KERJA || !entered;
     if (!sibuk) { absenBuka(); return; }
     if (++coba < 60) setTimeout(tunggu, 1500);
@@ -14119,7 +14622,7 @@ function kerjaRealmSiaran() { /* Alam Kerja (17 Nov, FINAL 19:43): realm yang di
   return (ids[0] === playerId) ? myRealm : ('kerja-' + KERJA.id + '-' + playerId);
 }
 function kerjaJalankan(id, shiftId) {
-  closeCard(); dompetTutup(); menuTutup(); rupaTutup();
+  closeCard(); dompetTutup(); menuTutup(); rupaTutup(); usulTutup();
   if (roomPose) bangunDariKasur(true); /* duduk di bale-bale lalu mulai ronda: berdiri dulu (diam) */
   if (jajanSaya) jajanLepas(); /* tangan dipakai kerja */
   var st = shiftId && DOMPET.data ? DOMPET.data.pekerjaan[id] : null;
@@ -15540,6 +16043,7 @@ document.getElementById('dapurBtn').addEventListener('click', function () {
 document.getElementById('jalanBtn').addEventListener('click', function () { enterJalan(); });
 /* Kota (22 Nov) — enterKota sendiri keluar dari kamar / ruang tamu / dapur dulu; keluar Kota = kembali ke tempat asal */
 document.getElementById('kotaBtn').addEventListener('click', function () { enterKota(); });
+document.getElementById('usulGoBtn').addEventListener('click', function () { usulPergi(); }); /* Papan Usul (r6) */
 /* Ronde 44 — dropdown "Pergi ke": pemicu buka/tutup menu; pilih opsi
    menutup menu; ketuk di luar menu menutup menu. */
 var masukMenu = document.getElementById('masukMenu');
@@ -16276,6 +16780,7 @@ window.addEventListener('popstate', function () {
   if (TK.aktif) { dorongStateLagi(); tkTutup(); return; } /* Tata Kamar */
   if (WK.buka) { dorongStateLagi(); warnaTutup(); return; } /* Warna Kamar */
   if (rupaPanel && rupaPanel.classList.contains('open')) { dorongStateLagi(); rupaTutup(); return; } /* Karakter v2 */
+  if (usulTerbuka()) { dorongStateLagi(); usulTutup(); return; } /* Papan Usul */
   if (dompetTerbuka()) { dorongStateLagi(); dompetTutup(); return; } /* Kerja & Belanja — panel Dompet */
   if (menuDrop && menuDrop.classList.contains('open')) { dorongStateLagi(); menuTutup(); return; }
   if (cardEl.classList.contains('open')) { dorongStateLagi(); closeCard(); return; }
@@ -17897,6 +18402,7 @@ function canvasTap(e, wasPinch) {
   /* Kerja & Belanja — Kedai Kopi, papan lowongan, meja laundry kiloan (dapur), lampu tumblr (kamar) */
   if (ud.interact === 'kafe') { showKafeCard(); return; }
   if (ud.interact === 'lowongan') { dompetBuka('kerja'); return; }
+  if (ud.interact === 'papanUsul') { usulBuka(); return; } /* Papan Usul (3 Des) */
   if (ud.interact === 'kiloan') { if (KERJA && KERJA.id === 'laundry' && !KERJA.beres) laundryKetukMeja(); else showKiloanCard(); return; }
   if (ud.interact === 'lampuHias') { lampuHiasToggle(); return; }
   /* Toko Perabot (24 Nov) — fasad di Jalan Kampung, barang pajangan di dalam toko, bean bag di kamar */
@@ -26535,6 +27041,8 @@ function suasanaSiapkan() {
   }
   HL_PLANTER.forEach(function (p) { [p[0] + 0.5, p[1] - 0.5].forEach(function (x) { gh.push([x, -0.9, 1.1, 1.1, 0, 0.7]); }); }); /* lampu taman di ujung planter */
   gh.push([12, 6.5, 3.6, 3.0, 0, 0.6]); /* gazebo: 3 lampu gantung + lis LED (dek kayu sudah jingga: lebih lembut) */
+  gh.push([3.3, 8.5, 2.6, 1.5, 0, 0.85]); /* Papan Usul: LED bawah atap + muka papan menyala -> genangan hangat di paving depan papan */
+  gh.push([-57.7, 10, 1.5, 2.6, 0, 0.85]); /* Papan Usul KEDUA (r6): genangan yang sama di depan mukanya */
   [4.25, 9.75].forEach(function (z) { gh.push([40, z, 1.9, 2.4, 0, 0.9]); }); /* carport: 2 pasang downlight */
   for (var nd = 1; nd <= 40; nd++) { /* lampu dinding up-down tiap pintu (sisi engsel x - 1) -> selasar / balkon */
     var pd = ROOM_DOORS[nd];

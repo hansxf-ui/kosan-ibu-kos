@@ -16,13 +16,14 @@ const KK = require('./kerjakota'); /* Kerja di Kota: aturan murni (sama persis d
 const G = require('./gaya'); /* Warna Kamar: daftar putih pilihan warna kamar */
 const TATA = require('./tata'); /* Tata Kamar: aturan tata letak (sama dengan klien) */
 const A = require('./arkade');
+const U = require('./usul'); /* Papan Usul: pembersih + saringan teks (sama persis dengan blok USUL klien) */
 const AB = require('./absen'); /* Absen harian ke Ibu Kos: aturan murni (sama persis dengan blok ABSEN klien) */
 
 const MENIT = 60 * 1000, JAM = 60 * MENIT, HARI = 24 * JAM;
 const UMUR_INGAT = 30 * HARI; /* "Ingat saya": 30 hari, diperpanjang saat dipakai */
 const UMUR_BIASA = 12 * JAM; /* tanpa "Ingat saya": batas server 12 jam */
 const PERPANJANG_TIAP = JAM; /* tulis ulang dipakai/kedaluwarsa maks sekali per jam */
-const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240 }; /* per jaringan (HMAC IP, IPv6 per /64) per jam */
+const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240, usul: 240 }; /* per jaringan (HMAC IP, IPv6 per /64) per jam */
 /* Gerbang percobaan PIN per kamar, DICADANGKAN sebelum verifikasi (atomik
    di DB), jadi permintaan paralel tidak bisa melewatinya. Percobaan yang
    berhasil dikembalikan. Selama terkunci, PIN benar maupun salah dijawab
@@ -36,7 +37,10 @@ const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240 }; /* per jaringan 
 const GERBANG = { maks: 5, jendelaDetik: 15 * 60, kunciDetik: 20 * 60 };
 /* Kerja & Belanja: batas per KAMAR (bukan per IP — penghuni di balik CGNAT operator seluler
    berbagi IP) per jam. Pemakaian wajar jauh di bawahnya (3 shift sehari = 9-12 panggilan). */
-const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240, absen: 20 };
+const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240, absen: 20, usul: 90 };
+/* Papan Usul (3 Des): baca = BATAS.usul per jaringan per jam (tamu boleh baca); semua aksi penghuni = BATAS_PENGHUNI.usul per kamar per jam;
+   menulis usul dibatasi lagi per kamar per jam (tarik-tulis berulang) */
+const BATAS_USUL = { tulis: 5 };
 const PESAN_KERJA = {
   belum_daftar: 'Daftar dulu di papan lowongan ya.',
   batas_hari: 'Jatah kerja hari ini sudah habis (' + K.BATAS_KERJA.shiftHari + ' shift). Besok lagi ya!',
@@ -50,7 +54,11 @@ const PESAN_KERJA = {
   saldo_kurang: 'Saldo belum cukup — kerja dulu yuk.',
   sudah_punya: 'Barang ini sudah kamu punya.',
   sudah_lunas: 'Uang kos bulan ini sudah lunas. Makasih ya!',
-  sudah_absen: 'Kamu sudah absen hari ini. Besok absen lagi ya!'
+  sudah_absen: 'Kamu sudah absen hari ini. Besok absen lagi ya!',
+  usul_tutup: 'Papan usul lagi ditutup Ibu. Tunggu putaran berikutnya ya.',
+  usul_sudah_ada: 'Kamu sudah punya usul di putaran ini. Tarik dulu kalau mau ganti.',
+  usul_tidak_ada: 'Usul itu sudah tidak ada di papan.',
+  usul_sendiri: 'Usul sendiri tidak bisa didukung sendiri, ya.'
 };
 
 const PESAN = {
@@ -552,6 +560,48 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     });
     return { minggu: A.mingguWib(now), sisaDetik: A.mingguSisaDetik(now), papan };
   }
+  /* ---------- Papan Usul (3 Des 2026) — menumpang POST /api/skor (jumlah fungsi Vercel tetap) ----------
+     {aksi: 'usul'} — baca papan putaran berjalan; tamu boleh (dibatasi per jaringan), penghuni dapat tanda dukungan/usulnya.
+     {aksi: 'usul_tulis', teks} — penghuni saja; teks dibersihkan + dinilai api/_lib/usul.js; satu usul aktif per kamar per putaran.
+     {aksi: 'usul_dukung', id, dukung: true|false} — penghuni saja; satu dukungan per kamar per usul, bukan usul sendiri; false = cabut.
+     {aksi: 'usul_tarik'} — penghuni saja; menarik usulnya sendiri (boleh menulis lagi, dalam batas tulis per jam).
+     Semua balasan sukses membawa papan terbaru. Kamar + nama SELALU dari sesi, tidak pernah dari badan permintaan. */
+  function bentukUsul(d, room) {
+    const daftar = (d && Array.isArray(d.usul) ? d.usul : []).slice(0, 80).map((u) => ({
+      id: Number(u.id) || 0, teks: String(u.teks || '').slice(0, 160), nama: String(u.nama || '').slice(0, 30), kamar: Number(u.room) || 0,
+      suara: Math.max(0, Number(u.suara) || 0), aku: room !== null && u.aku === true, milikku: room !== null && Number(u.room) === room }));
+    return { putaran: Number(d && d.putaran) || 1, buka: !!(d && d.buka === true), penghuni: room !== null, kamar: room, maks: U.USUL_MAKS, usul: daftar };
+  }
+  async function usul(ctx, aksi) {
+    if (aksi === 'usul') {
+      if (await lewatBatas('usul', ctx)) return galat(429, 'terkunci', PESAN.batas);
+      const s = await sesiDari(ctx), room = s.sah ? s.sah.penghuni.room : null;
+      return balas(200, bentukUsul(await db.usulBaca({ room }), room));
+    }
+    let teks = null, id = null;
+    if (aksi === 'usul_dukung') {
+      id = ctx.body.id;
+      if (!Number.isInteger(id) || id < 1 || id > 2147483647 || typeof ctx.body.dukung !== 'boolean') return galat(400, 'format', 'Format permintaan salah.');
+    }
+    const p = await penghuniSesi(ctx, 'usul'); if (p.tolak) return p.tolak;
+    if (aksi === 'usul_tulis') {
+      const b = U.usulBersih(ctx.body.teks);
+      if (!b.ok) return galat(400, 'usul_' + b.kode, b.pesan);
+      teks = b.teks;
+    }
+    if (aksi === 'usul_tulis' && (await db.batasTambah('usultulis:kamar:' + p.room, 3600)) > BATAS_USUL.tulis) return galat(429, 'terkunci', 'Terlalu sering ganti usul — coba lagi sejam lagi ya.');
+    try {
+      if (aksi === 'usul_tulis') await db.usulTulis({ room: p.room, nama: p.nama, teks });
+      else if (aksi === 'usul_dukung') await db.usulDukung({ room: p.room, nama: p.nama, usul: id, dukung: ctx.body.dukung });
+      else await db.usulTarik({ room: p.room, nama: p.nama });
+    } catch (e) {
+      const g = galatKerja(e); if (!g) throw e;
+      /* ditolak aturan: tetap kirim papan terbaru supaya layar ikut segar (mis. usul yang didukung ternyata sudah ditarik) */
+      try { g.body.papan = bentukUsul(await db.usulBaca({ room: p.room }), p.room); } catch (e2) { /* papan menyusul di baca berikutnya */ }
+      return g;
+    }
+    return balas(200, bentukUsul(await db.usulBaca({ room: p.room }), p.room));
+  }
   async function skor(ctx) {
     const tolak = cekPermintaan(ctx); if (tolak) return tolak;
     const { aksi, game, tiket, dapat } = ctx.body;
@@ -560,6 +610,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
       if (await lewatBatas('papan', ctx)) return galat(429, 'terkunci', PESAN.batas);
       return balas(200, bentukPapan(await db.skorPapan({ minggu: A.mingguWib(now), batas: 5 }), now));
     }
+    if (aksi === 'usul' || aksi === 'usul_tulis' || aksi === 'usul_dukung' || aksi === 'usul_tarik') return usul(ctx, aksi);
     if (aksi !== 'mulai' && aksi !== 'kirim') return galat(400, 'format', 'Aksi tidak dikenal.');
     if (aksi === 'mulai' && !A.gameDari(game)) return galat(400, 'format', 'Game tidak dikenal.');
     let t = null;
@@ -585,4 +636,4 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   return { masuk, setupPin: masuk, daftar, sesi, keluar, kamarMasuk, dompet, kerja, belanja, fotoProfil, skor };
 }
 
-module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, KUNCI_LAMA, BATAS_PENGHUNI, PESAN_KERJA, fotoValidasi };
+module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, KUNCI_LAMA, BATAS_PENGHUNI, BATAS_USUL, PESAN_KERJA, fotoValidasi };
