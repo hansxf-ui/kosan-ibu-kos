@@ -170,9 +170,9 @@ function tataCariTempat(tata, id, mulai) {
   var coba = function (v) { var o = {}; for (var k in tata) if (tataPunya(tata, k) && k !== id) o[k] = tata[k]; o[id] = v; return tataCek(o) ? null : v; };
   var jarak = function (v) { var p = tataPos(id, v), q = tataPos(id, m); return Math.abs(p.x - q.x) + Math.abs(p.z - q.z) + (v[2] === m[2] ? 0 : 1500); };
   if (b.j === 'sandar' || b.j === 'gantung') {
-    for (r = 0; r < 4; r++) for (u = -4000; u <= 4000; u += 100) { var v = tataRapikan(id, (r === 0 || r === 2) ? [u, 0, r] : [0, u, r]); if (v) calon.push(v); }
+    for (r = 0; r < 4; r++) for (u = -T.X; u <= T.X; u += 100) { var v = tataRapikan(id, (r === 0 || r === 2) ? [u, 0, r] : [0, u, r]); if (v) calon.push(v); }
   } else {
-    for (r = 0; r < (b.j === 'alas' ? 1 : 4); r++) for (x = -3800; x <= 3800; x += 200) for (z = -3400; z <= 3400; z += 200) { var w = tataRapikan(id, [x, z, (m[2] + r) % 4]); if (w) calon.push(w); }
+    for (r = 0; r < (b.j === 'alas' ? 1 : 4); r++) for (x = -T.X + 200; x <= T.X - 200; x += 200) for (z = -3400; z <= 3400; z += 200) { var w = tataRapikan(id, [x, z, (m[2] + r) % 4]); if (w) calon.push(w); }
   }
   calon.sort(function (p, q) { return jarak(p) - jarak(q); });
   var h = coba(m); if (h) return h;

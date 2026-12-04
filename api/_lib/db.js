@@ -58,6 +58,7 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
   const uuid = (s) => { if (!/^[0-9a-f-]{36}$/.test(String(s))) throw new Error('id tidak valid'); return s; };
   /* Kerja & Belanja: argumen dicek bentuknya sebelum dikirim (nilai = dari server, bukan klien) */
   const nama = (s) => { if (typeof s !== 'string' || !s || s.length > 30 || /[\u0000-\u001f]/.test(s)) throw new Error('nama tidak valid'); return s; };
+  const tingkatKamar = (n, min = 1) => { if (!Number.isInteger(n) || n < min || n > 3) throw new Error('tingkat tidak valid'); return n; }; /* Upgrade Kamar */
   const kode = (s) => { if (!/^[a-z0-9_]{2,30}$/.test(String(s))) throw new Error('kode tidak valid'); return s; };
   const tanggal = (s) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) throw new Error('tanggal tidak valid'); return s; };
   const bulan = (s) => { if (!/^\d{4}-\d{2}$/.test(String(s))) throw new Error('bulan tidak valid'); return s; };
@@ -147,6 +148,12 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
     /* Tata Kamar (supabase/migrations/20261127_tata_kamar.sql) — tata null = hapus baris (balikin ke awal) */
     tataBaca: async (a) => (await rpc('kosan_tata_baca', { p_room: angka(a.room), p_nama: nama(a.nama) })) || null,
     tataSimpan: async (a) => rpc('kosan_tata_simpan', { p_room: angka(a.room), p_nama: nama(a.nama), p_tata: (a.tata && typeof a.tata === 'object' && !Array.isArray(a.tata)) ? a.tata : null }),
+    /* ---- Upgrade Kamar (5 Des): fungsi SQL atomik supabase/migrations/20261205_upgrade_kamar.sql ---- */
+    upgradeBaca: async (a) => (await rpc('kosan_upgrade_baca', { p_room: angka(a.room), p_nama: nama(a.nama) })) || null,
+    upgradeBeli: async (a) => rpc('kosan_upgrade_beli', { p_room: angka(a.room), p_nama: nama(a.nama), p_tingkat: tingkatKamar(a.tingkat), p_harga: uang(a.harga), p_keterangan: String(a.keterangan || '').slice(0, 80) }),
+    upgradeDaftar: async () => (await rpc('kosan_upgrade_daftar', {})) || {},
+    tataBaca2: async (a) => (await rpc('kosan_tata_baca2', { p_room: angka(a.room), p_nama: nama(a.nama) })) || null,
+    tataSimpan2: async (a) => rpc('kosan_tata_simpan2', { p_room: angka(a.room), p_nama: nama(a.nama), p_tata: (a.tata && typeof a.tata === 'object' && !Array.isArray(a.tata)) ? a.tata : null, p_tingkat: tingkatKamar(a.tingkat, 0) }),
     /* ---- Foto profil (18 Nov) — Storage `foto-profil`, kunci objek = nomor kamar ---- */
     fotoUrlPublik: (room) => url.replace(/\/+$/, '') + '/storage/v1/object/public/' + FOTO_BUCKET + '/' + angka(room),
     fotoAmbil: async (room) => {

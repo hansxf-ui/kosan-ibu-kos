@@ -15,6 +15,7 @@ const K = require('./kerja');
 const KK = require('./kerjakota'); /* Kerja di Kota: aturan murni (sama persis dengan blok KERJA-KOTA klien) */
 const G = require('./gaya'); /* Warna Kamar: daftar putih pilihan warna kamar */
 const TATA = require('./tata'); /* Tata Kamar: aturan tata letak (sama dengan klien) */
+const UG = require('./upgrade'); /* Upgrade Kamar: tingkat, harga bawaan, aturan tata per tingkat (sama dengan klien) */
 const A = require('./arkade');
 const U = require('./usul'); /* Papan Usul: pembersih + saringan teks (sama persis dengan blok USUL klien) */
 const AB = require('./absen'); /* Absen harian ke Ibu Kos: aturan murni (sama persis dengan blok ABSEN klien) */
@@ -23,7 +24,7 @@ const MENIT = 60 * 1000, JAM = 60 * MENIT, HARI = 24 * JAM;
 const UMUR_INGAT = 30 * HARI; /* "Ingat saya": 30 hari, diperpanjang saat dipakai */
 const UMUR_BIASA = 12 * JAM; /* tanpa "Ingat saya": batas server 12 jam */
 const PERPANJANG_TIAP = JAM; /* tulis ulang dipakai/kedaluwarsa maks sekali per jam */
-const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240, usul: 240 }; /* per jaringan (HMAC IP, IPv6 per /64) per jam */
+const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240, usul: 240, tingkat: 600 }; /* per jaringan (HMAC IP, IPv6 per /64) per jam */
 /* Gerbang percobaan PIN per kamar, DICADANGKAN sebelum verifikasi (atomik
    di DB), jadi permintaan paralel tidak bisa melewatinya. Percobaan yang
    berhasil dikembalikan. Selama terkunci, PIN benar maupun salah dijawab
@@ -37,7 +38,7 @@ const BATAS = { masuk: 20, daftar: 20, kamar: 60, papan: 240, usul: 240 }; /* pe
 const GERBANG = { maks: 5, jendelaDetik: 15 * 60, kunciDetik: 20 * 60 };
 /* Kerja & Belanja: batas per KAMAR (bukan per IP — penghuni di balik CGNAT operator seluler
    berbagi IP) per jam. Pemakaian wajar jauh di bawahnya (3 shift sehari = 9-12 panggilan). */
-const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240, absen: 20, usul: 90 };
+const BATAS_PENGHUNI = { tata: 240, gaya: 120, dompet: 600, kerja: 120, belanja: 60, foto: 30, skor: 240, absen: 20, usul: 90, upgrade: 20 };
 /* Papan Usul (3 Des): baca = BATAS.usul per jaringan per jam (tamu boleh baca); semua aksi penghuni = BATAS_PENGHUNI.usul per kamar per jam;
    menulis usul dibatasi lagi per kamar per jam (tarik-tulis berulang) */
 const BATAS_USUL = { tulis: 5 };
@@ -58,6 +59,12 @@ const PESAN_KERJA = {
   usul_tutup: 'Papan usul lagi ditutup Ibu. Tunggu putaran berikutnya ya.',
   usul_sudah_ada: 'Kamu sudah punya usul di putaran ini. Tarik dulu kalau mau ganti.',
   usul_tidak_ada: 'Usul itu sudah tidak ada di papan.',
+  /* Upgrade Kamar (5 Des) — saldo_kurang memakai pesan khusus di upgradeBeli */
+  upgrade_sudah: 'Tingkat itu sudah kamu punya.',
+  upgrade_urut: 'Ambil tingkat sebelumnya dulu ya.',
+  upgrade_harga: 'Harganya baru saja berubah — cek lagi ya.',
+  upgrade_tutup: 'Upgrade kamar lagi ditutup dulu sama Ibu Kos.',
+  tingkat_beda: 'Kamarmu baru saja naik tingkat — buka ulang kamarnya ya.',
   usul_sendiri: 'Usul sendiri tidak bisa didukung sendiri, ya.'
 };
 
@@ -360,14 +367,70 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     const p = await penghuniSesi(ctx, 'dompet'); if (p.tolak) return p.tolak;
     const now = sekarang();
     /* Warna Kamar: pilihan warna ikut dibaca (paralel). Gagal dibaca (mis. tabel belum dimigrasi) = null -> kamar bawaan; dompet TIDAK ikut gagal. */
+    /* Upgrade Kamar: tingkat + harga + buka/tutup. Gagal dibaca (mis. belum dimigrasi) = null -> kamar standar, tombol upgrade tidak tampil; dompet TIDAK ikut gagal. */
+    const upgrade = await Promise.resolve().then(() => db.upgradeBaca({ room: p.room, nama: p.nama })).then(bentukUpgrade, () => null);
     const [d, gaya, tata, absen] = await Promise.all([
       db.dompetBaca({ room: p.room, nama: p.nama, tanggal: K.tanggalWib(now), bulan: K.bulanWib(now), maksDetik: K.BATAS_KERJA.maksDetik }),
       Promise.resolve().then(() => db.gayaBaca({ room: p.room, nama: p.nama })).then(G.rapikan, () => null),
-      Promise.resolve().then(() => db.tataBaca({ room: p.room, nama: p.nama })).then(TATA.tataDariDb, () => null), /* Tata Kamar: gagal dibaca (mis. belum dimigrasi) = null -> tata letak bawaan */
+      /* Tata Kamar: gagal dibaca (mis. belum dimigrasi) = null -> tata letak bawaan. Dengan Upgrade Kamar: simpanan dikirim dalam koordinat tingkat kamar SEKARANG */
+      upgrade ? Promise.resolve().then(() => tataTingkat(p, upgrade.tingkat)).catch(() => null)
+        : Promise.resolve().then(() => db.tataBaca({ room: p.room, nama: p.nama })).then(TATA.tataDariDb, () => null),
       /* Absen harian: gagal dibaca (mis. tabel belum dimigrasi) = null -> klien tidak menampilkan absen; dompet TIDAK ikut gagal */
       Promise.resolve().then(() => db.absenBaca({ room: p.room, nama: p.nama })).then((c) => AB.absenStatus(c, K.tanggalWib(now)), () => null)
     ]);
-    return balas(200, Object.assign(bentukDompet(d || {}), { gaya, tata, absen }));
+    return balas(200, Object.assign(bentukDompet(d || {}), { gaya, tata, absen, upgrade }));
+  }
+
+  /* ================= Upgrade Kamar (5 Des) =================
+     Tingkat kamar 0..3 dibeli BERURUTAN pakai saldo dompet. Tingkat + saldo hanya berubah di fungsi SQL atomik kosan_upgrade_beli
+     (baris dompet dikunci: ketuk ganda / dua HP tidak bisa membayar dua kali). Harga dari tabel kosan_config (bukan dari klien: angka
+     `harga` di badan hanyalah "harga yang kulihat" — beda dengan harga yang berlaku = ditolak, tidak ada yang dipotong). */
+  function bentukUpgrade(r) {
+    if (!r || typeof r !== 'object') throw new Error('upgrade kosong');
+    return { tingkat: UG.upgTingkatSah(Number(r.tingkat)), harga: UG.upgHargaSah(Array.isArray(r.harga) ? r.harga.map(Number) : null), buka: r.buka === true };
+  }
+  /* tata letak penghuni dalam koordinat kamar bertingkat `tingkat` (simpanan lama = koordinat kamar 8 m, digeser ikut dinding; yang tersimpan tidak diubah) */
+  async function tataTingkat(p, tingkat) {
+    const r = await db.tataBaca2({ room: p.room, nama: p.nama });
+    if (!r || !r.tata) return null;
+    return UG.tataPindahTingkat(r.tata, UG.upgTingkatSah(Number(r.tingkat)), tingkat);
+  }
+  /* POST /api/belanja {aksi:'upgrade', tingkat, harga} — beli SATU tingkat berikutnya untuk kamar SENDIRI (kamar + nama dari sesi). */
+  async function upgradeBeli(ctx) {
+    const b = ctx.body || {};
+    const tingkat = b.tingkat, harga = b.harga;
+    if (!(Number.isInteger(tingkat) && tingkat >= 1 && tingkat <= UG.UPG_MAKS)) return galat(400, 'format', 'Tingkat tidak dikenal.');
+    if (!(Number.isInteger(harga) && harga >= 1000 && harga <= 1000000)) return galat(400, 'format', 'Harga tidak sah.');
+    const p = await penghuniSesi(ctx, 'upgrade'); if (p.tolak) return p.tolak;
+    try {
+      const r = (await db.upgradeBeli({ room: p.room, nama: p.nama, tingkat, harga, keterangan: 'Upgrade kamar: ' + UG.UPG_NAMA[tingkat] })) || {};
+      petaTingkat.ms = 0; /* plakat pemain lain ikut segar pada baca berikutnya */
+      let tata = null;
+      try { tata = await tataTingkat(p, tingkat); } catch (e) { tata = null; }
+      return balas(200, { saldo: Number(r.saldo) || 0, tingkat, harga: Number(r.harga) || harga, tata });
+    } catch (e) {
+      const g = galatKerja(e); if (!g) throw e;
+      if (g.body.galat === 'saldo_kurang') g.body.pesan = 'Uangmu belum cukup buat upgrade ini — kerja dulu yuk.';
+      /* ditolak aturan: kirim keadaan terbaru supaya kartu ikut segar (tingkat sudah naik di HP lain, harga berubah, ditutup) */
+      try { g.body.upgrade = bentukUpgrade(await db.upgradeBaca({ room: p.room, nama: p.nama })); } catch (e2) { /* menyusul di baca dompet berikutnya */ }
+      return g;
+    }
+  }
+  /* POST /api/skor {aksi:'tingkat'} — tingkat semua kamar yang sudah upgrade { "<kamar>": 1..3 } (untuk plakat SUITE di pintu; tamu boleh,
+     dibatasi per jaringan). Tanpa nama, tanpa saldo. Disangga 20 detik di memori supaya ramai pemain = tetap satu baca database. */
+  const petaTingkat = { ms: 0, data: {} };
+  async function tingkatSemua(ctx) {
+    if (await lewatBatas('tingkat', ctx)) return galat(429, 'terkunci', PESAN.batas);
+    const now = sekarang();
+    if (!petaTingkat.ms || now - petaTingkat.ms > 20000 || now < petaTingkat.ms) {
+      const r = await db.upgradeDaftar(), o = {};
+      if (r && typeof r === 'object' && !Array.isArray(r)) Object.keys(r).forEach((k) => {
+        const n = Number(k), t = UG.upgTingkatSah(Number(r[k]));
+        if (Number.isInteger(n) && n >= 1 && n <= JUMLAH_KAMAR && t > 0) o[n] = t;
+      });
+      petaTingkat.data = o; petaTingkat.ms = now;
+    }
+    return balas(200, { kamar: petaTingkat.data });
   }
 
   /* POST /api/foto-profil {aksi: 'lihat'|'minta'|'selesai'} — foto profil
@@ -493,11 +556,25 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
      gratis (saldo tidak disentuh); batas laju sendiri per kamar. */
   async function tataSimpan(ctx) {
     const b = ctx.body;
-    let sah = null;
-    try { if (b && typeof b === 'object' && Object.prototype.hasOwnProperty.call(b, 'tata') && JSON.stringify(b.tata).length <= 700) sah = TATA.tataSahkan(b.tata); } catch (e) { sah = null; }
+    const bentuk = !!(b && typeof b === 'object' && Object.prototype.hasOwnProperty.call(b, 'tata'));
+    let sah = null, muat = false;
+    try { muat = bentuk && JSON.stringify(b.tata).length <= 700; } catch (e) { muat = false; }
+    /* bentuk dasar ditolak SEBELUM menyentuh database (aturan kamar terlebar = saringan murah; aturan tingkat sebenarnya di bawah) */
+    try { if (muat) sah = UG.tataSahkanTingkat(0, b.tata) || UG.tataSahkanTingkat(1, b.tata) || UG.tataSahkanTingkat(2, b.tata) || UG.tataSahkanTingkat(3, b.tata); } catch (e) { sah = null; }
     if (!sah) return galat(400, 'format', 'Tata letak tidak sah.');
     const p = await penghuniSesi(ctx, 'tata'); if (p.tolak) return p.tolak;
-    await db.tataSimpan({ room: p.room, nama: p.nama, tata: sah.tata });
+    /* Upgrade Kamar: area tambahan hanya sah bila tingkat kamar penghuni ini cukup. Tingkat tidak terbaca (belum dimigrasi) = kamar standar, jalur lama. */
+    let tingkat = null;
+    try { tingkat = bentukUpgrade(await db.upgradeBaca({ room: p.room, nama: p.nama })).tingkat; } catch (e) { tingkat = null; }
+    try { sah = UG.tataSahkanTingkat(tingkat || 0, b.tata); } catch (e) { sah = null; }
+    if (!sah) return galat(400, 'format', 'Tata letak tidak sah.');
+    if (tingkat === null) { await db.tataSimpan({ room: p.room, nama: p.nama, tata: sah.tata }); return balas(200, { tata: sah.tata }); }
+    try {
+      await db.tataSimpan2({ room: p.room, nama: p.nama, tata: sah.tata, tingkat });
+    } catch (e) {
+      const g = galatKerja(e); if (g) return g; /* tingkat_beda: kamar naik tingkat di HP lain tepat saat menyimpan */
+      throw e;
+    }
     return balas(200, { tata: sah.tata });
   }
   /* POST /api/belanja {aksi: 'absen'} — absen harian ke Ibu Kos (menumpang endpoint belanja: batas 12 fungsi Vercel).
@@ -522,6 +599,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
     if (aksi === 'tata') return tataSimpan(ctx); /* Tata Kamar */
     if (aksi === 'gaya') return gayaSimpan(ctx); /* Warna Kamar */
     if (aksi === 'absen') return absenHarian(ctx); /* Absen harian ke Ibu Kos */
+    if (aksi === 'upgrade') return upgradeBeli(ctx); /* Upgrade Kamar */
     if (aksi !== 'beli' && aksi !== 'sewa') return galat(400, 'format', 'Aksi tidak dikenal.');
     const item = aksi === 'beli' ? K.barangDari(barang) : null;
     if (aksi === 'beli' && !item) return galat(400, 'format', 'Barang tidak dikenal.');
@@ -611,6 +689,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
       return balas(200, bentukPapan(await db.skorPapan({ minggu: A.mingguWib(now), batas: 5 }), now));
     }
     if (aksi === 'usul' || aksi === 'usul_tulis' || aksi === 'usul_dukung' || aksi === 'usul_tarik') return usul(ctx, aksi);
+    if (aksi === 'tingkat') return tingkatSemua(ctx); /* Upgrade Kamar: tingkat semua kamar (plakat SUITE) */
     if (aksi !== 'mulai' && aksi !== 'kirim') return galat(400, 'format', 'Aksi tidak dikenal.');
     if (aksi === 'mulai' && !A.gameDari(game)) return galat(400, 'format', 'Game tidak dikenal.');
     let t = null;

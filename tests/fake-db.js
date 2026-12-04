@@ -22,6 +22,8 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, ge
     /* Papan Usul — meniru kosan_usul + kosan_usul_suara + baris usul_putaran di kosan_config (20261203_papan_usul.sql) */
     usul: [], usulPutaran: { angka: 1, buka: true },
     /* Foto profil — meniru tabel kosan_foto_profil + objek Storage `foto-profil` (18 Nov) */
+    /* Upgrade Kamar — meniru kosan_kamar_upgrade + baris upgrade_* di kosan_config (20261205_upgrade_kamar.sql) */
+    upgrade: new Map(), upgradeHarga: [0, 40000, 80000, 150000], upgradeBuka: true,
     foto: new Map(), fotoObjek: new Map() };
   const raise = (m) => { const e = new Error(m); e.status = 400; throw e; }; /* RAISE EXCEPTION -> PostgREST 400 */
   const kunciP = (room, nama) => room + '|' + nama;
@@ -428,10 +430,60 @@ function buatFakeDb({ penghuni, sekarang = () => Date.now(), batasKamar = 80, ge
       if (tata === null || tata === undefined) { m.delete(kunciP(room, nama)); return null; }
       const teks = JSON.stringify(tata), kunci = (tata && typeof tata === 'object' && !Array.isArray(tata)) ? Object.keys(tata) : null;
       const sah = kunci && teks.length <= 700 && kunci.length >= 1 && kunci.length <= 16 && kunci.every((k) => /^[a-z][a-z_]{1,19}$/.test(k) && Array.isArray(tata[k]) && tata[k].length === 3 &&
-        tata[k].every(Number.isInteger) && Math.abs(tata[k][0]) <= 4000 && Math.abs(tata[k][1]) <= 3500 && tata[k][2] >= 0 && tata[k][2] <= 3);
+        tata[k].every(Number.isInteger) && Math.abs(tata[k][0]) <= 5500 && Math.abs(tata[k][1]) <= 3500 && tata[k][2] >= 0 && tata[k][2] <= 3);
       if (!sah) raise('tata tidak valid');
-      m.set(kunciP(room, nama), teks);
+      m.set(kunciP(room, nama), teks); (t.tataTingkat || (t.tataTingkat = new Map())).set(kunciP(room, nama), 0); /* fungsi lama: selalu koordinat kamar 8 m */
       return JSON.parse(teks);
+    },
+    /* Upgrade Kamar — meniru kosan_kamar_upgrade + baris upgrade_* di kosan_config + kosan_upgrade_baca / _beli / _daftar + kosan_tata_baca2 / _simpan2
+       (supabase/migrations/20261205_upgrade_kamar.sql). Atomik: tanpa await di dalam. t.upgradeRusak = true meniru database yang belum dimigrasi (PostgREST 404). */
+    async upgradeBaca({ room, nama }) {
+      panggilan.push('upgradeBaca');
+      if (t.upgradeRusak) { const e = new Error('Could not find the function public.kosan_upgrade_baca'); e.status = 404; throw e; }
+      return { tingkat: t.upgrade.get(kunciP(room, nama)) || 0, harga: t.upgradeHarga.slice(), buka: t.upgradeBuka };
+    },
+    async upgradeBeli({ room, nama, tingkat, harga, keterangan }) {
+      panggilan.push('upgradeBeli');
+      if (t.upgradeRusak) { const e = new Error('Could not find the function public.kosan_upgrade_beli'); e.status = 404; throw e; }
+      if (!Number.isInteger(room) || room < 1 || room > 80) raise('kamar tidak valid');
+      if (!Number.isInteger(tingkat) || tingkat < 1 || tingkat > 3) raise('tingkat tidak valid');
+      if (!Number.isInteger(harga) || harga < 1000 || harga > 1000000) raise('harga tidak valid');
+      if (!t.upgradeBuka) raise('upgrade_tutup');
+      const k = kunciP(room, nama);
+      if (!t.dompet.has(k)) raise('saldo_kurang');
+      const kini = t.upgrade.get(k) || 0;
+      if (tingkat <= kini) raise('upgrade_sudah');
+      if (tingkat !== kini + 1) raise('upgrade_urut');
+      const h = t.upgradeHarga[tingkat];
+      if (harga !== h) raise('upgrade_harga');
+      const saldo = t.dompet.get(k);
+      if (saldo < h) raise('saldo_kurang');
+      cekKamar(room);
+      t.dompet.set(k, saldo - h); t.upgrade.set(k, tingkat);
+      catatMutasi(room, nama, -h, 'beli', keterangan, saldo - h);
+      return { saldo: saldo - h, tingkat, harga: h };
+    },
+    async upgradeDaftar() {
+      panggilan.push('upgradeDaftar');
+      if (t.upgradeRusak) { const e = new Error('Could not find the function public.kosan_upgrade_daftar'); e.status = 404; throw e; }
+      const o = {};
+      for (const [k, v] of t.upgrade) { const [room, nama] = k.split('|'); if (lama.some((p) => p.room === +room && normalize(p.name) === nama) || [...t.akun.values()].some((a) => a.room === +room)) o[room] = v; }
+      return o;
+    },
+    async tataBaca2({ room, nama }) {
+      panggilan.push('tataBaca2');
+      if (t.upgradeRusak) { const e = new Error('Could not find the function public.kosan_tata_baca2'); e.status = 404; throw e; }
+      const g = (t.tata || (t.tata = new Map())).get(kunciP(room, nama));
+      return { tata: g ? JSON.parse(g) : null, tingkat: (g && t.tataTingkat && t.tataTingkat.get(kunciP(room, nama))) || 0 };
+    },
+    async tataSimpan2({ room, nama, tata, tingkat }) {
+      panggilan.push('tataSimpan2');
+      if (t.upgradeRusak) { const e = new Error('Could not find the function public.kosan_tata_simpan2'); e.status = 404; throw e; }
+      if (!Number.isInteger(tingkat) || tingkat < 0 || tingkat > 3) raise('tingkat tidak valid');
+      if ((t.upgrade.get(kunciP(room, nama)) || 0) !== tingkat) raise('tingkat_beda');
+      const r = await this.tataSimpan({ room, nama, tata }); /* aturan bentuk sama; tanpa await lain sebelum menulis tingkat */
+      if (tata !== null && tata !== undefined) t.tataTingkat.set(kunciP(room, nama), tingkat);
+      return r;
     },
     async fotoAmbil(room) { return t.foto.get(room) || null; },
     async fotoSimpan(room, url) { t.foto.set(room, { url, diperbarui: iso(sekarang()) }); },
