@@ -4780,8 +4780,13 @@ function bangunGedungCD(meshAB, doorXA, doorXB) {
       clickables.push(door);
       ROOM_DOORS[n] = { mesh: door, pos: new THREE.Vector3(x + d.offX, yBase + 1.2, d.cermin ? d.cermin + 4.1 : d.offZ - 4.1), hadapUtara: d.utara };
     }
-    GEDUNG_CD.push({ nama: d.nama, kotak: d.kotak, badan: badan, depan: depan, utara: d.utara });
+    GEDUNG_CD.push({ nama: d.nama, kotak: d.kotak, badan: badan, depan: depan, utara: d.utara, tapak: gedungCdTapak(badan, depan) });
   });
+}
+/* Kamera muncul E–H (4 Des): tapak gedung termasuk balkon/tangga/tritisan atap (kotak batas mesh), dipakai gedungCdPerbarui */
+function gedungCdTapak(badan, depan) {
+  var b = new THREE.Box3().setFromObject(badan).union(new THREE.Box3().setFromObject(depan));
+  return { minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z };
 }
 function gedungCdTerlihat(obj) { /* raycast: abaikan mesh di grup yang sedang disembunyikan */
   for (var o = obj; o; o = o.parent) if (!o.visible) return false;
@@ -4793,12 +4798,45 @@ function gedungCdPerbarui(camPos, ax, az, level) {
      gedung itu -> 'depan' tetap. utara undefined = true (kompatibel harness
      lama yang tidak mengisi flag). */
   for (var i = 0; i < GEDUNG_CD.length; i++) {
-    var G = GEDUNG_CD[i], k = G.kotak, utara = G.utara !== false;
+    var G = GEDUNG_CD[i], k = G.kotak, utara = G.utara !== false, hl = G.dekat ? 0.4 : 0; /* hl: histeresis (lihat bawah) */
     var belakang = utara
-      ? (camPos.z > k.minZ - 0.2 && camPos.x > k.minX - 0.6 && camPos.x < k.maxX + 0.6)
-      : (camPos.z < k.maxZ + 0.2 && camPos.x > k.minX - 0.6 && camPos.x < k.maxX + 0.6);
+      ? (camPos.z > k.minZ - 0.2 - hl && camPos.x > k.minX - 0.6 - hl && camPos.x < k.maxX + 0.6 + hl)
+      : (camPos.z < k.maxZ + 0.2 + hl && camPos.x > k.minX - 0.6 - hl && camPos.x < k.maxX + 0.6 + hl);
     var diAtas = level === 1 && ax > k.minX - 1.4 && ax < k.maxX + 1.4 &&
       (utara ? az > k.minZ - 1.7 : az < k.maxZ + 1.7);
+    /* Kamera muncul E–H (4 Des): kamera potret jarak 13 mendarat DI ATAS lantai balkon gedung seberang (halaman E/F, G/H
+       cuma 16 m) -> separuh layar tertutup lantai balkon. Kamera di dalam tapak gedung (balkon/tangga/tritisan, + tepi
+       GEDUNG_CD_TEPI) dan lebih tinggi dari kolong balkon (GEDUNG_CD_Y) -> gedung itu ikut disembunyikan. Kamera rendah
+       di kolong balkon (jalan di depan pintu lantai dasar) dan avatar di balkon gedung itu (diAtas) = aturan lama.
+       Histeresis GEDUNG_CD_HIS: sekali sembunyi, baru muncul lagi setelah kamera keluar sedikit lebih jauh (tidak berkedip).
+       camPos.y tidak diisi (harness lama) -> aturan lama. Jarak kamera tidak diubah. */
+    var GEDUNG_CD_TEPI = 0.5, GEDUNG_CD_Y = 3.3, GEDUNG_CD_HIS = 0.4; /* angka di dalam fungsi: fungsi tetap berdiri sendiri (tes lama mengambilnya verbatim) */
+    var tp = G.tapak || { minX: k.minX - 1.3, maxX: k.maxX + 1.3, minZ: k.minZ - (utara ? 1.3 : 0.2), maxZ: k.maxZ + (utara ? 0.2 : 1.3) };
+    var his = G.dekat ? GEDUNG_CD_HIS : 0, tepi = GEDUNG_CD_TEPI + his;
+    /* kolong balkon hanya dihormati kalau avatar sendiri ada di bawah balkon gedung itu; avatar di luar -> kamera rendah pun memicu */
+    var luar = !(ax > tp.minX + his && ax < tp.maxX - his && az > tp.minZ + his && az < tp.maxZ - his);
+    var tinggi = camPos.y > GEDUNG_CD_Y - his || (luar && camPos.y > -99);
+    var sembunyi = !diAtas && tinggi && camPos.x > tp.minX - tepi && camPos.x < tp.maxX + tepi &&
+      camPos.z > tp.minZ - tepi && camPos.z < tp.maxZ + tepi;
+    /* Garis pandang: garis kamera -> avatar menembus badan gedung (kotak), atau — kamera tinggi, avatar di luar tapak —
+       menembus tapak (balkon/tangga) -> gedung itu juga disembunyikan (kamera di pojok/samping gedung). */
+    if (!sembunyi && !diAtas) {
+      var hk = Math.min(his, 0.15);
+      var uji = [[k.minX - 0.2 - hk, k.maxX + 0.2 + hk, k.minZ - 0.2 - hk, k.maxZ + 0.2 + hk]];
+      if (luar && camPos.y > -99) uji.push([tp.minX - his, tp.maxX + his, tp.minZ - his, tp.maxZ + his]);
+      for (var u = 0; u < uji.length && !sembunyi; u++) {
+        var q = uji[u], t0 = 0, t1 = 1, kena = true, sumbu = [[camPos.x, ax - camPos.x, q[0], q[1]], [camPos.z, az - camPos.z, q[2], q[3]]];
+        for (var v = 0; v < 2 && kena; v++) {
+          var p0 = sumbu[v][0], dd = sumbu[v][1];
+          if (Math.abs(dd) < 1e-9) { kena = p0 > sumbu[v][2] && p0 < sumbu[v][3]; continue; }
+          var ta = (sumbu[v][2] - p0) / dd, tb = (sumbu[v][3] - p0) / dd; if (ta > tb) { var tt = ta; ta = tb; tb = tt; }
+          t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); kena = t0 <= t1;
+        }
+        if (kena) sembunyi = true;
+      }
+    }
+    if (sembunyi) belakang = true;
+    G.dekat = belakang; /* keadaan lalu untuk histeresis semua aturan */
     G.badan.visible = !belakang;
     G.depan.visible = !belakang || diAtas;
   }
