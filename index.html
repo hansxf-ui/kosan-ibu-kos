@@ -17373,7 +17373,7 @@ document.addEventListener('click', function (e) {
        label "rina", kamar 10, localStorage "rina", header stale "budi"). */
 function showKosanPenuh() {
   cardTitle.textContent = 'Kosan penuh';
-  cardBody.innerHTML = '<p>Empat puluh kamar sudah terisi semua — belum ada kamar kosong untuk di-preview. Tunggu episode berikutnya ya!</p>';
+  cardBody.innerHTML = '<p>' + JUMLAH_KAMAR + ' kamar sudah terisi semua — belum ada kamar kosong untuk di-preview. Tunggu episode berikutnya ya!</p>'; /* 5 Des: dulu tertulis "Empat puluh kamar" (basi sejak 60/80 kamar) — angka ikut JUMLAH_KAMAR */
   cardActions.innerHTML = '';
   openCard();
 }

@@ -717,3 +717,17 @@ test('17 Nov Alam Kerja: kabel — masuk alam privat, berhenti kembali, siaran v
   assert.ok(!HTML.includes('mpCocokKerja'), 'pengecualian filter realm bersama masih ada');
   assert.ok(!HTML.includes("('kerja-' + KERJA.id)"), 'siaran realm bersama masih ada');
 });
+
+/* ---------- 5 Des: kartu "Kosan penuh" (tamu) — angka ikut JUMLAH_KAMAR, bukan "Empat puluh kamar" ---------- */
+test('kartu Kosan penuh: jumlah kamar dari JUMLAH_KAMAR, tanpa angka ejaan lama', () => {
+  const blok = ambilBlok('showKosanPenuh');
+  assert.match(blok, /' \+ JUMLAH_KAMAR \+ ' kamar sudah terisi semua — belum ada kamar kosong untuk di-preview\. Tunggu episode berikutnya ya!/);
+  assert.doesNotMatch(HTML.replace(/\/\*[\s\S]*?\*\//g, ''), /(Dua|Empat|Enam|Delapan) puluh kamar/i, 'tidak ada angka kamar yang dieja di teks tampil');
+  const jumlah = Number(/var JUMLAH_KAMAR = (\d+);/.exec(HTML)[1]);
+  const kartu = { judul: { textContent: '' }, isi: { innerHTML: '' }, aksi: { innerHTML: 'x' }, buka: 0 };
+  new Function('cardTitle', 'cardBody', 'cardActions', 'openCard', 'JUMLAH_KAMAR', blok + '\nshowKosanPenuh();')(
+    kartu.judul, kartu.isi, kartu.aksi, () => { kartu.buka++; }, jumlah);
+  assert.equal(kartu.judul.textContent, 'Kosan penuh');
+  assert.equal(kartu.isi.innerHTML, '<p>' + jumlah + ' kamar sudah terisi semua — belum ada kamar kosong untuk di-preview. Tunggu episode berikutnya ya!</p>');
+  assert.equal(jumlah, 80); assert.equal(kartu.aksi.innerHTML, ''); assert.equal(kartu.buka, 1);
+});
