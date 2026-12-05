@@ -154,7 +154,7 @@ test('Suasana: kabel ke index.html (tick sebelum render, langkah, menu, tanpa fi
      efek + alam tetap Web Audio (tanpa file), tanpa OGG/WAV (OGG tidak jalan di Safari) */
   assert.doesNotMatch(HTML, /new Audio\(|<audio|\.ogg|\.wav['"]/, 'efek + alam tetap Web Audio (tanpa file)');
   assert.deepEqual([...new Set([...HTML.matchAll(/assets\/musik\/[\w-]+\.mp3/g)].map((m) => m[0]))].sort(),
-    ['assets/musik/arkade-balap.mp3', 'assets/musik/arkade-capit.mp3', 'assets/musik/arkade.mp3', 'assets/musik/hujan.mp3', 'assets/musik/malam.mp3', 'assets/musik/senja.mp3', 'assets/musik/siang.mp3'],
+    ['assets/musik/arkade-balap.mp3', 'assets/musik/arkade-capit.mp3', 'assets/musik/arkade.mp3', 'assets/musik/ballad-hujan.mp3', 'assets/musik/ballad-malam.mp3', 'assets/musik/ballad-senja.mp3', 'assets/musik/ballad-siang.mp3'],
     'musik = 4 file MP3 loop suasana + 3 lagu Arkade Ria (26 Nov ronde 2: satu lagu per game; dimuat saat game itu pertama dibuka)');
   const rt = antara('/* ================= Suasana (runtime)', 'function suasanaPengingat(');
   assert.doesNotMatch(rt, /new THREE\.\w*Light\(/, 'jumlah lampu tidak berubah (tanpa kompilasi ulang shader)');
@@ -216,7 +216,8 @@ test('Musik dari file (17 Nov, ganti sintesis live): tanpa scheduler live, 4 MP3
   /* 4 file MP3 loop: ada, MP3 asli (ID3 atau frame sync), ukuran wajar, total ~4 MB */
   let total = 0;
   for (const nama of ['siang', 'senja', 'malam', 'hujan']) {
-    const f = path.join(__dirname, '..', 'assets', 'musik', nama + '.mp3');
+    const f = path.join(__dirname, '..', 'assets', 'musik', 'ballad-' + nama + '.mp3');
+    assert.ok(!fs.existsSync(path.join(__dirname, '..', 'assets', 'musik', nama + '.mp3')), 'berkas lo-fi lama ' + nama + '.mp3 sudah keluar (5 Des: diganti ballad)');
     assert.ok(fs.existsSync(f), nama + '.mp3 ada');
     const b = fs.readFileSync(f);
     assert.ok(b.length > 100000, nama + ' > 100 KB: ' + b.length);
@@ -225,14 +226,16 @@ test('Musik dari file (17 Nov, ganti sintesis live): tanpa scheduler live, 4 MP3
     assert.ok(id3 || sync, nama + ' header MP3');
     total += b.length;
   }
-  assert.ok(total > 2000000 && total < 6000000, 'total 4 file ~4 MB: ' + total);
+  assert.ok(total > 2000000 && total < 4400000, 'total 4 file ~4 MB (jangan membengkak dari 3,83 MB lo-fi lama): ' + total);
+  /* kredit wajib (piano Salamander CC BY 3.0) tampil di panel Pengaturan */
+  assert.match(HTML, /<p id="pgtKredit" class="pgt-kredit">[^<]*Salamander Grand Piano V3[^<]*Alexander Holm \(CC BY 3\.0\)[^<]*GeneralUser GS[^<]*S\. Christian Collins[^<]*<\/p>/);
 });
 
 test('Musik file: putar loop + crossfade ~2 dtk saat ganti suasana + berhenti saat dimatikan', () => {
   /* DIUBAH 17 Nov: menggantikan tes "Musik dijadwalkan cukup jauh di depan" (scheduler live
      musikJadwal + MUSIK_DEPAN sudah tidak ada). Pemutar baru diuji dengan context palsu. */
   const kode = antara('/* ---- musik dari file', '/* ---- suara alam')
-    + '\nreturn { MUSIK_FILE, MUSIK, musikMuat, musikPutar, musikBerhenti, musikCekSuasana };';
+    + '\nreturn { MUSIK_FILE, MUSIK_LOOP, MUSIK_KERAS, MUSIK_SILANG, MUSIK, musikMuat, musikPutar, musikBerhenti, musikCekSuasana };';
   assert.deepEqual(Object.keys(new Function('SUARA', 'suasanaKini', 'musikSuasana', kode)({}, {}, () => 'siang').MUSIK_FILE).sort(),
     ['hujan', 'malam', 'senja', 'siang'], '4 file suasana');
   const buatGain = () => {
@@ -247,7 +250,7 @@ test('Musik file: putar loop + crossfade ~2 dtk saat ganti suasana + berhenti sa
       connect: () => {}, _rekam: g,
     };
   };
-  const buatSrc = () => ({ buffer: null, loop: false, connect: () => {}, start: function (t) { this._mulai = t; }, stop: function (t) { this._berhenti = t; } });
+  const buatSrc = () => ({ buffer: null, loop: false, loopStart: 0, loopEnd: 0, connect: () => {}, start: function (t, o) { this._mulai = t; this._dari = o; }, stop: function (t) { this._berhenti = t; } });
   const sumber = [];
   const ctx = {
     state: 'running', currentTime: 10,
@@ -257,25 +260,33 @@ test('Musik file: putar loop + crossfade ~2 dtk saat ganti suasana + berhenti sa
   const SUARA = { ctx, setel: { musik: true, efek: true }, musik: { connect: () => {} } };
   const kini = { hujan: 0, malam: 0, jingga: 0 };
   const P = new Function('SUARA', 'suasanaKini', 'musikSuasana', kode)(SUARA, kini, S.musikSuasana);
-  P.MUSIK.file = { siang: { nama: 'siang' }, malam: { nama: 'malam' }, senja: { nama: 'senja' }, hujan: { nama: 'hujan' } };
+  P.MUSIK.file = { siang: { nama: 'siang', duration: 200 }, malam: { nama: 'malam', duration: 200 }, senja: { nama: 'senja', duration: 200 }, hujan: { nama: 'hujan', duration: 5 } };
   /* putar siang: sumber loop + buffer benar + gain naik 0 -> 1 dalam 2 dtk */
   P.musikPutar('siang');
   assert.equal(sumber.length, 1);
   assert.equal(sumber[0].buffer.nama, 'siang');
   assert.equal(sumber[0].loop, true);
   assert.equal(sumber[0]._mulai, 10);
-  assert.deepEqual(P.MUSIK.srcG._rekam.ramp, [[1, 12]], 'crossfade masuk 2 dtk');
+  /* 5 Des (ballad): yang diulang = jendela MUSIK_LOOP [awal, panjang] di dalam berkas, mulai dari awal jendela */
+  assert.equal(sumber[0].loopStart, P.MUSIK_LOOP.siang[0]); assert.equal(sumber[0].loopEnd, P.MUSIK_LOOP.siang[0] + P.MUSIK_LOOP.siang[1]);
+  assert.equal(sumber[0]._dari, P.MUSIK_LOOP.siang[0]);
+  for (const n of ['siang', 'senja', 'malam', 'hujan']) assert.ok(P.MUSIK_LOOP[n][0] >= 0.2 && P.MUSIK_LOOP[n][1] > 60 && P.MUSIK_LOOP[n][1] < 100, 'jendela loop ' + n);
+  assert.ok(P.MUSIK_KERAS > 0.3 && P.MUSIK_KERAS <= 1, 'keras musik suasana');
+  assert.deepEqual(P.MUSIK.srcG._rekam.ramp, [[1, 12]], 'tanpa lagu sebelumnya: pudar masuk 2 dtk');
   assert.equal(P.MUSIK.suasana, 'siang');
   /* putar siang lagi: tidak ada sumber baru (sudah main) */
   P.musikPutar('siang');
   assert.equal(sumber.length, 1);
-  /* ganti ke malam: sumber lama dipudar 2 dtk + berhenti, sumber baru jalan */
+  /* ganti ke malam: PUDAR SILANG (bukan potong) — sumber lama memudar 3 dtk + berhenti, sumber baru menyusul 1 dtk lalu naik 3 dtk */
   ctx.currentTime = 20;
   P.musikPutar('malam');
   assert.equal(sumber.length, 2);
   assert.equal(sumber[1].buffer.nama, 'malam');
-  assert.deepEqual(sumber[0]._berhenti, 22.1, 'sumber lama berhenti sesudah pudar');
-  assert.ok(P.MUSIK.srcG._rekam.ramp.some(([v, t]) => v === 1 && t === 22), 'sumber baru pudar masuk 2 dtk');
+  assert.deepEqual(P.MUSIK_SILANG, { tunda: 1, naik: 3, turun: 3 });
+  assert.deepEqual(sumber[0]._berhenti, 23.1, 'sumber lama berhenti SESUDAH pudar 3 dtk (bukan dipotong)');
+  assert.equal(sumber[1]._mulai, 21, 'sumber baru menyusul 1 dtk');
+  assert.ok(sumber[1]._mulai < sumber[0]._berhenti, 'dua lagu bertumpuk selama pudar silang');
+  assert.ok(P.MUSIK.srcG._rekam.ramp.some(([v, t]) => v === 1 && t === 24), 'sumber baru pudar masuk 3 dtk');
   assert.equal(P.MUSIK.suasana, 'malam');
   /* file belum siap: tidak main apa-apa */
   delete P.MUSIK.file.senja;
@@ -287,6 +298,10 @@ test('Musik file: putar loop + crossfade ~2 dtk saat ganti suasana + berhenti sa
   P.musikBerhenti();
   assert.equal(P.MUSIK.src, null);
   assert.deepEqual(sumber[1]._berhenti, 40.35);
+  /* berkas lebih pendek dari jendelanya (mis. berkas salah): tetap diputar berulang utuh, tidak senyap */
+  P.MUSIK.file.hujan = { nama: 'hujan', duration: 5 }; P.musikPutar('hujan');
+  assert.equal(sumber[sumber.length - 1].loop, true); assert.equal(sumber[sumber.length - 1].loopEnd, 0); assert.equal(sumber[sumber.length - 1]._dari, 0);
+  P.musikBerhenti(); sumber.pop();
   /* cek suasana: ganti kalau beda, diam kalau sama, diam kalau musik mati */
   kini.malam = 1;
   P.musikCekSuasana();

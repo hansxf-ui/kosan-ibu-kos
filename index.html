@@ -947,6 +947,7 @@
   .pgt-grafik button:active { transform: scale(.96); }
   .pgt-grafik button[aria-checked="true"] { background: var(--kb-biru-muda); color: var(--kb-biru); box-shadow: inset 0 0 0 2px var(--kb-biru-2), 0 4px 12px rgba(46,127,214,.18); }
   .pgt-note { font-size: 11.5px; font-weight: 700; color: #6b7d92; margin: 8px 2px 0; line-height: 1.4; min-height: 48px; }
+  .pgt-kredit { font-size: 10px; font-weight: 600; color: #8a99ab; margin: 7px 2px 0; line-height: 1.35; text-align: center; }
   #pgtMuatUlang { display: block; width: 100%; margin: 8px 0 0; padding: 8px; border: none; border-radius: 12px; cursor: pointer;
     font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; color: #6b4a00; background: #fff3c9; box-shadow: inset 0 0 0 1px rgba(214,160,0,.35); }
   #pgtMuatUlang[hidden] { display: none; }
@@ -2296,6 +2297,7 @@
   <div class="pgt-label">Pemain</div>
   <button id="pgtNamaBtn" class="pgt-saklar" type="button" title="Nama di atas kepala pemain tampil/sembunyi"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-5l-3 3.5L9 15H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 10h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Nama pemain <span id="pgtNamaStatus" class="menu-status">Tampil</span><i class="pgt-tuas"></i></button>
   <button id="pgtSelesai" type="button">Selesai</button>
+  <p id="pgtKredit" class="pgt-kredit">Musik: piano Salamander Grand Piano V3 oleh Alexander Holm (CC BY 3.0), pengiring GeneralUser GS oleh S. Christian Collins.</p>
 </div>
 <!-- Warna Kamar (26 Nov) — pemilih warna dinding / lantai / selimut. Pratinjau langsung di kamar; isi di-render warnaRender(). Pola #rupaPanel (tanpa latar gelap). -->
 <div id="warnaPanel" role="dialog" aria-modal="false" aria-labelledby="warnaJudul">
@@ -21835,11 +21837,11 @@ function clampBalcony(nx, nz) {
    osilator + derau + filter + gema buatan), tanpa request baru (CSP tetap).
    - Mulai setelah ketukan pertama (aturan autoplay browser); berhenti saat tab disembunyikan.
    - Menu ☰: Musik / Efek suara nyala-mati, disimpan di HP ('kosan3d-suara').
-   - Musik lo-fi: piano listrik + bas + kalimba + drum lembut (desis piringan hitam dicabut
-     16 Nov: terdengar seperti speaker pecah). Dulu disintesis live per nada — 17 Nov diganti
-     file loop karena sintesis live putus-putus di HP lemah (main thread sibuk render 3D).
-     Suasana ikut jam + cuaca (suasanaKini): siang ceria, senja hangat, malam pelan tanpa drum,
-     hujan redam. Akor + melodi disusun aturan musik (MUSIK-START), bukan rekaman.
+   - Musik ballad piano (5 Des, ganti lo-fi lama atas permintaan pemilik): empat lagu berkas loop,
+     satu per suasana (suasanaKini): siang "Siang di teras", senja "Sore di kosan", malam "Malam
+     di kamar", hujan "Hujan di jendela". Tetap BERKAS (17 Nov: sintesis live putus-putus di HP
+     lemah). Blok MUSIK-START di bawah = sisa teori musik lo-fi lama (hanya musikSuasana yang
+     masih dipakai game; sisanya dipertahankan karena dites).
    - Suara alam (ikut tombol Efek suara): hujan (di dalam ruangan teredam), guntur sesekali saat
      deras, jangkrik malam, burung pagi; dapur: air keran, api kompor, dengung mesin cuci.
    - Efek: langkah, pintu, gerbang, saklar, keran, kompor, mesin, duduk, kasur, kain, koin,
@@ -22114,9 +22116,16 @@ function bunyi(nama, opsi) {
    yang dirender dari mesin generatif yang sama (OfflineAudioContext, benih tetap): pemutaran
    ditangani audio thread + buffer besar, jadi mulus walau main thread sibuk. File:
    assets/musik/{siang,senja,malam,hujan}.mp3 (loop, ujung-awal sudah crossfade di file).
-   Teori musiknya (akor/progresi/voicing/motif/tempo) tetap di blok MUSIK-START di atas — dari
-   situlah file-file ini dirender; kalau musik mau di-render ulang, pakai data itu. */
-var MUSIK_FILE = { siang: 'assets/musik/siang.mp3', senja: 'assets/musik/senja.mp3', malam: 'assets/musik/malam.mp3', hujan: 'assets/musik/hujan.mp3' };
+   5 Des: keempat berkas lo-fi itu DIGANTI ballad piano (assets/musik/ballad-*.mp3, direkam dari
+   sampel piano sungguhan; sumber + resep di musik-ballad/CATATAN.md). Tiap berkas = satu putaran
+   lagu + 0,6 dtk awal lagu di ekornya; yang diputar berulang adalah jendela MUSIK_LOOP
+   [awal, panjang] dtk, jadi sambungannya tidak bergantung pada senyap kepala/ekor dekoder MP3.
+   MUSIK_KERAS = keras musik suasana terhadap bus musik (ballad lebih "tengah" dari lo-fi lama:
+   diturunkan supaya efek suara tetap menonjol; lagu Arkade Ria tidak lewat sini). */
+var MUSIK_FILE = { siang: 'assets/musik/ballad-siang.mp3', senja: 'assets/musik/ballad-senja.mp3', malam: 'assets/musik/ballad-malam.mp3', hujan: 'assets/musik/ballad-hujan.mp3' };
+var MUSIK_LOOP = { siang: [0.30, 71.70880], senja: [0.30, 79.77032], malam: [0.30, 85.65354], hujan: [0.30, 91.00689] };
+var MUSIK_KERAS = 0.55;
+var MUSIK_SILANG = { tunda: 1, naik: 3, turun: 3 }; /* ganti suasana: lagu lama memudar 3 dtk; lagu baru menyusul 1 dtk kemudian (kunci beda, jangan lama bertumpuk) */
 var MUSIK = { file: {}, src: null, srcG: null, suasana: '', memuat: false };
 function musikAmbil(url) { /* unduh + decode SATU file audio -> Promise<AudioBuffer> (dipakai musik suasana + lagu Arkade Ria) */
   var c = SUARA.ctx;
@@ -22139,20 +22148,23 @@ function musikMuat() {
   });
 }
 function musikPutar(nama) {
-  /* mainkan file suasana `nama` (crossfade ~2 dtk dari yang sedang jalan). Kalau file belum
-     siap, tidak main apa-apa — musikMuat memanggil lagi begitu decode selesai. */
+  /* mainkan file suasana `nama` (pudar silang MUSIK_SILANG dari yang sedang jalan; tanpa lagu
+     sebelumnya: langsung pudar masuk). Kalau file belum siap, tidak main apa-apa — musikMuat
+     memanggil lagi begitu decode selesai. */
   var c = SUARA.ctx, buf = MUSIK.file[nama];
   if (!c || c.state !== 'running' || !buf) return;
   if (MUSIK.src && MUSIK.suasana === nama) return; /* sudah main suasana ini */
-  var t = c.currentTime;
+  var t = c.currentTime, lama = MUSIK.src, lamaG = MUSIK.srcG, lp = MUSIK_LOOP[nama];
+  var t0 = t + (lama ? MUSIK_SILANG.tunda : 0);
   var src = c.createBufferSource(); src.buffer = buf; src.loop = true;
-  var g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 2);
-  src.connect(g); g.connect(SUARA.musik); src.start(t);
-  var lama = MUSIK.src, lamaG = MUSIK.srcG;
+  if (lp && buf.duration >= lp[0] + lp[1]) { src.loopStart = lp[0]; src.loopEnd = lp[0] + lp[1]; }
+  var k = c.createGain(); k.gain.value = MUSIK_KERAS; /* keras tetap; g di bawah = pudar (juga dipakai arkRedam) */
+  var g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(1, t0 + (lama ? MUSIK_SILANG.naik : 2));
+  src.connect(k); k.connect(g); g.connect(SUARA.musik); src.start(t0, lp && src.loopEnd ? lp[0] : 0);
   if (lama) {
     lamaG.gain.cancelScheduledValues(t); lamaG.gain.setValueAtTime(lamaG.gain.value, t);
-    lamaG.gain.linearRampToValueAtTime(0.0001, t + 2);
-    try { lama.stop(t + 2.1); } catch (e) { /* abaikan */ }
+    lamaG.gain.linearRampToValueAtTime(0.0001, t + MUSIK_SILANG.turun);
+    try { lama.stop(t + MUSIK_SILANG.turun + 0.1); } catch (e) { /* abaikan */ }
   }
   MUSIK.src = src; MUSIK.srcG = g; MUSIK.suasana = nama;
 }
@@ -22171,7 +22183,7 @@ function musikBerhenti() {
   } catch (e) { /* abaikan */ }
 }
 function musikCekSuasana() {
-  /* dipanggil suaraAlamTick (~4x/dtk): ganti file kalau suasana berubah (crossfade di musikPutar).
+  /* dipanggil suaraAlamTick (~4x/dtk): ganti file kalau suasana berubah (pudar silang di musikPutar).
      Musik mati = tidak mulai apa-apa; suasana dicatat saat dinyalakan lagi. */
   if (!SUARA.setel.musik) return;
   var nama = musikSuasana(suasanaKini);
