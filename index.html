@@ -1194,6 +1194,17 @@
   #msSorak.tampil { animation: upgSorakMasuk 2.6s ease both; }
   #msSorak.tampil i { animation: upgKilau 1.1s ease-in-out .15s 2 both; } #msSorak.tampil i:nth-of-type(2) { animation-delay: .4s; } #msSorak.tampil i:nth-of-type(3) { animation-delay: .65s; } #msSorak.tampil i:nth-of-type(4) { animation-delay: .3s; }
   @media (max-height: 500px) and (orientation: landscape) { #msSorak { top: 30%; padding: 6px 22px 7px; } #msSorak b { font-size: 20px; } }
+  /* Kloset: tulisan "Lega!" (gaya sama dengan "Segar!") */
+  #klSorak { position: fixed; left: 50%; top: 23%; z-index: 36; transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none; text-align: center; padding: 9px 26px 10px; border-radius: 16px; white-space: nowrap;
+    background: radial-gradient(120% 120% at 50% 0%, #3a2a1c 0%, #21170f 70%); box-shadow: 0 14px 34px rgba(10,6,2,.55), inset 0 0 0 1.5px rgba(222,178,84,.7), 0 0 26px rgba(226,181,82,.3); }
+  #klSorak span { display: block; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #cdb893; line-height: 1.3; }
+  #klSorak b { display: block; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 23px; font-weight: 800; line-height: 1.15; color: #f3d27a; background: linear-gradient(180deg, #fdeebe, #dcae45); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  #klSorak i { position: absolute; width: 12px; height: 12px; opacity: 0; background: #fbe7a6; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  #klSorak i:nth-of-type(1) { left: -7px; top: -6px; } #klSorak i:nth-of-type(2) { right: -5px; top: 9px; width: 9px; height: 9px; } #klSorak i:nth-of-type(3) { right: 16%; bottom: -7px; } #klSorak i:nth-of-type(4) { left: 13%; bottom: -5px; width: 8px; height: 8px; }
+  #klSorak.tampil { animation: upgSorakMasuk 2.6s ease both; }
+  #klSorak.tampil i { animation: upgKilau 1.1s ease-in-out .15s 2 both; } #klSorak.tampil i:nth-of-type(2) { animation-delay: .4s; } #klSorak.tampil i:nth-of-type(3) { animation-delay: .65s; } #klSorak.tampil i:nth-of-type(4) { animation-delay: .3s; }
+  @media (max-height: 500px) and (orientation: landscape) { #klSorak { top: 30%; padding: 6px 22px 7px; } #klSorak b { font-size: 20px; } }
+  #klSorak { top: 12%; } @media (max-height: 500px) and (orientation: landscape) { #klSorak { top: 30%; left: 30%; } } /* potret: di atas kepala tokoh yang baru berdiri; rebah: di samping kirinya (bukan menutupi muka) */
   @media (prefers-reduced-motion: reduce) { #upgPanel { animation: none !important; } }
   /* Upgrade Kamar (5 Des): tombol + label kartu selalu muat di dalam kartu (HP sempit 320–400 + lanskap). Gaya panel tidak diubah:
      kalau harga + tombol/label tidak muat sebaris, tombol/label turun ke baris sendiri (rata kanan), bukan melebar keluar kartu. */
@@ -1202,7 +1213,7 @@
   .upg-beli { white-space: nowrap; } .upg-beli:disabled { white-space: normal; }
   @media (max-height: 500px) and (orientation: landscape) and (max-width: 760px) { .upg-kartu { flex: 0 0 auto; } } /* lanskap sempit: kartu setinggi isinya, daftar digulir (bukan isi meluber keluar kartu) */
   /* Upgrade Kamar (5 Des): layar bersih total selama animasi naik tingkat — hanya adegan 3D + tulisan "Kamar naik tingkat" */
-  body.upg-bioskop > *:not(#scene):not(#upgSorak):not(#msSorak) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+  body.upg-bioskop > *:not(#scene):not(#upgSorak):not(#msSorak):not(#klSorak) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
   @media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
     #usulPanel { left: auto; right: 16px; bottom: 16px; width: 400px; margin: 0; }
   }
@@ -2433,6 +2444,7 @@
 </div>
 <div id="upgSorak" role="status" aria-live="polite"><i></i><i></i><i></i><i></i><span>Kamar naik tingkat</span><b></b></div>
 <div id="msSorak" role="status" aria-live="polite"><i></i><i></i><i></i><i></i><span>Selesai mandi</span><b>Segar!</b></div>
+<div id="klSorak" role="status" aria-live="polite"><i></i><i></i><i></i><i></i><span>Selesai</span><b>Lega!</b></div>
 <div id="absenOverlay" role="dialog" aria-modal="true" aria-labelledby="absenJudul">
   <div id="absenCard"></div>
 </div>
@@ -3273,7 +3285,7 @@ function mpPoseDikenal(pose) { /* Ronde 15a — pose sinkron: 'stand' | 'sit' | 
   return 'stand';
 }
 function mpAksiDikenal(a) { /* Mandi + Ruang santai (5 Des): kegiatan opsional di atas pose dasar; tak dikenal -> null (pesan TETAP diterima) */
-  return (a === 'mandi' || a === 'rebah' || a === 'baca' || a === 'ngopi') ? a : null;
+  return (a === 'mandi' || a === 'rebah' || a === 'baca' || a === 'ngopi' || a === 'kloset' || a === 'cuci') ? a : null;
 }
 /* Tahap 2 — emote: daftar TETAP (urutan = urutan menu). Hanya id dari
    daftar ini yang dikirim/diterima; TIDAK ada teks bebas (chat menunggu
@@ -3436,7 +3448,9 @@ function mpValidasiPos(m, selfId) {
     bawahan: mpRupaDikenal(m.bawahan, GAYA_BAWAHAN.length), alas: mpRupaDikenal(m.alas, GAYA_ALAS.length), /* Perabot modern — gaya (-1 = bawaan) */
     topi: mpRupaDikenal(m.topi, 2), kacamata: mpRupaDikenal(m.kacamata, 2), tas: mpRupaDikenal(m.tas, 2), kerja: mpKerjaDikenal(m.kerja), /* Kerja & Belanja — aksesori + status kerja (-1 / null = tidak ada) */
     bAtasan: mpRupaDikenal(m.bAtasan, 5), bBawahan: mpRupaDikenal(m.bBawahan, 2), bAlas: mpRupaDikenal(m.bAlas, 2), bTopi: mpRupaDikenal(m.bTopi, 1), bTas: mpRupaDikenal(m.bTas, 1), /* Butik Maison Luna — busana butik (-1 = tidak ada) */
-    aksi: mpAksiDikenal(m.aksi), segar: m.segar === 1 ? 1 : 0, mt: (typeof m.mt === 'number' && m.mt >= 0 && m.mt <= 24) ? m.mt : null }; /* Mandi + Ruang santai — kegiatan (null = tidak ada) + kilau segar */
+    aksi: mpAksiDikenal(m.aksi), segar: m.segar === 1 ? 1 : 0, mt: (typeof m.mt === 'number' && m.mt >= 0 && m.mt <= 24) ? m.mt : null,
+    kb: (m.kb === 0 || m.kb === 1 || m.kb === 2 || m.kb === 3) ? m.kb : null,
+    kw: (m.kw === 0 || m.kw === 1 || m.kw === 2) ? m.kw : null }; /* Mandi + Ruang santai — kegiatan (null = tidak ada) + kilau segar */
 }
 function mpValidasiPresence(m, selfId) {
   if (!m || typeof m !== 'object') return null;
@@ -5747,13 +5761,13 @@ function bangunKulitDapur() { /* dapur 9 x 8 x 3,6 (dinding x +-4,5, z +-4) */
   R.dinding(I.dindingD, 'utara', [[-1.3, 1.3, 0, 1.3]], 1); /* area mesin cuci berkeramik */
   R.dinding(I.dindingD, 'selatan', [[-0.71, 0.71, 0, 2.4]], 1);
   R.dinding(I.dindingD, 'barat', [[-1.5, 1.5, 0.92, 1.62]], 1); /* backsplash di atas meja dapur */
-  R.dinding(I.dindingD, 'timur', null, 1);
+  /* KMD: dinding timur dibangun kmdBangun (grup luar, berlubang pintu) */
   /* keramik subway: backsplash meja dapur (z -1,5..1,5, atas meja 0,92 -> 1,62) + area
      mesin cuci + pengering (x -1,3..1,3, lantai -> 1,3 m); tebal 1 cm */
   R.tempel(I.subway, 'barat', 0, 1.27, 3.0, 0.7, 0.01, 0, null, 0.6);
   R.tempel(I.subway, 'utara', 0, 0.65, 2.6, 1.3, 0.01, 0, null, 0.6);
   R.plafon(I.plafonT, I.nyala, 0.4, 0.12, [[-3.5, -0.9], [-3.5, 0.9], [0, -2.9], [-1.4, 1.4], [1.6, 1.4], [1.6, -1.6]]);
-  R.plint(I.gelap, 0x8c867d, 0.09, 0.012, { selatan: [[-0.75, 0.75]], utara: [[-1.3, 1.3]], barat: [[-1.5, 1.5]] });
+  R.plint(I.gelap, 0x8c867d, 0.09, 0.012, { selatan: [[-0.75, 0.75]], utara: [[-1.3, 1.3]], barat: [[-1.5, 1.5]], timur: [[-4, 4]] });
   R.kusenPintu(I.gelap, IN_HITAM, 1.42, 2.4, 0.04, 0.12);
   /* meja dapur (badan x -4,5..-3,9, y 0..0,88, z -1,5..1,5 — TETAP): muka depan
      diberi latar gelap (celah + plint), 4 daun lemari putty 0,725 m + gagang
@@ -6127,9 +6141,7 @@ function upgBangunMandi(X, pecah) {
   var tx = X + 2.6;
   K.cat(null);
   K.kotak(PB.kuarsa, 0.62, 1.1, 0.14, tx, 0.55, vz + 0.07, 0, 1.2);
-  K.tambah(B.putih, geoEmpuk(0.38, 0.3, 0.52, 0.09), tx, 0.3, vz + 0.4, 0, 0, 0);
-  K.tambah(B.putih, geoEmpuk(0.4, 0.045, 0.5, 0.02), tx, 0.47, vz + 0.4, 0, 0, 0);
-  K.kotak(PB.kuningan, 0.16, 0.1, 0.012, tx, 0.92, vz + 0.146, 0);
+  klKlosetBangun(K, K.grup || tetap, B, PB, I, tx, vz); /* Kloset: mangkuk oval + cincin dudukan + tutup berengsel + pelat tombol (bisa diduduki) */
   var rx = tx - 0.52; /* tisu gulung: pelat di dinding utara + lengan + poros kuningan, gulungan di porosnya */
   K.kotak(PB.kuningan, 0.07, 0.07, 0.012, rx - 0.09, 0.74, vz + 0.006, 0);
   upgBatang(K, PB.kuningan, 0.008, [rx - 0.09, 0.74, vz], [rx - 0.09, 0.74, vz + 0.11], 8);
@@ -12315,7 +12327,7 @@ function kbgTick(P, dt) {
   G.update(dt, laju, KBR.clamp(yv, -8, 8));
   if (rig.rokJenis === 'panjang') for (i = 0; i < 2; i++) { rig.lutut[i].rotation.x = 0.9 * Math.tanh(rig.lutut[i].rotation.x / 0.9); } /* lanjutan 30 Nov: rok panjang -> ayunan paha dibatasi halus (langkah lebih pendek), kain tidak jadi tenda lebar saat lari */
   /* 3. pose di atas gerak */
-  P.wD = KBR.damp(P.wD, duduk ? 1 : 0, 16, dt); if (P.wD < 0.004) P.wD = 0;
+  P.wD = KBR.damp(P.wD, duduk ? 1 : 0, P.klLaju || 16, dt); if (P.wD < 0.004) P.wD = 0;
   if (!duduk && P.wD === 0 && P.dk) { P.dk = null; P.dkK = null; }
   rig.tasTegak = P.wD; /* duduk: tas berdiri tegak di pangkuan */
   P.wT = KBR.damp(P.wT, tidur ? 1 : 0, 16, dt); if (P.wT < 0.004) P.wT = 0;
@@ -19482,6 +19494,8 @@ function canvasTap(e, wasPinch) {
   if (ud.interact === 'tokoBarang') { showBarangTokoCard(ud.barang); return; }
   if (ud.interact === 'beanBag') { showBeanBagCard(); return; }
   /* Ronde 48 — interaksi dapur (dicek sebelum 'card', pola bed/lamp). */
+  if (ud.interact === 'kmdBilik') { kmdKetuk(ud.bilik); return; }
+  if (ud.interact === 'ctWastafel') { ctKetuk(ud.w); return; } /* Kamar Mandi Bersama */
   if (ud.interact === 'stove') { toggleDapurStove(); return; }
   if (ud.interact === 'faucet') { toggleDapurFaucet(); return; }
   if (ud.interact === 'washer') { startWash('wm'); return; }
@@ -19884,7 +19898,8 @@ function mpTerimaPos(m) {
   }
   mpPindahRealmRemote(entri, m.realm, m.ts);
   entri.tx = m.x; entri.tz = m.z; entri.trot = m.rot; entri.gerak = m.gerak;
-  entri.aksi = m.aksi || null; entri.segar = !!m.segar; if (m.mt != null) { entri.mt = m.mt; entri.mtT = performance.now(); } else entri.mt = null; /* Mandi + Ruang santai */
+  entri.aksi = m.aksi || null; entri.kw = m.kw; entri.segar = !!m.segar; if (m.mt != null) { entri.mt = m.mt; entri.mtT = performance.now(); } else entri.mt = null; /* Mandi + Ruang santai */
+  var kbBaru = (m.realm === 'dapur' && m.kb != null) ? m.kb : null; if (kbBaru !== (entri.kb == null ? null : entri.kb)) { entri.kb = kbBaru; entri.kbT = kbBaru == null ? 0 : Date.now(); } if (kbBaru != null) { entri.aksi = null; entri.mt = null; } /* Kamar Mandi Bersama: bilik yang dipakai; adegan di bilik tidak pernah digambar */
   entri.pose = m.pose || 'stand'; /* Ronde 15a — pose sinkron (sudah divalidasi mpValidasiPos; hilang = 'stand') */
   emoteTerimaRemote(entri, m, Date.now()); /* Tahap 2 — emote (sudah divalidasi: id dari daftar tetap) */
   if (!entri.punyaPos) { entri.snapped = false; entri.punyaPos = true; }
@@ -21415,7 +21430,7 @@ var MS_AKSI = { mandi: 1, rebah: 1, baca: 1, ngopi: 1 };
 var MS_IK = [0, 0, 0, 0], msV = null, msV2 = null, msM = null, msQ = null, msQ2 = null;
 function msMulus(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 function msAcak(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-function msDiKamar() { return typeof myRealm === 'string' && myRealm.indexOf('room-') === 0 && !!avatar; }
+function msDiKamar() { return ((typeof myRealm === 'string' && myRealm.indexOf('room-') === 0) || !!MS.ktx) && !!avatar; }
 function msSayaP() { return avatar && avatar.userData ? avatar.userData.kbParts : null; }
 
 /* ---------- barang yang dibangun bersama anneks (ikut gugus animasi naik tingkat, dibuang bersama anneks) ---------- */
@@ -21857,7 +21872,7 @@ function msJemurSiap(P) { /* busana tokoh tergantung di tutup dinding keramik + 
   var S = P.rig.set || {}, ma = null, kunci = [S.kunciAtlas || S.kunci, S.dasar, S.aksen, S.bawahW, S.bawah, S.atas, ''].join('|');
   P.rig.g.traverse(function (o) { if (ma || !o.isMesh) return; var m0 = o.userData.msAsli || o.material; if (m0 && m0.isMeshLambertMaterial && m0.map && m0.emissiveMap === m0.map) ma = m0; }); /* bahan atlas tokoh (yang asli, bukan salinan samar) */
   if (ma && ma.map) { if (!MS.jemurBahan || MS.jemurBahan.map !== ma.map) { if (MS.jemurBahan) MS.jemurBahan.dispose(); MS.jemurBahan = new THREE.MeshLambertMaterial({ map: ma.map, emissive: 0xffffff, emissiveMap: ma.map, emissiveIntensity: ma.emissiveIntensity }); } ma = MS.jemurBahan; kunci += ma.map.uuid; }
-  if (MS.jemur && MS.jemur.userData.kunci === kunci && MS.jemur.parent === roomScene) return MS.jemur;
+  if (MS.jemur && MS.jemur.userData.kunci === kunci && MS.jemur.parent === msInduk()) return MS.jemur;
   if (MS.jemur) { if (MS.jemur.parent) MS.jemur.parent.remove(MS.jemur); MS.jemur.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); }); }
   var g = new THREE.Group(), K = new JalanKumpul(g), I = bahanInterior(), sh = UPG.titik.shower, bw = S.bawah, rokJ = (bw === 'rok' || bw === 'plisket' || bw === 'panjang' || bw === 'daster') ? bw : '', rok = !!rokJ;
   var wa = S.dasar || '#b8a4e6', wb = S.bawahW || '#39507a', lp = !!P.rig.lenganPanjang, zd = -2.05 + 0.062, zb2 = -2.05 - 0.062, yt = 2.142, zk = zd + 0.011;
@@ -21885,7 +21900,7 @@ function msJemurSiap(P) { /* busana tokoh tergantung di tutup dinding keramik + 
   } else { K.cat(wa); sampir(xa, 0.26, 0.46, 0.2); K.cat(wb); sampir(xb, 0.2, 0.36, 0.16); }
   /* handuk putih bergaris hijau */
   K.cat(0xf4f1ea); sampir(xh, 0.34, 0.5, 0.22); K.cat(0xbfd3c8); K.kotak(I.gelap, 0.342, 0.03, 0.024, xh, yt - 0.43, zd, 0);
-  K.selesai(false); g.userData.kunci = kunci; g.name = 'msJemur'; g.visible = false; roomScene.add(g); MS.jemur = g;
+  K.selesai(false); g.userData.kunci = kunci; g.name = 'msJemur'; g.visible = false; msInduk().add(g); MS.jemur = g;
   return g;
 }
 function msPoseMandi(P, Z, t) { /* santai, bertahap: basah (usap rambut ke belakang) -> sampo (gosok rambut memutar pelan) -> sabun bahu/lengan bergantian -> bilas (menyisir rambut ke belakang) -> selesai berpakaian: regang "Segar!" */
@@ -22029,7 +22044,7 @@ function msBusaPerbarui(F, dt) { /* A = tumbuh 0..1, D = luruh 0..1; butir ikut 
 
 /* ---------- air + uap + pintu shower (keadaan kamar: saya atau pemain lain sedang mandi) ---------- */
 function msAirSiap() {
-  if (MS.air && MS.air.parent === roomScene) return;
+  if (MS.air && MS.air.parent === msInduk()) return;
   var Bh = msBahan(), N = 250, i, sh = UPG.titik.shower;
   if (!MS.air) { var g = new THREE.CylinderGeometry(0.0055, 0.0055, 1, 4, 1, true); MS.air = new THREE.InstancedMesh(g, Bh.air, N); MS.air.frustumCulled = false; MS.air.castShadow = false; MS.air.count = 0; MS.air.name = 'msAir';
     /* deras: 210 untai rapat dari SELURUH muka kepala shower (r 0..0,165), panjang 0,18..0,36, laju 5,6..7,4 */
@@ -22048,7 +22063,7 @@ function msAirSiap() {
     gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.38)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     var tex = new THREE.CanvasTexture(c); MS.uapTex = tex; MS.uap = [];
     for (i = 0; i < 13; i++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, fog: false })); sp.renderOrder = 4; sp.visible = false; sp.userData = { f: msAcak(i + 21), a: msAcak(i * 3 + 9) * 6.28, r: 0.15 + 0.4 * msAcak(i * 9 + 4) }; MS.uap.push(sp); } }
-  roomScene.add(MS.air); roomScene.add(MS.cip); roomScene.add(MS.gel); roomScene.add(MS.tiraiS); roomScene.add(MS.tiraiA); roomScene.add(MS.tiraiE); MS.uap.forEach(function (sp) { roomScene.add(sp); });
+  var induk = msInduk(); induk.add(MS.air); induk.add(MS.cip); induk.add(MS.gel); induk.add(MS.tiraiS); induk.add(MS.tiraiA); induk.add(MS.tiraiE); MS.uap.forEach(function (sp) { induk.add(sp); });
 }
 function msEmbunPasang() { var k = UPG.bahan && UPG.bahan.kacaShower; if (k && !k.userData.msEmbun) { k.userData.msEmbun = true; msEmbunTambal(k); } }
 function msAirTick(dt, K) { /* K = { air, uap, pintu, embun, gel, lantai, garis, kepala } gabungan semua yang sedang mandi di kamar ini */
@@ -22152,6 +22167,7 @@ function msMandiMulai() {
   function terbingkai() { var v = MS.vK || (MS.vK = new THREE.Vector3()), i, T = [[0, 0.03], [0, tg + 0.04], [-0.3, tg * 0.8], [0.3, tg * 0.8]]; camera.updateMatrixWorld(true);
     for (i = 0; i < T.length; i++) { v.set(sh.x + T[i][0], T[i][1], sh.z).project(camera); if (!(v.z < 1 && Math.abs(v.x) < 0.86 && v.y > (i ? -0.8 : -1.25) && v.y < 0.84)) return false; } /* telapak boleh sedikit di bawah tepi (kamera ruangan potret memang begitu): luncuran langsung menjauh */ return true; }
   M.luncur = bersih(M.mulaiP) && terbingkai(); M.pulang = bersih(gp0);
+  if (MS.ktx && MS.ktx.kamAwal) MS.ktx.kamAwal(M, sh); /* bilik bersama: aturan luncur / potong diumumkan konteks */
   if (!M.luncur) { var y0 = -0.34, p0 = 0.12, d0 = (M.pot ? 3.7 : 2.7) * 1.14, h0 = d0 * Math.cos(p0), tx0 = sh.x - (M.pot ? 0.2 : 1.0), ty0 = M.pot ? 1.02 : 1.1;
     M.mulaiP.set(tx0 + Math.sin(y0) * h0, ty0 + Math.sin(p0) * d0, sh.z + Math.cos(y0) * h0); M.mulaiL.set(tx0, ty0, sh.z); M.masuk = 1.5; }
   M.ketuk = function () { if (performance.now() - M.t0 > 450) M.lewati = true; };
@@ -22195,6 +22211,7 @@ function msMandiPose(t) {
   /* kamera: dari kamera ruangan meluncur ke sudut depan-samping setinggi wajah (tidak mengintip dari atas), terus berputar pelan + mendekat sepanjang adegan, lalu pulang */
   var u = t / M.dur, ue = u * u * (3 - 2 * u) * 0.35 + u * 0.65, yaw = -0.38 - (M.pot ? 0.28 : 0.3) * ue + 0.015 * Math.sin(t * 0.5), pitch = 0.1 + 0.04 * ue, dist = (M.pot ? 3.7 : 2.7) * (1 - 0.12 * ue), h = dist * Math.cos(pitch);
   var tx = sh.x - (M.pot ? 0.2 : 1.0), ty = M.pot ? 1.02 : 1.1, tz = sh.z, sx = tx + Math.sin(yaw) * h, sy = ty + Math.sin(pitch) * dist, sz = tz + Math.cos(yaw) * h;
+  if (MS.ktx && MS.ktx.kamMandi) { var kk = MS.ktx.kamMandi(t, M, ue); tx = kk.tx; ty = kk.ty; tz = kk.tz; sx = kk.sx; sy = kk.sy; sz = kk.sz; } /* bilik bersama: kamera dari lorong */
   var wi = msMulus(t / M.masuk), wo = M.pulang === false ? 0 : msMulus((t - (M.dur - 1.3)) / 1.3), gp = cameraPos(camTarget, camYaw, camPitch, camDist);
   var px = M.mulaiP.x + (sx - M.mulaiP.x) * wi, py = M.mulaiP.y + (sy - M.mulaiP.y) * wi, pz = M.mulaiP.z + (sz - M.mulaiP.z) * wi;
   var lx = M.mulaiL.x + (tx - M.mulaiL.x) * wi, ly = M.mulaiL.y + (ty - M.mulaiL.y) * wi, lz = M.mulaiL.z + (tz - M.mulaiL.z) * wi;
@@ -22241,7 +22258,7 @@ function msSebelumRig(dt) { /* tiap bingkai sebelum pose rangka: keadaan pemain 
   if (S0 && !S0.msPose) { if (MS.mandi) S0.msPose = { jenis: 'mandi', t0: MS.mandi.t0, t: 0 }; else if (MS.aksi) { S0.msPose = { jenis: MS.aksi, t0: MS.aksiT0 }; if (roomPose) terapkanPoseKamar(); } }
   for (id in remotePlayers) { e = remotePlayers[id]; P = e && e.group && e.group.userData ? e.group.userData.kbParts : null; if (!P) continue;
     var a = e.realm === myRealm && e.aksi && MS_AKSI[e.aksi] ? e.aksi : null;
-    if (a === 'mandi' && !(UPG.tingkat >= 2)) a = null; if (a && a !== 'mandi' && !(UPG.tingkat >= 3)) a = null;
+    if ((a === 'mandi' || a === 'kloset') && !(UPG.tingkat >= 2)) a = null; if (a && a !== 'mandi' && a !== 'kloset' && !(UPG.tingkat >= 3)) a = null;
     if (a && ((a === 'rebah') !== (e.pose === 'sleep') || (a !== 'rebah' && a !== 'mandi' && e.pose !== 'sit'))) a = null; /* pose dasar harus cocok */
     if (!a) { msLabelNaik(e, false); if (P.msPose) { P.msPose = null; P.msMata = false; msPropLepas(P); } msSamarPasang(P, false); continue; }
     if (!P.msPose || P.msPose.jenis !== a) { msPropLepas(P); P.msPose = { jenis: a, t0: kini }; }
@@ -22359,6 +22376,1464 @@ upgTerapkan = function (t, pecah) { var r = msUpgTerapkanAsli(t, pecah); if (r &
 bangunDariKasur = function (diam) { var r = msBangunAsli(diam); msLepasPose(); return r; };
 (function () { var b = document.getElementById('msMandiBtn'); if (b) b.addEventListener('click', function () { msKetuk('mandi'); }); })();
 /* ==== MANDI-SANTAI-END ==== */
+/* ==== KLOSET-START ==== */
+/* Kloset (6 Des 2026, putusan pemilik: "duduk di kloset sambil main HP, kamera tetap di dalam kamar mandi").
+   Ketuk kloset (pemilik kamar, tingkat >= 2) -> tokoh jalan ke depan kloset -> tutup kloset membuka -> duduk -> keluarkan HP (digenggam satu tangan,
+   layar menyala menghadap muka, ibu jari menggulir) -> senyum / angguk / ketawa kecil -> simpan HP -> berdiri -> tutup menutup -> siram -> "Lega!".
+   Tokoh berpakaian lengkap sepanjang adegan. Pola = cutscene mandi: layar bersih (kelas `upg-bioskop`), ketuk layar = lewati, kamera ruangan tidak diubah.
+   SEMUA keadaan adegan = fungsi murni waktu adegan (klKeadaan), dipakai layar pemilik DAN layar tamu (siaran `aksi: 'kloset'` + `mt`).
+   Bunyi = berkas `assets/suara/kl-*.mp3`. Titik kait sistem kebutuhan nanti: klSelesai(). */
+var KL = { main: null, DUR: 12.0, tutup: null, selaput: null, ujiBunyi: { notif: 0, gulir: 0, siram: 0, lega: 0, tutup: 0 }, selesaiN: 0, lewatiN: 0, layar: null, kamUji: null, uji: null };
+var KL_T = { buka: 0.15, bukaL: 0.6, duduk: 1.0, dudukL: 0.95, raih: 1.75, ambil: 2.15, angkat: 2.25, angkatL: 0.75, layar: 3.05, gulir0: 3.35, senyum: 4.55, angguk: 5.95, tawa: 7.05, tawa1: 8.05, gulir1: 8.45, simpan: 8.5, simpanL: 0.65, hilang: 9.15, berdiri: 9.5, berdiriL: 0.85, tutup: 10.1, tutupL: 0.5, siram: 10.4, lega: 11.0 };
+function klLetak() { /* letak kloset + titik berdiri + jangkar duduk (m dunia) untuk kamar ini */
+  var tx = UPG.X + 2.6, vz = UPG_MANDI.z0;
+  return { x: tx, vz: vz, zc: vz + 0.36, ys: 0.415, zEngsel: vz + 0.176, sx: tx, sz: vz + 0.76, ax: tx, az: vz + 0.6, ay: POSE_SIT.y - 0.03, dkz: -0.287 };
+}
+function klKeadaan(t) { /* -> keadaan adegan pada waktu t (pemilik + tamu) */
+  var T = KL_T, m = msMulus, gul = 0, jem = 0, n, f, s;
+  var wd = m((t - T.duduk) / T.dudukL) * (1 - m((t - T.berdiri) / T.berdiriL));
+  var tutup = m((t - T.buka) / T.bukaL) * (1 - m((t - T.tutup) / T.tutupL)); /* 1 = tutup kloset terbuka */
+  var raih = m((t - T.raih) / 0.4) * (1 - m((t - T.hilang) / 0.4)); /* lengan meninggalkan paha */
+  var angkat = m((t - T.angkat) / T.angkatL) * (1 - m((t - T.simpan) / T.simpanL)); /* 0 = di saku, 1 = di depan dada */
+  if (t > T.gulir0) { var tg = Math.min(t, T.gulir0 + 3.45) - T.gulir0; if (tg >= 3.45) tg = 3.45 - 1e-9; n = Math.floor(tg / 1.15); f = tg / 1.15 - n; s = m(f / 0.26); gul = n + s; jem = s * (1 - m((f - 0.42) / 0.5));
+    if (t > T.tawa1 + 0.05) { f = (Math.min(t, T.gulir1) - T.tawa1 - 0.05) / 0.4; s = m(f / 0.65); gul += s; jem = s * (1 - m((f - 0.6) / 0.4)); } }
+  var senyum = t > T.senyum && t < T.senyum + 1.15, tawa = m((t - T.tawa) / 0.25) * (1 - m((t - T.tawa1 + 0.3) / 0.3)), angguk = m((t - T.angguk) / 0.2) * (1 - m((t - T.angguk - 0.75) / 0.25));
+  return { wd: wd, duduk: t >= T.duduk && t < T.berdiri + T.berdiriL, tutup: tutup, raih: raih, angkat: angkat, hp: t >= T.ambil && t < T.hilang, layar: t >= T.layar && t < T.simpan + 0.1, gulir: gul, jempol: jem,
+    muka: tawa > 0.35 ? 'ketawa' : (senyum || tawa > 0.02 || (t > T.tawa1 && t < T.simpan + 0.4) ? 'senyum' : 'netral'), tawa: tawa, angguk: angguk, siar: t < T.lega };
+}
+/* ---------- model kloset gantung (standar hero: mangkuk oval meruncing, cekungan + air, cincin dudukan, tutup berengsel, pelat tombol kuningan) ---------- */
+function klKisiGeo(n, seg, titik, balik, tutupKeliling) { /* kisi n baris x (seg + 1) kolom mengelilingi poros; titik(i, a) -> [x, y, z]; normal dihitung, jahitan disamakan */
+  var pos = [], uv = [], idx = [], i, j, p, q, a, v;
+  for (i = 0; i < n; i++) for (j = 0; j <= seg; j++) { a = j / seg * Math.PI * 2; v = titik(i, a); pos.push(v[0], v[1], v[2]); uv.push(j / seg * 3, i / (n - 1)); }
+  for (i = 0; i < n - 1; i++) for (j = 0; j < seg; j++) { p = i * (seg + 1) + j; q = p + seg + 1; if (balik) idx.push(p, q, p + 1, p + 1, q, q + 1); else idx.push(p, p + 1, q, p + 1, q + 1, q); }
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  if (tutupKeliling !== false) { var N = g.attributes.normal; for (i = 0; i < n; i++) { p = i * (seg + 1); q = p + seg; var x = N.getX(p) + N.getX(q), y = N.getY(p) + N.getY(q), z = N.getZ(p) + N.getZ(q), l = Math.hypot(x, y, z) || 1; N.setXYZ(p, x / l, y / l, z / l); N.setXYZ(q, x / l, y / l, z / l); } }
+  return g;
+}
+function klKlosetBangun(K, induk, B, PB, I, tx, vz) { /* K = penggabung gugus 2 (statis); induk = grup tempat mesh bergerak (tutup) */
+  var L = { zc: vz + 0.36, ys: 0.415, zEngsel: vz + 0.176 }, ao = 0.19, bo = 0.3, zl = vz + 0.4, ai = 0.113, bi = 0.163, y0 = 0.385;
+  /* mangkuk luar: oval meruncing ke bawah, menggantung 13 cm di atas lantai, sisi belakang masuk ke panel tangki */
+  var prof = [[0.02, 0.1], [0.5, 0.102], [0.62, 0.13], [0.76, 0.19], [0.88, 0.27], [0.955, 0.34], [0.985, 0.375], [0.985, y0]];
+  K.cat(null);
+  K.tambah(B.putih, klKisiGeo(prof.length, 28, function (i, a) { var r = prof[i][0], geser = (1 - r) * -0.07; return [Math.sin(a) * ao * r, prof[i][1], Math.cos(a) * bo * r + geser]; }, false), tx, 0, L.zc, 0, 0, 0);
+  /* cekungan dalam (menghadap ke atas / ke dalam) + permukaan air */
+  var cek = [[0.02, -0.17], [0.42, -0.16], [0.74, -0.11], [0.93, -0.045], [1, 0.012]];
+  K.tambah(B.putih, klKisiGeo(cek.length, 24, function (i, a) { var r = cek[i][0]; return [Math.sin(a) * ai * r, cek[i][1], Math.cos(a) * bi * r]; }, true), tx, y0, zl, 0, 0, 0);
+  K.cat(0xbfdfe8); K.tambah(I.gelap, new THREE.CircleGeometry(1, 20), tx, y0 - 0.118, zl, -Math.PI / 2, 0, 0, ai * 0.72, bi * 0.72, 1); K.cat(null);
+  /* cincin dudukan: tepi luar oval mangkuk, lubang oval di tengah, sudut membulat */
+  var cin = [[0, 0.0], [0, 0.021], [0.07, 0.03], [0.93, 0.03], [1, 0.021], [1, 0.0]];
+  K.tambah(B.putih, klKisiGeo(cin.length, 28, function (i, a) { var f = cin[i][0], s = Math.sin(a), c = Math.cos(a), xi = s * (ai + 0.002), zi = (zl - L.zc) + c * (bi + 0.002), xo = s * (ao + 0.006), zo = c * (bo + 0.006); return [xi + (xo - xi) * f, y0 + cin[i][1], zi + (zo - zi) * f]; }, true), tx, 0, L.zc, 0, 0, 0);
+  /* engsel + pelat tombol siram kuningan (di atas tutup yang terbuka) */
+  K.tambah(B.putih, geoEmpuk(0.3, 0.034, 0.05, 0.012), tx, y0 + 0.02, vz + 0.166, 0, 0, 0);
+  K.kotak(PB.kuningan, 0.17, 0.11, 0.012, tx, 1.005, vz + 0.146, 0);
+  K.cat(0xd9b574); K.tambah(I.gelap, new THREE.CylinderGeometry(0.027, 0.027, 0.008, 16), tx - 0.038, 1.005, vz + 0.154, Math.PI / 2, 0, 0); K.tambah(I.gelap, new THREE.CylinderGeometry(0.019, 0.019, 0.008, 14), tx + 0.042, 1.005, vz + 0.154, Math.PI / 2, 0, 0); K.cat(null);
+  /* tutup: mesh sendiri berengsel di garis belakang (0 = menutup, 1 = tegak bersandar di panel) */
+  var zh = L.zEngsel - L.zc, tp = [[0.0, 0.026], [0.9, 0.026], [0.975, 0.02], [1, 0.012], [1, 0.004], [0.97, 0.002], [0.0, 0.002]];
+  var gt = klKisiGeo(tp.length, 28, function (i, a) { var f = tp[i][0]; return [Math.sin(a) * (ao + 0.007) * f, tp[i][1], Math.max(0, Math.cos(a) * (bo + 0.007) * f - zh)]; }, true);
+  var tutup = new THREE.Mesh(gt, B.putih); tutup.position.set(tx, L.ys, L.zEngsel); tutup.castShadow = false; tutup.receiveShadow = true; tutup.name = 'klTutup'; induk.add(tutup);
+  /* selaput ukur: menutup lubang dudukan untuk pemindai dudukan (kbgDk) — tidak menulis warna maupun kedalaman, jadi tidak pernah tergambar */
+  if (!KL.bahanSelaput) KL.bahanSelaput = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  var sel = new THREE.Mesh(new THREE.CircleGeometry(1, 16), KL.bahanSelaput); sel.rotation.x = -Math.PI / 2; sel.scale.set(ai + 0.01, bi + 0.01, 1); sel.position.set(tx, L.ys - 0.002, zl); sel.name = 'klSelaput'; sel.castShadow = false; sel.renderOrder = -5; induk.add(sel);
+  UPG.titik.klTutup = tutup; UPG.titik.klSelaput = sel;
+}
+function klTutupSetel(w) { var t = UPG.titik.klTutup; if (t) t.rotation.x = -(Math.PI / 2 + 0.02) * w; KL.tutupW = w; }
+/* ---------- HP ---------- */
+function klLayarBahan() { /* layar HP menyala: MeshBasicMaterial + linimasa lukisan yang bisa digulir (satu tekstur dipakai bersama) */
+  if (KL.layar) return KL.layar;
+  var cv = document.createElement('canvas'); cv.width = 128; cv.height = 512; var c = cv.getContext('2d'), y, i, W = ['#ff8fa3', '#7fc8f8', '#ffd166', '#95d5b2', '#c8b6ff', '#ffb38a'];
+  c.fillStyle = '#f7f8fb'; c.fillRect(0, 0, 128, 512);
+  for (i = 0, y = 0; i < 4; i++, y += 128) { /* empat kiriman: avatar + nama + gambar + tombol suka */
+    c.fillStyle = W[(i + 4) % 6]; c.beginPath(); c.arc(16, y + 15, 8, 0, 7); c.fill();
+    c.fillStyle = '#2b2f38'; c.fillRect(30, y + 9, 44, 5); c.fillStyle = '#aab1bd'; c.fillRect(30, y + 18, 28, 4);
+    var g = c.createLinearGradient(0, y + 30, 128, y + 104); g.addColorStop(0, W[i]); g.addColorStop(1, W[(i + 2) % 6]); c.fillStyle = g; c.fillRect(6, y + 30, 116, 74);
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(40 + i * 14, y + 62, 13, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(70 - i * 9, y + 78, 44, 18);
+    c.fillStyle = '#ff5d73'; c.beginPath(); c.arc(14, y + 114, 5, 0, 7); c.fill(); c.fillStyle = '#aab1bd'; c.fillRect(26, y + 111, 34, 5); c.fillStyle = '#e3e6ec'; c.fillRect(0, y + 125, 128, 3);
+  }
+  var tx = new THREE.CanvasTexture(cv); tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, 0.5); if ('colorSpace' in tx && THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+  KL.layar = { tex: tx, nyala: new THREE.MeshBasicMaterial({ map: tx }), mati: new THREE.MeshBasicMaterial({ color: 0x0b0d10 }), badan: new THREE.MeshLambertMaterial({ color: 0x2b2f38, emissive: 0x08090b }) };
+  return KL.layar;
+}
+var KL_HP = { w: 0.07, h: 0.146, d: 0.009 }; /* m dunia */
+function klHpBuat() { /* pusat = pusat badan; +y = atas HP; +z = arah layar */
+  var Lb = klLayarBahan(), g = new THREE.Group(), H = KL_HP;
+  var b = new THREE.Mesh(geoEmpukBaru(H.w, H.h, H.d, 0.0085), Lb.badan); b.castShadow = false; g.add(b);
+  var l = new THREE.Mesh(new THREE.PlaneGeometry(H.w - 0.007, H.h - 0.009), Lb.mati); l.position.z = H.d / 2 + 0.0006; l.castShadow = false; l.name = 'klLayar'; g.add(l);
+  var k = new THREE.Mesh(geoEmpukBaru(0.022, 0.03, 0.003, 0.003), Lb.badan); k.position.set(-H.w / 2 + 0.017, H.h / 2 - 0.022, -H.d / 2 - 0.001); k.castShadow = false; g.add(k);
+  g.userData.layar = l; g.userData.msProp = true;
+  return g;
+}
+function klHpTangan(rig) { /* ukuran genggam di ruang pergelangan (satuan prim tangan): xb = bidang punggung HP, yr = tepi HP dekat pangkal ibu jari, pw / pt / ph = lebar / tebal / tinggi HP, c = pusat HP */
+  var hs = rig.B.tangan * rig.B.skala, pw = KL_HP.w / hs, pt = KL_HP.d / hs, xb = -0.0125, yr = -0.03;
+  return { hs: hs, pw: pw, pt: pt, xb: xb, xf: xb - pt, yr: yr, yl: yr - pw, c: [xb - pt / 2, yr - pw / 2, 0.03], jb: [-0.002, -0.01, 0.018] };
+}
+function klGenggamPrim(rig) { /* tangan (ruang pergelangan): telapak di punggung HP, empat jari membungkus tepi jauh HP sampai ujungnya terlihat di muka layar. Ibu jari = mesh sendiri (klJempol) supaya bisa mengayun. */
+  var ts = rig.B.tangan, G = klHpTangan(rig), L = [], i;
+  function kul(P, a, b) { return KBR.kbUV(P, 'kulit', 0.1, a === undefined ? 0.8 : a, 0.9, b === undefined ? 0.95 : b); }
+  L.push(kul(KBR.kbTabung([[-0.078, 0.011, 0.03], [-0.06, 0.0135, 0.036], [-0.03, 0.014, 0.034], [-0.004, 0.016, 0.022], [0.014, 0.02, 0.02]], 8, { tb: 0.005, halus: 2 }), 0.55, 0.95));
+  for (i = 0; i < 4; i++) { var z = -0.027 + i * 0.018, ye = G.yl - 0.0098 + (i === 0 ? 0.004 : (i === 3 ? 0.002 : 0)), xt = G.xf - 0.0045;
+    L.push(kul(KBR.kbSapu([[0.002, -0.072, z], [0.0015, (-0.072 + ye) / 2 - 0.004, z], [-0.001, ye + 0.006, z], [G.xb - G.pt * 0.5, ye - 0.0015, z], [xt, ye + 0.003, z], [xt - 0.001, ye + 0.0068, z]], [0.0088, 0.0088, 0.0087, 0.0085, 0.008, 0.0068], [0.0088, 0.0088, 0.0087, 0.0085, 0.008, 0.0068], 5, { atas: [0, 0, 1], halus: 2 }), 0.6, 0.1)); }
+  L.forEach(function (P) { KBR.kbTaruh(P, 0, 0, 0, 0, 0, 0, ts); });
+  return L;
+}
+function klJempolPasang(P) { /* ibu jari tangan 1: grup berporos di pangkal, ujung menyentuh layar; rotasi x grup = ayunan gulir */
+  var rig = P.rig; if (!rig.pgl) return null;
+  var g = rig.pgl[1], ada = g.userData.klJempol; if (ada) return ada;
+  var G = klHpTangan(rig), ts = rig.B.tangan, b = G.jb, xs = G.xf - 0.0082;
+  var pr = KBR.kbUV(KBR.kbSapu([[0, 0, 0], [-0.011, -0.012, 0.012], [xs - b[0] + 0.002, -0.03, 0.019], [xs - b[0], G.yr - G.pw * 0.42 - b[1], 0.02]], [0.0112, 0.0106, 0.0096, 0.008], [0.0112, 0.0106, 0.0096, 0.008], 6, { atas: [0, 0, 1], halus: 2 }), 'kulit', 0.1, 0.6, 0.9, 0.15);
+  KBR.kbTaruh(pr, 0, 0, 0, 0, 0, 0, ts);
+  var p = new THREE.Group(); p.position.set(b[0] * ts, b[1] * ts, b[2] * ts); p.userData.msProp = true; g.add(p);
+  var m = KBR.kbMesh([pr], rig.bahan, p); m.name = 'klJempol'; m.castShadow = false; m.userData.msProp = true;
+  g.userData.klJempol = p;
+  return p;
+}
+function klJempolLepas(rig) { if (!rig || !rig.pgl) return; var g = rig.pgl[1], p = g.userData.klJempol; if (!p) return; g.remove(p); p.traverse(function (o) { if (o.isMesh && o.geometry) o.geometry.dispose(); }); g.userData.klJempol = null; }
+function klPropPasang(P) { /* HP = anak dada (pola buku / cangkir); tangan yang menyesuaikan ke HP */
+  var rig = P.rig;
+  if (P.msProp && P.msProp.rig === rig && P.msProp.jenis === 'kloset') return P.msProp;
+  msPropLepas(P);
+  var o = klHpBuat(); o.scale.setScalar(1 / rig.B.skala); o.visible = false; rig.dada.add(o);
+  P.msProp = { rig: rig, jenis: 'kloset', o: o, saya: P === msSayaP() };
+  return P.msProp;
+}
+/* ---------- pose (dipanggil msPoseTerap saat jenis 'kloset'; tokoh sudah dipose duduk oleh rangka) ---------- */
+function klPoseTerap(P, Z, t) {
+  var rig = P.rig, B = rig.B, l = KBR.lerp, k = klKeadaan(t), Q = klPropPasang(P), o = Q.o, Lb = klLayarBahan();
+  var V = KL.pv || (KL.pv = { X: new THREE.Vector3(), Y: new THREE.Vector3(), Z: new THREE.Vector3() });
+  var w = k.raih, a = k.angkat, penuh = !!rig.pgl, sg = 1;
+  /* badan sedikit condong ke HP + bahu berguncang saat ketawa kecil */
+  rig.dada.rotation.x += 0.1 * a + 0.014 * k.tawa * Math.sin(t * 21);
+  /* HP: dari saku samping pinggul naik ke depan dada, layar miring menghadap muka */
+  var sx = B.hipW + 0.035, sy = -B.pinggang + 0.05, sz = 0.045, hx = 0.03, hy = B.bahuY - 0.2 + 0.004 * Math.sin(t * 1.3) - 0.006 * k.angguk * Math.sin((t - KL_T.angguk) * 9), hz = 0.25;
+  var e = a * a * (3 - 2 * a), busur = Math.sin(a * Math.PI) * 0.035;
+  o.position.set(l(sx, hx, e) + busur, l(sy, hy, e), l(sz, hz, e) + busur * 0.6);
+  o.rotation.set(l(0.12, -0.95, e), Math.PI + l(-0.55, 0.38, e), l(0.5, -0.05, e), 'YXZ');
+  o.visible = k.hp;
+  var ly = o.userData.layar, mau = k.layar ? Lb.nyala : Lb.mati; if (ly.material !== mau) ly.material = mau;
+  if (P.msProp.saya || !KL.main) Lb.tex.offset.y = -((k.gulir * 0.19) % 1);
+  /* tangan 1 menggenggam HP; tangan 0 tetap di paha (pose duduk) */
+  if (w > 0.001) {
+    if (penuh) { var G = klHpTangan(rig), ph = 0.5, cp = Math.cos(ph), sp = Math.sin(ph), jp;
+      if (k.hp) { msGenggam(P, 1, 'hp'); jp = klJempolPasang(P); if (jp) jp.rotation.x = l(0.2, -0.26, k.jempol) + 0.02 * Math.sin(t * 2.2); } else { msGenggam(P, 1, null); klJempolLepas(rig); }
+      V.X.set(0, 0, -1); V.Y.set(-cp, -sp, 0); V.Z.set(-sp, cp, 0);
+      var cx = G.c[0] * G.hs, cy = G.c[1] * G.hs, cz = G.c[2] * G.hs;
+      msTanganArah(rig, 1, o, V.X, V.Y, V.Z, -(V.X.x * cx + V.Y.x * cy + V.Z.x * cz), -(V.X.y * cx + V.Y.y * cy + V.Z.y * cz), -(V.X.z * cx + V.Y.z * cy + V.Z.z * cz), w, [0.6, -1.0, -0.2]);
+    } else msLengan(rig, 1, o.position.x + 0.03 - sg * B.bahuX, o.position.y - B.bahuY - 0.035, o.position.z - 0.03, w, -0.9, 0.05 * B.tangan, [0.6, -1.0, -0.2]);
+  } else if (penuh) { msGenggam(P, 1, null); klJempolLepas(rig); }
+  /* kepala menunduk ke layar; angguk kecil; saat ketawa kepala terangkat sedikit */
+  var kp = rig.kepala.rotation, tunduk = 0.5 * e + 0.09 * k.angguk * Math.sin((t - KL_T.angguk) * 9) - 0.11 * k.tawa + 0.012 * Math.sin(t * 0.8);
+  kp.set(l(kp.x, tunduk, Math.max(w, e)), l(kp.y, 0.1 * e + 0.03 * Math.sin(t * 0.45), Math.max(w, e)), l(kp.z, 0.05 * k.tawa * Math.sin(t * 3.1), Math.max(w, e)));
+  if (P.H && P.H.muka) { var mk = k.layar ? k.muka : 'oto'; if (P.H.muka.mode !== mk) P.H.muka.pilih(mk); P.klMuka = true; }
+}
+/* ---------- cutscene pemilik ---------- */
+function klBersih(nyala) { /* layar bersih total (salinan pola msBersih, penjaga memakai KL.main) */
+  document.body.classList.toggle('upg-bioskop', !!nyala);
+  if (typeof avatarLabel !== 'undefined' && avatarLabel && avatarLabel.sprite) {
+    if (nyala) { if (KL.labelDulu == null) KL.labelDulu = true; avatarLabel.sprite.visible = false; }
+    else if (KL.labelDulu != null) { avatarLabel.sprite.visible = true; KL.labelDulu = null; }
+  }
+  if (!KL.telan) KL.telan = function (e) { if (KL.main || performance.now() < (KL.telanSampai || 0)) e.stopPropagation(); };
+  var jenis = ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click'];
+  if (nyala) jenis.forEach(function (j) { window.addEventListener(j, KL.telan, true); });
+  else { KL.telanSampai = performance.now() + 400; clearTimeout(KL.telanLepas); KL.telanLepas = setTimeout(function () { if (!KL.main) jenis.forEach(function (j) { window.removeEventListener(j, KL.telan, true); }); }, 450); }
+  clearInterval(KL.bersihJaga); KL.bersihJaga = null;
+  if (nyala) KL.bersihJaga = setInterval(function () { /* bingkai kamar berhenti (keluar kamar / tab tertidur): tutup paksa */
+    var M = KL.main; if (M && M.ujiT == null && (performance.now() - M.t0) / 1000 > M.dur + 2.5) klAkhir(false);
+    if (!KL.main) klBersih(false);
+  }, 250);
+}
+function klT() { var M = KL.main; return M.ujiT != null ? M.ujiT : (performance.now() - M.t0) / 1000; }
+function klMulai() {
+  if (KL.main || MS.mandi || UPG.anim || !msDiKamar() || !tkDiKamarSendiri() || !(UPG.tingkat >= 2) || !UPG.titik.klTutup) return false;
+  var P = msSayaP(); if (!P || !P.rig) return false;
+  if (TK && TK.aktif) tkTutup();
+  if (roomPose) bangunDariKasur(true);
+  if (typeof closeCard === 'function' && cardEl.classList.contains('open')) closeCard();
+  var L = klLetak(), hs = null, kk;
+  /* ukur dudukan untuk tokoh ini lebih dulu: titik berdiri = tepat di depan dudukan, supaya telapak tidak bergeser saat duduk / berdiri */
+  avatar.position.set(L.ax, L.ay, L.az); avatar.rotation.set(0, 0, 0); avatar.updateMatrixWorld(true);
+  try { hs = kbgDkPindai(P, avatar); } catch (er) { hs = null; }
+  if (hs && hs.ok) { kk = Math.round(L.ax * 200) + ':' + Math.round(L.az * 200) + ':' + Math.round(L.ay * 200) + ':0:' + kbgAkar(avatar).id; hs.k = kk; hs.ms = 0; P.dk = hs; P.dkK = kk; L.dkz = hs.z; }
+  L.sz = L.az + L.dkz + P.rig.B.Lt * P.rig.B.skala; P.klDkz = L.dkz;
+  avatarPos.x = L.sx; avatarPos.z = L.sz; avatar.position.set(L.sx, 0, L.sz); avatar.rotation.y = 0; avatar.updateMatrixWorld(true);
+  var M = { t0: performance.now(), dur: KL.DUR, pot: isPortrait(), bunyi: {}, lewati: false, kirimT: -9, L: L };
+  M.ketuk = function () { if (performance.now() - M.t0 > 450) M.lewati = true; };
+  window.addEventListener('pointerdown', M.ketuk, true);
+  KL.main = M; MS.jalan = null; flyTarget = null;
+  if (MS.yawMau != null && !MS.aksi) camYaw = MS.yawMau; MS.yawMau = null; MS.yawDulu = null;
+  KL.ujiBunyi = { notif: 0, gulir: 0, siram: 0, lega: 0, tutup: 0 }; msMusikRunduk(true); msSuaraMuat();
+  klBersih(true);
+  klPose(0); mpKirimPos();
+  return true;
+}
+function klDudukSetel(ya) { /* samakan pose dasar dengan waktu adegan (idempoten: aman untuk waktu yang dipaku maju / mundur) */
+  var M = KL.main, L = M.L, P = msSayaP();
+  if (ya && MS.aksi !== 'kloset') {
+    if (roomPose) bangunDariKasur(true);
+    roomPose = 'sit'; poseTempat = 'ms-kloset'; MS.tempat = 'kloset'; MS.tempat0 = 'kloset';
+    poseJangkar = { x: L.ax, z: L.az, y: L.ay, rotX: 0, rotY: 0, leg: POSE_SIT.leg, pose: 'sit', bangun: { x: L.sx, z: L.sz, rotY: 0 } };
+    MS.aksi = 'kloset'; MS.aksiT0 = M.t0;
+    if (P) P.msPose = { jenis: 'kloset', t0: M.t0, t: klT() };
+    terapkanPoseKamar(); mpKirimPos();
+  } else if (!ya && MS.aksi === 'kloset') { bangunDariKasur(true); }
+}
+function klTick(dt) {
+  var M = KL.main; if (!M) return;
+  var t = klT();
+  if (M.lewati || t >= M.dur || !msDiKamar()) { klAkhir(msDiKamar()); return; }
+  klPose(t);
+}
+function klPose(t) {
+  var M = KL.main, P = msSayaP(), k = klKeadaan(t), T = KL_T, Bn = M.bunyi;
+  flyTarget = null;
+  klDudukSetel(k.duduk);
+  if (typeof avatarLabel !== 'undefined' && avatarLabel && avatarLabel.sprite) avatarLabel.sprite.visible = false; /* pose kamar menyalakan label tiap bingkai */
+  if (P && P.msPose && P.msPose.jenis === 'kloset') P.msPose.t = t;
+  if (t - M.kirimT > 1.5 || t < M.kirimT) { M.kirimT = t; mpKirimPos(); } /* waktu adegan dikirim berkala: layar tamu tidak hanyut */
+  function sekali(kk, t0, t1, nm, vol) { /* jendela longgar: bingkai yang tersendat (HP lambat) tidak membuat bunyi terlewat; bunyi masuk dari titik waktunya */ if (!Bn[kk] && t >= t0 && t < t1) { if (msSuaraMain(nm, vol, Math.max(0, t - t0))) { Bn[kk] = true; KL.ujiBunyi[nm.slice(2).toLowerCase()]++; } } }
+  sekali('tutup0', T.buka + 0.3, T.buka + 1.5, 'klTutup', 0.4);
+  sekali('notif', T.layar, T.layar + 1.6, 'klNotif', 0.5);
+  sekali('gulir', T.gulir0, T.gulir0 + 4.2, 'klGulir', 0.5);
+  sekali('tutup1', T.tutup + 0.42, T.tutup + 1.6, 'klTutup', 0.5);
+  sekali('siram', T.siram, T.siram + 1.2, 'klSiram', 0.62);
+  if (!Bn.lega && t >= T.lega) { Bn.lega = true; KL.ujiBunyi.lega++; msSuaraMain('klLega', 0.62); klSorak(); }
+  klKameraPasang(t);
+}
+function klKameraHitung(t, pot, L, hasil) { /* kamera DI DALAM kamar mandi: dari barat-daya kloset, mengorbit pelan ke samping sambil mendekat (fungsi murni waktu) */
+  var u = Math.max(0, Math.min(1, t / KL.DUR)), sb = Math.sin(Math.PI * u), c = msMulus((t - 0.7) / 2.6) * (1 - msMulus((t - 8.6) / 2.4)); /* c = 1 selama duduk (kamera dekat + menyamping), 0 saat berdiri (mundur ke diagonal: seluruh badan muat) */
+  var yaw = -0.86 - 0.26 * c - 0.1 * sb + 0.012 * Math.sin(t * 0.5), pitch = 0.26 + 0.06 * u, dist = (pot ? 2.95 - 0.62 * c - 0.1 * u : 2.4 - 0.5 * c - 0.08 * u), h = dist * Math.cos(pitch);
+  var ak = msMulus((t - 9.4) / 1.6), tx = L.x - (pot ? 0.04 : 0.3), ty = (pot ? 0.8 + 0.2 * (1 - c) + 0.2 * ak : 0.78 + 0.2 * (1 - c) + 0.04 * ak), tz = L.az + 0.16; /* ak: sesudah berdiri bidikan naik -> kepala turun di bingkai, memberi ruang tulisan \"Lega!\" di atasnya */
+  hasil.px = tx + Math.sin(yaw) * h; hasil.py = ty + Math.sin(pitch) * dist; hasil.pz = tz + Math.cos(yaw) * h; hasil.lx = tx; hasil.ly = ty; hasil.lz = tz;
+  return hasil;
+}
+function klKameraPasang(t) {
+  var M = KL.main, c = klKameraHitung(t, M.pot, M.L, KL.kamH || (KL.kamH = {}));
+  camera.position.set(c.px, c.py, c.pz); camera.lookAt(c.lx, c.ly, c.lz);
+}
+function klAkhir(diKamar) {
+  var M = KL.main; if (!M) return;
+  KL.main = null; window.removeEventListener('pointerdown', M.ketuk, true);
+  if (MS.aksi === 'kloset') bangunDariKasur(true); /* berdiri di depan kloset; msLepasPose melepas pose + HP */
+  var P = msSayaP(); if (P) { klRapikan(P); P.wD = 0; P.klT = null; P.klLaju = 0; P.klGeser = false; }
+  klTutupSetel(0); msMusikRunduk(false);
+  klBersih(false);
+  if (M.lewati || !diKamar) { klSuaraHenti(); KL.lewatiN++; }
+  if (diKamar) { var gp = cameraPos(camTarget, camYaw, camPitch, camDist); camera.position.set(gp.x, gp.y, gp.z); camera.lookAt(camTarget.x, camTarget.y + 1.5, camTarget.z);
+    if (!M.bunyi.lega) { KL.ujiBunyi.lega++; msSuaraMain('klLega', 0.62); klSorak(); }
+    KL.selesaiN++; klSelesai(); }
+  mpKirimPos();
+}
+function klSelesai() { /* TITIK KAIT (sistem kebutuhan lapar / capek dll. dirancang terpisah): dipanggil sekali tiap kali pemilik selesai memakai kloset (tuntas ATAU dilewati), sesudah tokoh berdiri lagi.
+     Sekarang sengaja kosong selain mencatat waktu — efeknya cukup tulisan "Lega!". */
+  KL.selesaiT = Date.now();
+}
+function klRapikan(P) { /* lepas semua bawaan adegan dari satu tokoh */
+  if (P.msProp && P.msProp.jenis === 'kloset') msPropLepas(P);
+  if (P.rig) klJempolLepas(P.rig);
+  if (P.klMuka) { P.klMuka = false; if (P.H && P.H.muka && P.H.muka.mode !== 'tidur') P.H.muka.pilih('oto'); }
+}
+function klSorak() { var el = document.getElementById('klSorak'); if (!el) return; el.classList.remove('tampil'); void el.offsetWidth; el.classList.add('tampil'); }
+function klSuaraHenti() { /* lewati: semua bunyi kloset berhenti, kecuali cap "Lega" */
+  var U = MS_SUARA, c = (typeof SUARA !== 'undefined' && SUARA) ? SUARA.ctx : null;
+  U.main.slice().forEach(function (r) { if (r.k === 'klLega' || r.k.indexOf('kl') !== 0) return; var i = U.main.indexOf(r); if (i >= 0) U.main.splice(i, 1); if (!c) return;
+    try { var t = c.currentTime; r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0.0001, t + 0.12); r.src.stop(t + 0.15); } catch (x) { /* abaikan */ } });
+}
+/* ---------- tiap bingkai: sebelum + sesudah pose rangka ---------- */
+function klWaktuTamu(e, kini) { return e.mt != null ? Math.min(KL.DUR, e.mt + (KL.uji && KL.uji.mtPaku ? 0 : (kini - e.mtT) / 1000)) : 5; }
+function klSebelumRig() { /* bobot duduk = fungsi waktu adegan (bukan redaman waktu nyata): duduk / berdiri pelan, sama di layar pemilik + tamu */
+  var kini = performance.now(), id, e, P, t;
+  if (!msDiKamar()) return;
+  P = msSayaP();
+  if (P) { if (KL.main) { t = klT(); P.klT = t; P.klLaju = 1e-7; P.wD = klKeadaan(t).wd; } else if (P.klT != null) { P.klT = null; P.klLaju = 0; } }
+  for (id in remotePlayers) { e = remotePlayers[id]; P = e && e.group && e.group.userData ? e.group.userData.kbParts : null; if (!P) continue;
+    if (e.realm === myRealm && e.aksi === 'kloset' && UPG.tingkat >= 2) { t = klWaktuTamu(e, kini); P.klDkz = klLetak().dkz; /* layar tamu: tetapan dudukan kloset (pemilik mengukur -0,2868; beda < 1 mm) — pindai di layar tamu tidak andal saat tokoh masih berdiri */ P.klT = t; P.klLaju = 1e-7; P.wD = klKeadaan(t).wd; if (P.msPose && P.msPose.jenis === 'kloset') P.msPose.t = t;
+      /* grup tokoh di layar tamu = aturan layar pemilik (bukan interpolasi jaringan / tinggi duduk umum): berdiri di titik berdiri, duduk di jangkar kloset */
+      if (P.rig && e.group.visible && t < KL_T.lega) { var Lt = klLetak(), dd = e.pose === 'sit'; e.group.position.set(Lt.ax, dd ? Lt.ay : 0, dd ? Lt.az : Lt.az + Lt.dkz + P.rig.B.Lt * P.rig.B.skala); e.group.rotation.y = 0; if (!dd) P.wD = 0; if (P.klDd !== dd || Math.abs(P.px - Lt.ax) > 1e-6 || Math.abs(P.pz - e.group.position.z) > 1e-6) { P.klDd = dd; P.px = null; } /* pindah titik berdiri <-> jangkar bukan langkah kaki: laju jalan dinolkan */ } }
+    else if (P.klT != null) { P.klT = null; P.klLaju = 0; P.klDkz = null; } }
+}
+function klSesudahRig() {
+  var i, R, L, k, tutup = 0, o, g;
+  if (!msDiKamar() || !(UPG.tingkat >= 2)) { for (i = 0; i < KBG_DAFTAR.length; i++) if (KBG_DAFTAR[i].klMuka || (KBG_DAFTAR[i].msProp && KBG_DAFTAR[i].msProp.jenis === 'kloset')) klRapikan(KBG_DAFTAR[i]); if (KL.main && !msDiKamar()) klAkhir(false); return; }
+  L = klLetak();
+  for (i = 0; i < KBG_DAFTAR.length; i++) { R = KBG_DAFTAR[i]; if (!R.rig) continue;
+    if (R.klT != null) { k = klKeadaan(R.klT); tutup = Math.max(tutup, k.tutup);
+      /* tokoh selalu di garis berdiri -> jangkar duduk sesuai bobot duduk, di mana pun grupnya sedang berada (pemilik: grup melompat ke jangkar; tamu: grup diinterpolasi jaringan) */
+      /* Telapak TETAP di lantai dan tidak bergeser selama duduk / berdiri: betis tegak, paha berputar di lutut -> pinggul menempuh busur (bukan garis lurus).
+         Dihitung dari bobot duduk w, di mana pun grup tokoh sedang berada (pemilik: grup di jangkar; tamu: grup diinterpolasi jaringan). */
+      o = R.g; g = R.rig.g;
+      if (o && o.position && R.klT < KL_T.lega) { var w = k.wd, Bq = R.rig.B, Lp = Bq.Lt * Bq.skala, sd = Math.sin(w * Math.PI / 2), cd = Math.cos(w * Math.PI / 2), ada = R.dk && R.dk.ok && w > 0;
+        var dkz = R.klDkz != null ? R.klDkz : L.dkz;
+        var dx = L.ax - o.position.x, dy = Lp * (cd - 1 + w) - o.position.y * (1 - w), dz = L.az + dkz + Lp * (1 - sd) - o.position.z - (ada ? R.dk.z * w : 0);
+        if (Math.abs(dx) < 1.2 && Math.abs(L.az - o.position.z) < 1.5 && Math.abs(o.position.y) < 0.6) { var c = Math.cos(o.rotation.y), s = Math.sin(o.rotation.y), sk = g.parent.getWorldScale(KL.vs || (KL.vs = new THREE.Vector3())).x || 1; g.position.x += (dx * c - dz * s) / sk; g.position.y += dy / sk; g.position.z += (dx * s + dz * c) / sk; } }
+    }
+    if ((R.klMuka || (R.msProp && R.msProp.jenis === 'kloset')) && !(R.msPose && R.msPose.jenis === 'kloset')) klRapikan(R);
+  }
+  klTutupSetel(tutup);
+  if (UPG.titik.klSelaput) UPG.titik.klSelaput.visible = true;
+}
+/* ---------- sambungan ke Mandi + Ruang santai (fungsi lama dibungkus; perilaku mandi / Ruang santai tidak berubah) ---------- */
+MS_AKSI.kloset = 1;
+MS_SUARA.berkas.klNotif = 'kl-notif.mp3'; MS_SUARA.berkas.klGulir = 'kl-gulir.mp3'; MS_SUARA.berkas.klSiram = 'kl-siram.mp3'; MS_SUARA.berkas.klLega = 'kl-lega.mp3'; MS_SUARA.berkas.klTutup = 'kl-tutup.mp3';
+var klAsli = { daftar: msTitikDaftar, ketuk: msKetuk, prim: msGenggamPrim, lepas: msPropLepas, pos: msPasangPos, sebelum: msSebelumRig, sesudah: msSesudahRig, kamera: msKamera, pose: msPoseTerap };
+msTitikDaftar = function () { var D = klAsli.daftar(); if (UPG.tingkat >= 2 && UPG.titik.klTutup) { var L = klLetak(); D.push({ id: 'kloset', tanda: [L.x - 0.02, 0.86, L.vz + 0.52], kotak: [L.x, 0.5, L.vz + 0.36, 0.5, 1.0, 0.72], sisi: 1 }); } return D; };
+msKetuk = function (id) {
+  if (KL.main) return;
+  if (id !== 'kloset') return klAsli.ketuk(id);
+  if (MS.mandi || UPG.anim || !msDiKamar() || (TK && TK.aktif)) return;
+  if (!(UPG.tingkat >= 2 && UPG.titik.klTutup)) return;
+  if (!tkDiKamarSendiri()) { toastKosan('🚽 Kloset ini cuma buat pemilik kamar'); return; }
+  if (roomPose) bangunDariKasur(true);
+  var L = klLetak(), R = msRute(1, L.sx, L.sz) || [];
+  if (avatarPos.x > UPG.X + 2.45 && avatarPos.z > UPG_MANDI.z0 + 1.5) { R.push([UPG.X + 2.9, -1.5]); R.push([UPG.X + 1.9, -1.5]); } /* dari dalam shower: keluar lewat pintu kaca dulu */
+  if (!(avatarPos.x > UPG.X + 2.1 && avatarPos.z < UPG_MANDI.z0 + 1.4)) R.push([UPG.X + 1.95, L.sz + 0.25]);
+  msSuaraMuat();
+  msJalanKe(R, { x: L.sx, z: L.sz, rot: 0 }, klMulai);
+};
+msGenggamPrim = function (rig, jenis) { return jenis === 'hp' ? klGenggamPrim(rig) : klAsli.prim(rig, jenis); };
+msPropLepas = function (P) { if (P.msProp && P.msProp.jenis === 'kloset' && P.msProp.rig) klJempolLepas(P.msProp.rig); return klAsli.lepas(P); };
+msPasangPos = function (o) { o = klAsli.pos(o); if (KL.main) { if (klKeadaan(klT()).siar) { o.aksi = 'kloset'; o.mt = Math.round(klT() * 10) / 10; } else if (o.aksi === 'kloset') delete o.aksi; } return o; };
+msSebelumRig = function (dt) { klAsli.sebelum(dt); klSebelumRig(); };
+msSesudahRig = function (dt) { klAsli.sesudah(dt); klSesudahRig(); };
+msKamera = function (dt) { klAsli.kamera(dt); if (KL.main) klTick(dt); if (KL.kamUji) { camera.position.set(KL.kamUji[0], KL.kamUji[1], KL.kamUji[2]); camera.lookAt(KL.kamUji[3], KL.kamUji[4], KL.kamUji[5]); } };
+msPoseTerap = function (P, dt) { var Z = P.msPose; if (Z && Z.jenis === 'kloset') { P.msMata = false; klPoseTerap(P, Z, Z.t != null ? Z.t : (performance.now() - Z.t0) / 1000); return; } return klAsli.pose(P, dt); };
+/* ==== KLOSET-END ==== */
+/* ==== SENSOR-KLOSET-START ==== */
+/* Sensor kloset (6 Des 2026, koreksi pemilik: "di kloset disensor lah" + "jangan dari bahu... dari pinggang").
+   Selama tokoh duduk di kloset (mulai turun duduk .. selesai berdiri) wilayah PINGGANG -> LUTUT + dudukan kloset ditutup mozaik kotak-kotak ala sensor TV.
+   Dada, bahu, lengan, kepala dan HP tetap terlihat (lengan + HP digambar SESUDAH sensor). Betis + kaki terlihat.
+   KOREKSI pemilik 7 Des 04:12 ("jangan sampai keliatan dari pinggang ke paha", "itu celana masih keliatan"): mozaik yang mengambil warna dari gambar adegan DIBUANG
+   (warna celana + bentuk paha masih terbaca). Sekarang sensor TERTUTUP BUTA: ubin kotak-kotak berwarna netral buatan sendiri (abu-krem .. abu kebiruan, berganti pelan),
+   tak tembus pandang 100%, tidak mengambil satu piksel pun dari tokoh. Wilayah = garis pinggang sampai MELEWATI lutut + dudukan, dengan pinggiran lebih lebar.
+   Cara: satu bidang tak tembus pandang menghadap kamera (tanpa uji kedalaman, urutan gambar 50), warna dihitung di shader dari nomor ubin + waktu adegan. Tanpa gambar bantu, tanpa render tambahan.
+   VONIS pemilik 7 Des 06:12 ("udah bener sih, tapi kayak kotak banget gak smooth kayak game lain contoh the sims, atau kameranya dikunci aja pas di kloset"):
+   tertutup buta DIPERTAHANKAN; BENTUK diganti dari satu papan persegi jadi gumpalan mozaik ala The Sims yang mengikuti badan: siluet = gabungan lingkaran
+   (pinggang, pinggul, paha, lutut, dudukan) -> membulat dari sudut mana pun; ubin kecil (2,8 cm); inti selalu tertutup 100%, pinggir selebar ~3 ubin rontok acak
+   (ubin tepi makin jarang, berganti pelan) sehingga menyatu; warna krem-kulit keabuan buatan sendiri. Kamera pemilik DIKUNCI selama adegan (geser / cubit / roda tak berefek).
+   Keadaan = fungsi murni waktu adegan (R.klT) -> layar pemilik dan layar tamu sama. Tidak mengubah urutan, durasi, kamera, bunyi, "Lega!", klSelesai(). */
+var KS = { mesh: null, aktif: null, kotak: 0.028, N: 32, pudar: 3.2, uji: null, info: null, RO: 50 };
+function ksBobot(t) { var T = KL_T; return msMulus((t - (T.duduk - 0.38)) / 0.3) * (1 - msMulus((t - (T.berdiri + T.berdiriL + 0.02)) / 0.3)); } /* 1 penuh sebelum mulai turun duduk, masih 1 sampai selesai berdiri */
+function ksBuat() {
+  if (KS.mesh) return KS.mesh;
+  var bahan = new THREE.ShaderMaterial({
+    uniforms: { uGrid: { value: new THREE.Vector2(8, 8) }, uOff: { value: 0 }, uS: { value: 0 }, uT: { value: 0 }, uOrg: { value: new THREE.Vector2() }, uUk: { value: new THREE.Vector2(1, 1) }, uKt: { value: 0.028 }, uPudar: { value: 3.2 }, uAtas: { value: 0 }, uN: { value: 0 }, uC: { value: (function () { var a = [], i; for (i = 0; i < 32; i++) a.push(new THREE.Vector3()); return a; })() } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec2 uGrid; uniform float uOff; uniform float uS; uniform float uT; uniform vec2 uOrg; uniform vec2 uUk; uniform float uKt; uniform float uPudar; uniform float uAtas; uniform int uN; uniform vec3 uC[32]; varying vec2 vUv;\n' +
+      'float ksH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
+      'void main() { vec2 k = min(floor(vUv * uGrid), uGrid - 1.0); vec2 id = vec2(k.x + uOff, uGrid.y - 1.0 - k.y); float h = ksH(id);\n' +
+      '  if (h * 0.98 >= uS) discard;\n' +
+      '  vec2 q = uOrg + (k + 0.5) / uGrid * uUk; float d = 1e9;\n' + /* q = pusat ubin (m, bidang acuan); d = jarak ke gabungan lingkaran (<= 0 di dalam) */
+      '  for (int i = 0; i < 32; i++) { if (i >= uN) break; d = min(d, distance(q, uC[i].xy) - uC[i].z); }\n' +
+      '  float tau = uT * 0.55 + h * 9.0, f = fract(tau), g = floor(tau); f = f * f * (3.0 - 2.0 * f);\n' + /* tiap ubin berganti nada pelan, tidak serempak */
+      '  float v = mix(ksH(id + g * 1.37), ksH(id + (g + 1.0) * 1.37), f);\n' +
+      '  if (uOrg.y + vUv.y * uUk.y > uAtas + uKt * 0.4 * ksH(vec2(id.x, 7.0))) discard;\n' +
+      '  float e = d / (uKt * uPudar);\n' + /* e <= 0: inti (selalu tertutup); 0..1: pinggir, ubin makin jarang ke luar */
+      '  if (e > 0.0) { float p = 1.0 - e; if (p <= 0.0 || fract(h * 3.71 + v * 0.35) >= p * p) discard; }\n' +
+      '  vec3 c = mix(vec3(0.60, 0.45, 0.35), vec3(0.30, 0.25, 0.23), v) * (0.9 + 0.2 * fract(h * 7.31));\n' + /* krem-kulit .. abu hangat: warna sendiri, bukan warna tokoh */
+      '  gl_FragColor = vec4(c, 1.0);\n' +
+      '  #include <colorspace_fragment>\n}',
+    depthTest: false, depthWrite: false, transparent: false, fog: false, toneMapped: false });
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bahan); m.frustumCulled = false; m.renderOrder = KS.RO; m.castShadow = false; m.receiveShadow = false; m.visible = false; m.name = 'ksSensor';
+  KS.mesh = m; KS.v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]; KS.q = new THREE.Quaternion(); KS.mi = new THREE.Matrix4(); KS.sz = new THREE.Vector2();
+  return m;
+}
+function ksBola(R, L) { /* -> daftar bola [x, y, z, r] (m dunia) yang WAJIB tertutup: pinggang, pinggul, dua paha, dua lutut, cincin dudukan kloset */
+  var rig = R.rig, B = rig.B, sk = B.skala, D = KS.bola || (KS.bola = []), n = 0, v = KS.v[0], a = KS.v[1], b = KS.v[2], i, j, rok = rig.rokJenis ? 0.03 : 0.012, tb = (rig.tebalBadan || 0) * sk;
+  function tb4(x, y, z, r) { var o = D[n] || (D[n] = [0, 0, 0, 0]); o[0] = x; o[1] = y; o[2] = z; o[3] = r; n++; }
+  rig.dada.getWorldPosition(v); rig.pinggul.getWorldPosition(a); rig.pinggul.getWorldQuaternion(KS.q);
+  var rw = (Math.max(B.pgW, B.hipW * 0.86) + 0.012) * sk + tb + rok * 0.5;
+  for (i = 0; i < 3; i++) { /* garis pinggang (pangkal dada = ikat pinggang) .. pinggul: tiga bola mendatar, tepi atasnya = garis pinggang */
+    var f = i / 2, lx = (i - 1) * rw * 0.62; b.set(lx, 0, 0).applyQuaternion(KS.q);
+    tb4(v.x + b.x, v.y - rw * 0.45, v.z + b.z, rw * 0.45); tb4(a.x + b.x * 1.25, a.y, a.z + b.z * 1.25, (B.hipW * 0.62 + 0.02) * sk + rok + tb * 0.5); }
+  b.set(0, 0, -0.07 * sk).applyQuaternion(KS.q); tb4(a.x + b.x, a.y + b.y - 0.02 * sk, a.z + b.z, (B.hipW * 0.7) * sk + rok); /* bokong */
+  for (i = 0; i < 2; i++) { rig.kaki[i].getWorldPosition(a); rig.lutut[i].getWorldPosition(b); var rp = (B.rK + 0.022) * sk + rok;
+    for (j = 0; j <= 4; j++) { f = j / 4; tb4(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f, rp + 0.012 * sk); }
+    rig.telapak[i].getWorldPosition(a); for (j = 1; j <= 1; j++) { f = 0.2; tb4(b.x + (a.x - b.x) * f, b.y + (a.y - b.y) * f, b.z + (a.z - b.z) * f, rp); } } /* melewati lutut: sepertiga atas betis ikut tertutup */
+  rig.kaki[0].getWorldPosition(a); rig.kaki[1].getWorldPosition(b); var p0x = a.x, p0y = a.y, p0z = a.z, p1x = b.x, p1y = b.y, p1z = b.z; rig.lutut[0].getWorldPosition(a); rig.lutut[1].getWorldPosition(b);
+    for (j = 0; j <= 3; j++) { f = j / 3; var ex = p0x + (a.x - p0x) * f, ey = p0y + (a.y - p0y) * f, ez = p0z + (a.z - p0z) * f, gx = p1x + (b.x - p1x) * f, gy = p1y + (b.y - p1y) * f, gz = p1z + (b.z - p1z) * f;
+      tb4((ex + gx) / 2, (ey + gy) / 2, (ez + gz) / 2, Math.sqrt((ex - gx) * (ex - gx) + (ey - gy) * (ey - gy) + (ez - gz) * (ez - gz)) / 2 + (B.rK + 0.01) * sk + rok); } /* sela dua paha (rok / selangkangan) */
+  for (i = -1; i <= 1; i++) tb4(L.x, 0.36, L.zc + i * 0.115, 0.205); /* dudukan + mangkuk kloset: tiga bola berjajar sepanjang lonjong dudukan */
+  D.length = n; return D;
+}
+function ksLenganNaik(R, ya) { /* lengan + kepala + HP digambar sesudah sensor, tetap dengan uji kedalaman (versi penuh: bagian lengan / kepala = mesh sendiri) -> tampil di depan sensor dari sudut mana pun, termasuk dari atas. Versi ringan (satu mesh berkulit): hanya HP. */
+  var rig = R.rig, RO = KS.RO + 1;
+  function naik(o) { if (o.isMesh && o.renderOrder !== RO) { o.userData.ksRO = o.renderOrder; o.renderOrder = RO; } }
+  if (ya) { if (rig.pgl) { rig.lengan[0].traverse(naik); rig.lengan[1].traverse(naik); rig.kepala.traverse(naik); } if (R.msProp && R.msProp.jenis === 'kloset' && R.msProp.o) R.msProp.o.traverse(naik); R.ksNaik = true; }
+  else if (R.ksNaik) { R.ksNaik = false; rig.g.traverse(function (o) { if (o.isMesh && o.userData.ksRO != null) { o.renderOrder = o.userData.ksRO; o.userData.ksRO = null; } }); }
+}
+function ksPadam() { if (KS.mesh) { KS.mesh.visible = false; KS.mesh.material.uniforms.uS.value = 0; } if (KS.aktif) { if (KS.aktif.rig) ksLenganNaik(KS.aktif, false); KS.aktif = null; } KS.info = null; }
+function ksTick() {
+  var i, R = null, P, s = 0, t = 0;
+  if (msDiKamar() && UPG.tingkat >= 2) for (i = 0; i < KBG_DAFTAR.length; i++) { P = KBG_DAFTAR[i]; if (P.rig && P.klT != null && P.rig.g.parent && P.g && P.g.visible !== false) { var sb = ksBobot(P.klT); if (sb > s) { s = sb; R = P; t = P.klT; } } }
+  if (!R || s <= 0.001) { if (KS.aktif || (KS.mesh && KS.mesh.visible)) ksPadam(); return; }
+  var m = ksBuat(), U = m.material.uniforms, L = klLetak(), v = KS.v[0], D, n, k, d0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  if (m.parent !== msInduk()) msInduk().add(m);
+  if (KS.aktif && KS.aktif !== R) { if (KS.aktif.rig) ksLenganNaik(KS.aktif, false); }
+  KS.aktif = R; ksLenganNaik(R, true);
+  R.rig.g.updateWorldMatrix(true, true); camera.updateMatrixWorld(true); KS.mi.copy(camera.matrixWorld).invert();
+  D = ksBola(R, L); n = D.length;
+  R.rig.pinggul.getWorldPosition(v).applyMatrix4(KS.mi); d0 = Math.max(0.3, -v.z); KS.ancX = v.x * d0 / Math.max(0.12, -v.z); /* kedalaman acuan = pinggul */
+  for (k = 0; k < n; k++) { v.set(D[k][0], D[k][1], D[k][2]).applyMatrix4(KS.mi); var dz = Math.max(0.12, -v.z - D[k][3]), f = d0 / dz, r = D[k][3] * f, px = v.x * d0 / Math.max(0.12, -v.z), py = v.y * d0 / Math.max(0.12, -v.z);
+    /* bola di kedalaman z: bayangannya di bidang acuan; jari-jari dibesarkan memakai sisi bola yang terdekat ke kamera (aman) */
+    if (k < KS.N) U.uC.value[k].set(px, py, r);
+    if (px - r < x0) x0 = px - r; if (px + r > x1) x1 = px + r; if (py - r < y0) y0 = py - r; if (py + r > y1) y1 = py + r; }
+  U.uN.value = Math.min(n, KS.N);
+  /* tepi atas = garis pinggang persis (bukan dibulatkan naik ke dada); sisi lain dibulatkan keluar ke kelipatan kotak */
+  /* ukuran kotak TETAP di dunia (2,8 cm di kedalaman pinggul): kotak membesar / mengecil bersama tokoh saat kamera mendekat / menjauh, seperti menempel di badan; batas bawah 2,4% sisi pendek layar (±9 px di 360) supaya tetap terbaca kotak-kotak saat tokoh kecil di layar (lanskap / dilihat dari jauh) */
+  renderer.getSize(KS.sz); var kt = Math.max(KS.kotak, 0.048 * Math.min(KS.sz.x, KS.sz.y) * d0 / (camera.projectionMatrix.elements[5] * Math.max(1, KS.sz.y))), tepi = 0, cols, rows, aman;
+  aman = kt * 0.75 + 0.012 + (R.rig.rokJenis ? 0.02 : 0); /* inti dibesarkan: setengah diagonal ubin (pusat ubin yang diuji, bukan tiap piksel) + pinggiran */
+  for (k = 0; k < U.uN.value; k++) U.uC.value[k].z += aman;
+  tepi = aman + kt * (KS.pudar + 0.5); x0 -= tepi; x1 += tepi; y0 -= tepi; var yAtas = y1 + (R.rig.rokJenis ? 0.03 : 0.006); U.uAtas.value = yAtas; y1 = yAtas + kt * 0.4; /* ke atas: dipotong per piksel di garis pinggang (rok: ban pinggang +3 cm) + gerigi <= 0,4 ubin per kolom -> sensor mulai di pinggang, tidak merambat ke dada */
+  /* kisi kotak DITAMBATKAN ke tokoh (kolom dihitung dari sumbu pinggul, baris dihitung dari garis pinggang) dan ukuran kotak tetap di layar:
+     waktu wilayah melebar / menyempit, kotak baru ditambah di tepi — kotak yang sudah ada tidak bergeser dan tidak berganti corak (tidak berkedip) */
+  var ancX = KS.ancX, i0 = Math.floor((x0 - ancX) / kt), i1 = Math.ceil((x1 - ancX) / kt); cols = Math.max(3, i1 - i0); rows = Math.max(3, Math.ceil((y1 - y0) / kt));
+  var w = cols * kt, h = rows * kt, cx = ancX + i0 * kt + w / 2, yb = y1 - h; /* yb = tepi bawah; atas tetap y1 */
+  m.quaternion.copy(camera.quaternion); m.scale.set(w, h, 1);
+  v.set(cx, yb + h / 2, -d0).applyMatrix4(camera.matrixWorld); m.position.copy(v); m.updateMatrixWorld(true);
+  /* koordinat layar (0..1) sudut kiri-bawah + kanan-atas bidang (untuk alat ukur) */
+  var PM = camera.projectionMatrix.elements, ax = (cx - w / 2) * PM[0] / d0, bx = (cx + w / 2) * PM[0] / d0, ay = yb * PM[5] / d0, by = yAtas * PM[5] / d0; /* tepi atas yang dilaporkan = garis pinggang (gerigi <= 0,4 ubin di atasnya) */
+  U.uGrid.value.set(cols, rows); U.uOff.value = i0; U.uS.value = s; U.uT.value = t; U.uOrg.value.set(cx - w / 2, yb); U.uUk.value.set(w, h); U.uKt.value = kt; U.uPudar.value = KS.pudar;
+  KS.info = { t: t, s: s, x0: ax * 0.5 + 0.5, y0: ay * 0.5 + 0.5, x1: bx * 0.5 + 0.5, y1: by * 0.5 + 0.5, cols: cols, rows: rows, d0: d0, kt: kt, i0: i0, penuh: !!R.rig.pgl };
+  m.visible = true;
+}
+var ksAsli = { sesudah: msSesudahRig };
+function ksKunciKamera() { /* kamera pemilik terkunci selama adegan kloset: nilai orbit saat adegan mulai dipaku tiap bingkai (geser / cubit sudah ditelan blok kloset; ini menutup roda + jalur lain) -> sesudah adegan kamera ruangan pulih persis */
+  if (KL.main) { if (!KS.kam) KS.kam = [camYaw, camPitch, camDist]; else { camYaw = KS.kam[0]; camPitch = KS.kam[1]; camDist = KS.kam[2]; } } else if (KS.kam) { camYaw = KS.kam[0]; camPitch = KS.kam[1]; camDist = KS.kam[2]; KS.kam = null; }
+}
+msSesudahRig = function (dt) { ksAsli.sesudah(dt); ksKunciKamera(); ksTick(); };
+/* ==== SENSOR-KLOSET-END ==== */
+/* ==== BAR-ADEGAN-START ====
+   Bar kemajuan adegan (permintaan pemilik 7 Des 06:15: "pake bar loading seharusnya gak sih?" -> "Pasang di kloset sama mandi").
+   Satu bar tipis di bawah-tengah layar selama cutscene KLOSET dan MANDI, hanya di layar pemain yang menjalani adegan (KL.main / MS.mandi hanya ada di pemilik).
+   Tanpa angka / teks / ikon. Nilai = fungsi murni waktu adegan: terisi 0 -> 100% tepat 0,5 dtk sebelum tulisan akhir ("Lega!" / "Segar!"), lalu memudar habis 0,1 dtk sebelum tulisan itu.
+   Adegan dilewati / selesai / keluar kamar -> bar langsung hilang. Tidak mengubah adegan apa pun (hanya membaca KL.main, MS.mandi, klT(), msMandiT(), KL_T.lega, MS_T.segar). */
+var AB = { el: null, isi: null, info: { adegan: null, p: 0, o: 0 } };
+function abNilai(t, ujung) { /* -> [isi 0..1, opasitas 0..1] */
+  var p = Math.max(0, Math.min(1, t / ujung)), o = Math.max(0, Math.min(1, Math.min(t / 0.45, (ujung + 0.4 - t) / 0.3)));
+  return [p, o * o * (3 - 2 * o)];
+}
+function abBuat() {
+  var g = document.createElement('style');
+  g.textContent = '#adeganBar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 44vw; height: 4px; margin-left: -22vw; border-radius: 999px; overflow: hidden; z-index: 60; pointer-events: none; display: none; opacity: 0; background: rgba(18, 20, 26, 0.36); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }\n' +
+    '#adeganBar > i { display: block; width: 100%; height: 100%; border-radius: 999px; background: rgba(255, 245, 228, 0.95); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }\n' +
+    '@media (orientation: landscape) { #adeganBar { width: 28vw; margin-left: -14vw; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); } }\n' +
+    /* layar bersih adegan menyembunyikan semua anak body; bar ini satu-satunya pengecualian (id diulang = kekhususan di atas aturan bioskop) */
+    'body.upg-bioskop > #adeganBar#adeganBar#adeganBar#adeganBar#adeganBar { visibility: visible !important; opacity: var(--ab-o, 0) !important; }';
+  document.head.appendChild(g);
+  AB.el = document.createElement('div'); AB.el.id = 'adeganBar'; AB.el.setAttribute('aria-hidden', 'true');
+  AB.isi = document.createElement('i'); AB.el.appendChild(AB.isi); document.body.appendChild(AB.el);
+}
+function abTick() {
+  requestAnimationFrame(abTick);
+  var I = AB.info, n = null, v;
+  if (typeof KL !== 'undefined' && KL.main) { n = 'kloset'; v = abNilai(klT(), KL_T.lega - 0.5); }
+  else if (typeof MS !== 'undefined' && MS.mandi) { n = 'mandi'; v = abNilai(msMandiT(), MS_T.segar - 0.5); }
+  else if (typeof CT !== 'undefined' && CT.main) { n = 'cuci'; v = abNilai(ctT(), CT_T.bersih - 0.5); }
+  if (!n || v[1] <= 0) { if (I.o !== 0 || I.adegan) { I.adegan = null; I.p = 0; I.o = 0; if (AB.el) { AB.el.style.display = 'none'; AB.el.style.setProperty('--ab-o', '0'); AB.el.style.opacity = '0'; AB.isi.style.transform = 'scaleX(0)'; } } return; }
+  if (!AB.el) abBuat();
+  if (I.adegan !== n) { I.adegan = n; AB.el.style.display = 'block'; }
+  if (I.p !== v[0]) { I.p = v[0]; AB.isi.style.transform = 'scaleX(' + v[0].toFixed(4) + ')'; }
+  if (I.o !== v[1]) { I.o = v[1]; AB.el.style.setProperty('--ab-o', v[1].toFixed(3)); AB.el.style.opacity = v[1].toFixed(3); }
+}
+requestAnimationFrame(abTick);
+/* ==== BAR-ADEGAN-END ==== */
+/* ==== KMD-START — Kamar Mandi Bersama menyatu dengan dapur (6 Des 2026, usul 2 disetujui pemilik: "mending di satuin aja sama dapur, nanti bikin pintu di dapur buat kamar mandi, gak perlu dunia lain"). ====
+   Anneks 6,6 x 5,4 x 3,0 m di balik dinding TIMUR dapur (x 4,5..11,1; z -3,05..2,35), di dapurScene yang sama: tanpa scene / alam / layar pindah.
+   Pintu geser walnut otomatis (z 0,1..1,1) + papan "Kamar Mandi". 4 bilik (2 shower + 2 kloset) di dinding utara; lampu hijau = kosong, merah = terisi; sekat penuh.
+   Pakai bilik: ketuk bilik hijau -> tokoh jalan ke pintu bilik -> masuk -> pintu menutup + lampu merah -> adegan mandi / kloset yang SAMA dengan kamar mandi dalam
+   (blok Mandi + Kloset dipakai apa adanya lewat konteks `MS.ktx`: titik + kamera diumumkan dari sini) -> keluar -> lampu hijau.
+   Sinkron: field `kb` (nomor bilik) di pesan posisi alam dapur. Layar pemain lain: pintu bilik tertutup + lampu merah, tokoh di dalam bilik TIDAK digambar, tanpa `aksi` / `mt` (adegan tidak tersiar).
+   Bilik lepas sendiri: pemakai hilang dari jaringan (5 dtk), keluar dapur, atau klaim lebih tua dari KMD_Q.BATAS_MS. Gratis, semua penghuni (dapur sudah menolak tamu). */
+var KMD = null;
+var KMD_Q = { X: 4.5, W: 6.6, D: 5.4, H: 3.0, cz: -0.35, p0: 0.1, p1: 1.1, ph: 2.2, zd: -0.8, BATAS_MS: 90000, SESI_MS: 40000 };
+var KMD_BILIK = [{ j: 'shower', x: -2.25 }, { j: 'shower', x: -0.75 }, { j: 'kloset', x: 0.75 }, { j: 'kloset', x: 2.25 }];
+var KMD_HIJAU = 0xb6f2c6, KMD_MERAH = 0xff6a4a;
+/* ==== KMD-PURE-START ==== */ /* fungsi murni: diuji tests/kmd.test.js */
+function kmdKlaimSah(k, kini) { return !!k && (k.n === 0 || k.n === 1 || k.n === 2 || k.n === 3) && typeof k.sejak === 'number' && kini - k.sejak <= KMD_Q.BATAS_MS && kini - k.sejak >= -5000; }
+function kmdTerisi(klaim, n, kini) { /* -> id pemegang bilik n (id terkecil di antara klaim sah) atau null */
+  var id = null, i, k; for (i = 0; i < klaim.length; i++) { k = klaim[i]; if (k.n === n && kmdKlaimSah(k, kini) && (id === null || String(k.id) < id)) id = String(k.id); } return id;
+}
+function kmdPesan(klaim, n, kini) { /* bilik n diketuk: null = boleh masuk, 'dipakai' = bilik ini terisi tapi sejenisnya masih ada yang kosong, 'penuh' = semua bilik sejenis terisi */
+  if (!KMD_BILIK[n]) return 'dipakai';
+  if (kmdTerisi(klaim, n, kini) === null) return null;
+  for (var i = 0; i < KMD_BILIK.length; i++) if (KMD_BILIK[i].j === KMD_BILIK[n].j && kmdTerisi(klaim, i, kini) === null) return 'dipakai';
+  return 'penuh';
+}
+function kmdKalah(idSaya, klaim, n, kini) { /* dua pemain mengetuk bilik yang sama: id lebih kecil yang masuk, yang lain mundur */
+  var id = kmdTerisi(klaim, n, kini); return id !== null && id < String(idSaya);
+}
+function kmdKbDikenal(v) { return (v === 0 || v === 1 || v === 2 || v === 3) ? v : null; }
+function kmdTitik(n) { /* titik dunia bilik n: pusat, muka, titik tunggu di lorong, rute masuk, titik adegan */
+  var Q = KMD_Q, Bi = KMD_BILIK[n], C = Q.X + Q.W / 2 + Bi.x, F = Q.cz + Q.zd, N = Q.cz - Q.D / 2, T = { n: n, j: Bi.j, C: C, F: F, N: N, tunggu: [C + 0.2, F + 0.8] };
+  if (Bi.j === 'shower') { T.sh = { x: C + 0.42, z: Q.cz - 2.15 }; /* titik mandi di paruh timur bilik (di balik kaca tetap): busana + handuk tergantung di rel sebelah baratnya seperti di kamar mandi dalam, tidak menutup kepala dari kamera lorong */ T.masuk = [[C + 0.05, F - 0.3], [C - 0.36, Q.cz - 1.3], [C - 0.36, Q.cz - 1.9], [T.sh.x, T.sh.z]]; T.rot = -0.45; }
+  else { var vz = Q.cz - 2.7; T.kl = { x: C, vz: vz, zc: vz + 0.36, ys: 0.415, zEngsel: vz + 0.176, sx: C, sz: vz + 0.76, ax: C, az: vz + 0.6, dkz: -0.287 }; T.masuk = [[C + 0.05, F - 0.3], [C, vz + 0.85]]; T.rot = 0; }
+  T.keluar = T.masuk.slice(0, -1).reverse().concat([T.tunggu]);
+  return T;
+}
+function kmdDiBilik(x, z) { /* titik dunia di dalam salah satu bilik? -> nomor bilik atau -1 */
+  var Q = KMD_Q, F = Q.cz + Q.zd, i; if (!(z < F - 0.12 && z > Q.cz - Q.D / 2 - 0.2)) return -1;
+  for (i = 0; i < KMD_BILIK.length; i++) if (Math.abs(x - (Q.X + Q.W / 2 + KMD_BILIK[i].x)) < 0.75) return i;
+  return -1;
+}
+function kmdKamMandi(t, pot, ue, sh, skala) { /* kamera cutscene mandi di bilik: dari lorong, hampir frontal (sekat penuh menutup pandangan serong), terus berayun + mendekat pelan */
+  var yaw = -0.02 - 0.06 * ue + 0.012 * Math.sin(t * 0.5), pitch = 0.1 + 0.04 * ue, dist = (pot ? 3.7 : 3.95) * (1 - 0.12 * ue) * (skala || 1), h = dist * Math.cos(pitch), ty = pot ? 1.02 : 1.1; /* rebah: 3,95 m + sasaran 1,1 m supaya kepala + tangan terangkat DAN kaki masuk bingkai (zoom adegan 1,33) */
+  return { tx: sh.x, ty: ty, tz: sh.z, sx: sh.x + Math.sin(yaw) * h, sy: ty + Math.sin(pitch) * dist, sz: sh.z + Math.cos(yaw) * h };
+}
+function kmdKamKloset(t, pot, L, hasil, dur) { /* kamera adegan kloset di bilik: dari lorong, hampir frontal, mendekat saat duduk lalu mundur saat berdiri (fungsi murni waktu) */
+  function m(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  var u = Math.max(0, Math.min(1, t / dur)), sb = Math.sin(Math.PI * u), c = m((t - 0.7) / 2.6) * (1 - m((t - 8.6) / 2.4));
+  var yaw = -0.1 - 0.08 * c - 0.04 * sb + 0.012 * Math.sin(t * 0.5), pitch = 0.2 + 0.05 * u, dist = (pot ? 3.1 - 0.55 * c - 0.1 * u : 2.5 - 0.45 * c - 0.08 * u), h = dist * Math.cos(pitch);
+  var ak = m((t - 9.4) / 1.6), tx = L.x, ty = (pot ? 0.8 + 0.2 * (1 - c) + 0.2 * ak : 0.78 + 0.2 * (1 - c) + 0.04 * ak), tz = L.az + 0.16;
+  hasil.px = tx + Math.sin(yaw) * h; hasil.py = ty + Math.sin(pitch) * dist; hasil.pz = tz + Math.cos(yaw) * h; hasil.lx = tx; hasil.ly = ty; hasil.lz = tz;
+  return hasil;
+}
+/* ==== KMD-PURE-END ==== */
+function kmdLukisMarmer(ctx, w, h) { /* marmer putih hangat berurat abu (mulus berulang) + nat panel tipis di tepi petak */
+  ctx.fillStyle = '#f2efe9'; ctx.fillRect(0, 0, w, h);
+  var r = acak(4177), i, k;
+  for (i = 0; i < 26; i++) { /* awan lembut */
+    var cx = r() * w, cy = r() * h, rad = 40 + r() * 90, t = r() < 0.5 ? '255,255,255' : '214,212,208';
+    for (var ox = -1; ox <= 1; ox++) for (var oy = -1; oy <= 1; oy++) {
+      var g = ctx.createRadialGradient(cx + ox * w, cy + oy * h, 0, cx + ox * w, cy + oy * h, rad);
+      g.addColorStop(0, 'rgba(' + t + ',0.22)'); g.addColorStop(1, 'rgba(' + t + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+  }
+  ctx.lineCap = 'round';
+  for (i = 0; i < 9; i++) { /* urat: garis patah miring, digambar di 9 ubin supaya menyambung */
+    var x0 = r() * w, y0 = r() * h, a = -0.5 + r() * 0.5, seg = 7 + Math.floor(r() * 6), pts = [[x0, y0]], lw = 0.9 + r() * 2.0, al = 0.3 + r() * 0.3;
+    for (k = 0; k < seg; k++) { a += (r() - 0.5) * 0.7; x0 += Math.cos(a) * (18 + r() * 34); y0 += Math.sin(a) * (18 + r() * 34); pts.push([x0, y0]); }
+    for (var px = -1; px <= 1; px++) for (var py = -1; py <= 1; py++) {
+      ctx.strokeStyle = 'rgba(122,128,138,' + al + ')'; ctx.lineWidth = lw; ctx.beginPath();
+      pts.forEach(function (p, n) { if (n) ctx.lineTo(p[0] + px * w, p[1] + py * h); else ctx.moveTo(p[0] + px * w, p[1] + py * h); });
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(160,150,128,' + al * 0.5 + ')'; ctx.lineWidth = lw * 2.6; ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = 'rgba(150,146,138,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, w, h); /* nat */
+}
+function kmdLukisIkon(jenis) {
+  return function (ctx, w, h) {
+    ctx.fillStyle = '#2b3036'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#ffe9b0'; ctx.fillStyle = '#ffe9b0'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (jenis === 'shower') {
+      ctx.beginPath(); ctx.moveTo(w * 0.3, h * 0.78); ctx.lineTo(w * 0.3, h * 0.3); ctx.quadraticCurveTo(w * 0.3, h * 0.2, w * 0.42, h * 0.2); ctx.lineTo(w * 0.56, h * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.46, h * 0.34); ctx.lineTo(w * 0.76, h * 0.34); ctx.stroke();
+      ctx.lineWidth = 7;
+      [[0.5, 0.46], [0.61, 0.46], [0.72, 0.46], [0.48, 0.6], [0.61, 0.6], [0.74, 0.6], [0.46, 0.74], [0.61, 0.74], [0.76, 0.74]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(w * p[0], h * p[1]); ctx.lineTo(w * p[0], h * (p[1] + 0.05)); ctx.stroke(); });
+    } else {
+      ctx.fillRect(w * 0.28, h * 0.2, w * 0.14, h * 0.3); /* tangki */
+      ctx.beginPath(); ctx.moveTo(w * 0.28, h * 0.52); ctx.lineTo(w * 0.76, h * 0.52); ctx.quadraticCurveTo(w * 0.74, h * 0.72, w * 0.52, h * 0.72); ctx.lineTo(w * 0.4, h * 0.72); ctx.quadraticCurveTo(w * 0.28, h * 0.7, w * 0.28, h * 0.52); ctx.fill();
+      ctx.fillRect(w * 0.42, h * 0.72, w * 0.14, h * 0.1);
+    }
+  };
+}
+function kmdBangun() {
+  if (KMD) return KMD;
+  var Q = KMD_Q, I = bahanInterior(), T2 = bahanTahap2(), PB = bahanPerabot(), B = upgBahan(), hitam = IN_HITAM; msEmbunPasang();
+  var cx = Q.X + Q.W / 2, cz = Q.cz, W = Q.W, D = Q.D, Hh = Q.H, zn = -D / 2, zd = Q.zd, hw = W / 2, pz = (Q.p0 + Q.p1) / 2;
+  var mar = new THREE.MeshLambertMaterial({ map: teksturLukis(512, 512, kmdLukisMarmer, [1, 1]), emissive: new THREE.Color().setRGB(0.1, 0.1, 0.095) });
+  var ikS = new THREE.MeshBasicMaterial({ map: teksturLukis(128, 128, kmdLukisIkon('shower')) }), ikK = new THREE.MeshBasicMaterial({ map: teksturLukis(128, 128, kmdLukisIkon('kloset')) });
+  /* plafon anneks: bahan sendiri yang lebih redup (plafon dapur + lampu titik membuat tepi atas layar silau putih) */
+  var plaf = new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(0.34, 0.33, 0.31), emissive: new THREE.Color().setRGB(0.36, 0.345, 0.32) });
+  var S = dapurScene;
+  /* ---------- tetap: kulit anneks + isi lorong ---------- */
+  var tetap = new THREE.Group(); tetap.name = 'kmdTetap'; tetap.position.set(cx, 0, cz); S.add(tetap);
+  var R = new RuangModern(tetap, W, D, Hh), K = R.K;
+  R.lantai(I.lantaiD, 1.2);
+  R.dinding(I.subway, 'utara', null, 0.6);
+  R.dinding(I.dindingD, 'timur', null, 1);
+  R.dinding(I.dindingD, 'selatan', null, 1);
+  R.plafon(plaf, I.nyala, 0.3, 0.1, [[-2.25, -0.2], [-0.75, -0.2], [0.75, -0.2], [2.25, -0.2], [-2.2, 1.6], [0, 1.6], [2.2, 1.6], [-2.25, -1.9], [-0.75, -1.9], [0.75, -1.9], [2.25, -1.9]], { timbul: 2 * 0.01 }); /* lampu timbul 2 cm, sama seperti toko */
+  R.plint(I.gelap, 0x8c867d, 0.09, 0.012, { utara: [[-hw, hw]], barat: [[-hw, hw]], timur: [[zn, zd + 0.05]] });
+  /* ---------- baris bilik: sekat + isi bilik + pita atas muka bilik (disembunyikan bila kamera berada di belakang muka bilik) ---------- */
+  var baris = new THREE.Group(); baris.name = 'kmdBaris'; baris.position.set(cx, 0, cz); S.add(baris);
+  var Kb = new JalanKumpul(baris), kacaDaun = [], kacaProxy = [], kl = [], daun = [], depanB = [], lampu = [], buka = [], ketuk = [];
+  [-3.0, -1.5, 0, 1.5, 3.0].forEach(function (x) { Kb.kotak(mar, 0.08, Hh, 1.85, x, Hh / 2, -1.775, 0, 1.25); });
+  [-1, 1].forEach(function (s) { Kb.kotak(mar, 0.24, Hh, 1.95, s * 3.16, Hh / 2, -1.725, 0, 1.25); });
+  KMD_BILIK.forEach(function (Bi, n) {
+    var c = Bi.x;
+    if (Bi.j === 'shower') {
+      Kb.cat(null);
+      Kb.kotak(B.batu, 1.42, 0.02, 1.1, c, 0.011, -2.15, 0, 0.6); /* lantai zona basah */
+      Kb.kotak(PB.kuningan, 1.42, 0.022, 0.02, c, 0.012, -1.6, 0); /* ambang */
+      Kb.cat(hitam);
+      Kb.kotak(I.gelap, 1.42, 0.03, 0.03, c, 2.085, -1.6, 0); /* rel atas kaca (busana digantung di sini selama mandi) */
+      Kb.kotak(I.gelap, 0.03, 2.07, 0.03, c - 0.02, 1.035, -1.6, 0); /* tiang: pertemuan daun pintu kaca x kaca tetap */
+      Kb.kotak(I.gelap, 0.024, 2.07, 0.03, c - 0.698, 1.035, -1.6, 0); /* profil engsel di sekat barat */
+      Kb.kotak(I.gelap, 0.024, 2.07, 0.03, c + 0.698, 1.035, -1.6, 0); /* profil kaca tetap di sekat timur */
+      Kb.kotak(I.gelap, 0.025, 0.025, 0.55, c + 0.42, 2.2, -2.425, 0); /* lengan shower */
+      Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.045, 0.045, 0.012, 14), c + 0.42, 2.2, -2.694, Math.PI / 2, 0, 0);
+      Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.014, 0.014, 0.05, 8), c + 0.42, 2.18, -2.15, 0, 0, 0);
+      Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.17, 0.17, 0.022, 22), c + 0.42, 2.15, -2.15, 0, 0, 0); /* kepala hujan */
+      Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 14), c + 0.36, 1.15, -2.685, Math.PI / 2, 0, 0);
+      Kb.cat(0x2a2d30); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.06, 0.06, 0.008, 14), c + 0.42, 0.025, -2.15, 0, 0, 0); /* saluran */
+      Kb.cat(null);
+      Kb.kotak(PB.kuningan, 0.03, 0.14, 0.03, c + 0.36, 1.15, -2.655, 0); /* tuas keran */
+      Kb.kotak(T2.kayu, 0.14, 0.03, 0.5, c - 0.64, 1.25, -2.3, 0); /* rak botol di sekat timur zona basah */
+      Kb.cat(0xe8e0cf); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.03, 0.03, 0.16, 10), c - 0.64, 1.345, -2.44, 0, 0, 0);
+      Kb.cat(0xc27c5c); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.03, 0.03, 0.13, 10), c - 0.64, 1.33, -2.3, 0, 0, 0);
+      Kb.cat(0x46586a); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.03, 0.03, 0.18, 10), c - 0.64, 1.355, -2.16, 0, 0, 0);
+      Kb.cat(null); Kb.kotak(T2.kayu, 0.42, 0.04, 0.3, c + 0.46, 0.44, -1.2, 0); /* bangku zona kering */
+      Kb.cat(hitam); [[-0.18, -0.12], [0.18, -0.12], [-0.18, 0.12], [0.18, 0.12]].forEach(function (p) { Kb.kotak(I.gelap, 0.03, 0.42, 0.03, c + 0.46 + p[0], 0.21, -1.2 + p[1], 0); });
+      Kb.cat(null);
+      [-1.05, -1.35].forEach(function (z) { Kb.kotak(PB.kuningan, 0.05, 0.03, 0.03, c + 0.685, 1.7, z, 0); });
+      Kb.tambah(T2.kainSage, geoEmpuk(0.04, 0.6, 0.3, 0.015), c + 0.665, 1.39, -1.35, 0, 0, 0);
+      Kb.kotak(I.karpet, 0.7, 0.02, 0.45, c - 0.12, 0.011, -1.2, 0);
+      /* kaca: paruh timur tetap + paruh barat daun berengsel di sekat barat (terbuka = rebah di sekat barat zona kering). Tertutup: berdampingan sebidang, tidak menumpuk. */
+      var kt = new THREE.Mesh(new THREE.PlaneGeometry(0.705, 2.06), B.kacaShower); kt.position.set(c + 0.3475, 1.04, -1.6); kt.renderOrder = 2; kt.castShadow = false; baris.add(kt);
+      var gd = new THREE.Group(), Kg = new JalanKumpul(gd), Lk = 0.665; gd.position.set(c - 0.686, 0, -1.6);
+      Kg.cat(hitam);
+      Kg.kotak(I.gelap, 0.022, 2.0, 0.022, 0.011, 1.03, 0, 0); /* hanya tiang engsel: tepi bebas tanpa bingkai (kaca frameless), supaya tak ada garis tegak tepat di depan tokoh yang mandi */
+      Kg.kotak(I.gelap, Lk, 0.022, 0.022, Lk / 2, 2.03, 0, 0); Kg.kotak(I.gelap, Lk, 0.04, 0.022, Lk / 2, 0.043, 0, 0);
+      Kg.cat(0xb8924a); Kg.tambah(I.gelap, new THREE.CylinderGeometry(0.022, 0.022, 0.03, 14), Lk - 0.07, 1.05, 0.02, Math.PI / 2, 0, 0); /* gagang: kenop kuningan kecil */
+      Kg.selesai(false);
+      var kd = new THREE.Mesh(new THREE.PlaneGeometry(Lk - 0.04, 1.96), B.kacaShower); kd.position.set(Lk / 2, 1.03, 0); kd.renderOrder = 2; kd.castShadow = false; gd.add(kd);
+      gd.rotation.y = -Math.PI / 2; baris.add(gd); kacaDaun[n] = gd;
+      var pr = new THREE.Object3D(); pr.rotation.y = Math.PI / 2; kacaProxy[n] = pr; /* blok Mandi memutar `MS.pintuS` (+90 deg = terbuka); daun bilik mengikuti dengan arah terbalik */
+    } else {
+      Kb.cat(null);
+      Kb.kotak(PB.kuarsa, 0.8, 1.15, 0.14, c, 0.575, -2.63, 0, 1.2); /* panel tangki */
+      var simpan = UPG.titik; UPG.titik = {};
+      klKlosetBangun(Kb, baris, B, PB, I, c, -2.7); /* model kloset yang sama dengan kamar mandi dalam (mangkuk oval + dudukan + tutup berengsel + pelat tombol) */
+      kl[n] = { tutup: UPG.titik.klTutup, selaput: UPG.titik.klSelaput }; UPG.titik = simpan;
+      Kb.cat(null);
+      Kb.kotak(PB.kuningan, 0.012, 0.07, 0.07, c - 0.704, 0.74, -2.05, 0);
+      upgBatang(Kb, PB.kuningan, 0.008, [c - 0.7, 0.74, -2.05], [c - 0.6, 0.74, -2.05], 8);
+      upgBatang(Kb, PB.kuningan, 0.008, [c - 0.6, 0.74, -2.13], [c - 0.6, 0.74, -1.97], 8);
+      Kb.cat(0xf2efe8); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.055, 0.055, 0.11, 14), c - 0.6, 0.74, -2.05, Math.PI / 2, 0, 0); /* tisu */
+      Kb.cat(null);
+      Kb.kotak(PB.kuningan, 0.012, 0.06, 0.06, c + 0.704, 0.72, -2.2, 0);
+      upgBatang(Kb, PB.kuningan, 0.016, [c + 0.68, 0.74, -2.2], [c + 0.68, 0.56, -2.2], 8);
+      Kb.cat(0xc9c4ba); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.055, 0.045, 0.1, 12), c + 0.24, 1.2, -2.62, 0, 0, 0);
+      Kb.cat(0x4f8c42); Kb.tambah(I.gelap, new THREE.SphereGeometry(0.09, 10, 8), c + 0.24, 1.31, -2.62, 0, 0, 0);
+      Kb.cat(0xe9e2d2); Kb.tambah(I.gelap, new THREE.CylinderGeometry(0.035, 0.035, 0.07, 10), c - 0.24, 1.185, -2.62, 0, 0, 0);
+      Kb.cat(hitam); Kb.kotak(I.gelap, 0.56, 0.37, 0.02, c, 1.9, -2.688, 0);
+      Kb.cat(null); Kb.tambah(B.lukisan, new THREE.PlaneGeometry(0.5, 0.31), c, 1.9, -2.676, 0, 0, 0);
+      Kb.kotak(I.karpet, 0.6, 0.02, 0.4, c, 0.011, -1.55, 0);
+      Kb.kotak(PB.kuningan, 0.05, 0.03, 0.03, c + 0.685, 1.7, -1.2, 0);
+    }
+  });
+  /* pita atas muka bilik (selalu tampil bersama baris): marmer di atas pintu, garis kuningan, kusen atas, plakat ikon, ujung sekat luar */
+  Kb.cat(null); Kb.kotak(mar, 6.08, 0.85, 0.1, 0, 2.575, zd, 0, 1.25);
+  [-3.0, 3.0].forEach(function (x) { Kb.kotak(mar, 0.08, 2.15, 0.1, x, 1.075, zd, 0, 1.25); });
+  Kb.kotak(PB.kuningan, 6.08, 0.012, 0.012, 0, 2.92, zd + 0.056, 0);
+  KMD_BILIK.forEach(function (Bi, n) {
+    var c = Bi.x;
+    Kb.cat(hitam); Kb.kotak(I.gelap, 0.88, 0.04, 0.03, c, 2.17, zd + 0.065, 0);
+    Kb.cat(null);
+    Kb.tambah(PB.kuningan, new THREE.CylinderGeometry(0.19, 0.19, 0.02, 28), c, 2.58, zd + 0.06, Math.PI / 2, 0, 0);
+    Kb.tambah(Bi.j === 'shower' ? ikS : ikK, new THREE.CircleGeometry(0.165, 28), c, 2.58, zd + 0.072, 0, 0, 0);
+    /* muka bawah bilik ini (marmer kiri-kanan pintu + kusen tegak): grup sendiri, disembunyikan HANYA di layar pemakai selama ia di dalam (rumah-boneka) */
+    var gb = new THREE.Group(), Kq = new JalanKumpul(gb);
+    Kq.cat(null); [-1, 1].forEach(function (s) { Kq.kotak(mar, 0.31, 2.15, 0.1, c + s * 0.595, 1.075, zd, 0, 1.25); });
+    Kq.cat(hitam); [-1, 1].forEach(function (s) { Kq.kotak(I.gelap, 0.04, 2.15, 0.03, c + s * 0.42, 1.075, zd + 0.065, 0); });
+    Kq.selesai(false); baris.add(gb); depanB[n] = gb;
+    /* daun pintu walnut: engsel di barat, membuka KE LORONG (isi bilik tidak tersapu daun); lampu pil di sisi gagang ikut daun */
+    var lm = new THREE.MeshBasicMaterial({ color: KMD_HIJAU }), gp = new THREE.Group(), Kp = new JalanKumpul(gp);
+    gp.position.set(c - 0.4, 0, zd + 0.01);
+    Kp.cat(null); Kp.kotak(T2.rusuk, 0.8, 2.15, 0.04, 0.4, 1.075, 0, 0);
+    Kp.cat(0xb8924a); Kp.kotak(I.gelap, 0.02, 0.36, 0.025, 0.7, 1.05, 0.0325, 0);
+    Kp.cat(null); Kp.kotak(lm, 0.06, 0.06, 0.012, 0.7, 1.32, 0.026, 0);
+    Kp.selesai(false); baris.add(gp); daun[n] = gp; lampu[n] = lm; buka[n] = 0;
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.02), lm); bar.position.set(c, 2.27, zd + 0.06); bar.castShadow = false; baris.add(bar); /* garis lampu di atas kusen */
+    /* bidang ketuk (tidak digambar) */
+    var kt2 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.7, 0.4), KMD_BAHAN_KETUK || (KMD_BAHAN_KETUK = new THREE.MeshBasicMaterial({ visible: false })));
+    kt2.position.set(c, 1.35, zd + 0.15); kt2.userData = { interact: 'kmdBilik', bilik: n }; baris.add(kt2); dapurClickables.push(kt2); ketuk[n] = kt2;
+  });
+  Kb.selesai(false);
+  /* ---- lorong: wastafel ganda di dinding TIMUR (ujung jauh; terlihat lewat pintu dari dapur) ---- */
+  var vz = 0.95, E = hw;
+  var timur = new THREE.Group(); timur.name = 'kmdTimur'; timur.position.set(cx, 0, cz); S.add(timur); var Kt = new JalanKumpul(timur); /* grup sendiri: disembunyikan saat kamera berada di belakang dinding timur (wastafel tidak menutup layar) */
+  Kt.cat(null);
+  Kt.kotak(T2.kayu, 0.46, 0.42, 2.4, E - 0.23, 0.62, vz, 0);
+  Kt.kotak(PB.kuarsa, 0.52, 0.04, 2.48, E - 0.26, 0.85, vz, 0, 1.2);
+  Kt.cat(hitam); Kt.kotak(I.gelap, 0.02, 0.02, 2.4, E - 0.465, 0.75, vz, 0);
+  [vz - 0.6, vz + 0.6].forEach(function (z) {
+    Kt.cat(null);
+    Kt.tambah(B.putih, new THREE.CylinderGeometry(0.2, 0.15, 0.13, 22), E - 0.3, 0.935, z, 0, 0, 0);
+    Kt.cat(0xd9dee0); Kt.tambah(I.gelap, new THREE.CylinderGeometry(0.17, 0.17, 0.004, 22), E - 0.3, 1.0, z, 0, 0, 0);
+    Kt.cat(null);
+    Kt.tambah(PB.kuningan, new THREE.CylinderGeometry(0.016, 0.016, 0.3, 10), E - 0.1, 1.02, z + 0.24, 0, 0, 0);
+    upgBatang(Kt, PB.kuningan, 0.013, [E - 0.1, 1.16, z + 0.24], [E - 0.24, 1.16, z + 0.08], 10);
+    Kt.cat(0xffd49a); Kt.tambah(I.nyala, new THREE.CylinderGeometry(0.43, 0.43, 0.012, 32), E - 0.008, 1.68, z, 0, 0, Math.PI / 2);
+    Kt.cat(null);
+    Kt.tambah(PB.kuningan, new THREE.CylinderGeometry(0.385, 0.385, 0.03, 32), E - 0.03, 1.68, z, 0, 0, Math.PI / 2);
+    Kt.tambah(B.cermin, new THREE.CircleGeometry(0.36, 32), E - 0.047, 1.68, z, 0, -Math.PI / 2, 0);
+  });
+  Kt.cat(0x2f6f62); Kt.tambah(I.gelap, new THREE.CylinderGeometry(0.03, 0.035, 0.15, 10), E - 0.15, 0.945, vz, 0, 0, 0);
+  Kt.cat(0x1e2124); Kt.tambah(I.gelap, new THREE.CylinderGeometry(0.01, 0.01, 0.05, 8), E - 0.15, 1.045, vz, 0, 0, 0);
+  [-0.07, 0, 0.07].forEach(function (o, n) { Kt.cat(n === 1 ? 0xe9e2d2 : 0xf4f1ea); Kt.tambah(I.gelap, new THREE.CylinderGeometry(0.05, 0.05, 0.26, 12), E - 0.34, 0.92 + (n === 1 ? 0.085 : 0), vz + o * (n === 1 ? 0 : 1.5), Math.PI / 2, 0, Math.PI / 2); });
+  K.cat(null); K.kotak(I.karpet, 0.7, 0.02, 2.2, E - 0.9, 0.011, vz, 0);
+  Kt.cat(null); Kt.selesai(false);
+  /* bangku jati + rak handuk + kait di dinding BARAT, utara pintu */
+  var Wb = -hw, bz = -0.2;
+  K.kotak(T2.kayu, 0.42, 0.06, 1.0, Wb + 0.25, 0.45, bz, 0);
+  K.cat(hitam); [bz - 0.4, bz + 0.4].forEach(function (z) { K.kotak(I.gelap, 0.36, 0.42, 0.04, Wb + 0.25, 0.21, z, 0); });
+  K.cat(null); K.kotak(T2.kayu, 0.28, 0.04, 1.0, Wb + 0.16, 1.9, bz, 0);
+  [-0.3, -0.05, 0.2].forEach(function (z, n) { K.cat([0xf4f1ea, 0x8f9c80, 0xc27c5c][n]); K.tambah(I.gelap, new THREE.CylinderGeometry(0.075, 0.075, 0.24, 12), Wb + 0.17, 1.995, bz + z, 0, 0, Math.PI / 2); });
+  K.cat(null);
+  [bz - 0.3, bz + 0.3].forEach(function (z) { K.kotak(PB.kuningan, 0.05, 0.03, 0.03, Wb + 0.045, 1.5, z, 0); });
+  K.tambah(T2.kainGreige, geoEmpuk(0.04, 0.62, 0.3, 0.015), Wb + 0.07, 1.19, bz + 0.3, 0, 0, 0);
+  [[Wb + 0.45, 2.25]].forEach(function (p) { /* pot besar pojok barat daya */
+    K.cat(0xc9c4ba); K.tambah(I.gelap, new THREE.CylinderGeometry(0.24, 0.18, 0.5, 16), p[0], 0.25, p[1], 0, 0, 0);
+    K.cat(0x3f7a3a); K.tambah(I.gelap, new THREE.SphereGeometry(0.34, 12, 9), p[0], 0.86, p[1], 0, 0, 0);
+    K.cat(0x4f8c42); K.tambah(I.gelap, new THREE.SphereGeometry(0.24, 10, 8), p[0] - 0.08, 1.22, p[1] - 0.05, 0, 0, 0);
+    K.cat(0x5aa047); K.tambah(I.gelap, new THREE.SphereGeometry(0.17, 10, 8), p[0] + 0.12, 1.1, p[1] + 0.1, 0, 0, 0);
+  });
+  K.cat(null); K.kotak(I.karpet, 3.6, 0.02, 1.1, -0.2, 0.011, 0.75, 0);
+  K.selesai(false);
+  /* ---------- dalam: dinding barat anneks (muka ke dalam anneks) + papan "Dapur" ---------- */
+  var dalam = new THREE.Group(); dalam.name = 'kmdDalam'; dalam.position.set(cx, 0, cz); S.add(dalam);
+  var Rd = new RuangModern(dalam, W, D, Hh);
+  Rd.dinding(I.dindingD, 'barat', [[Q.p0 - cz, Q.p1 - cz, 0, Q.ph]], 1);
+  Rd.K.selesai(false);
+  var pD = jalanPapan('Dapur', null, '#1e2124', 0.56); pD.position.set(-hw + 0.012, 2.5, pz - cz); pD.rotation.y = Math.PI / 2; dalam.add(pD);
+  /* ---------- luar: dinding timur dapur (berlubang pintu) + plint + rel + papan "Kamar Mandi" ---------- */
+  var luar = new THREE.Group(); luar.name = 'kmdLuar'; S.add(luar);
+  var Rl = new RuangModern(luar, 9, 8, 3.6), Kl2 = Rl.K;
+  Rl.dinding(I.dindingD, 'timur', [[Q.p0, Q.p1, 0, Q.ph]], 1);
+  [[-4 + 0.012, Q.p0 - 0.05], [Q.p1 + 0.05, 4 - 0.012]].forEach(function (g) { Rl.tempel(I.gelap, 'timur', (g[0] + g[1]) / 2, 0.045, g[1] - g[0], 0.09, 0.012, 0, ['px', 'nx', 'py', 'pz'], null, 0x8c867d); });
+  Kl2.cat(hitam); Kl2.kotak(I.gelap, 0.05, 0.05, 2.2, Q.X - 0.095, 2.2, Q.p0 - 0.03, 0); /* rel pintu geser */
+  Kl2.selesai(false);
+  var pL = jalanPapan('Kamar Mandi', null, '#1e2124', 0.9); pL.position.set(Q.X - 0.012, 2.56, pz); pL.rotation.y = -Math.PI / 2; luar.add(pL);
+  /* ---------- kusen (selalu tampil) + daun pintu geser ---------- */
+  var K0 = new JalanKumpul(S);
+  K0.cat(hitam);
+  K0.kotak(I.gelap, 0.14, Q.ph, 0.05, Q.X, Q.ph / 2, Q.p0 - 0.025, 0); K0.kotak(I.gelap, 0.14, Q.ph, 0.05, Q.X, Q.ph / 2, Q.p1 + 0.025, 0);
+  K0.kotak(I.gelap, 0.14, 0.05, Q.p1 - Q.p0 + 0.1, Q.X, Q.ph + 0.025, pz, 0);
+  K0.cat(null); K0.kotak(PB.kuningan, 0.03, 0.006, Q.p1 - Q.p0, Q.X, 0.003, pz, 0);
+  K0.selesai(false);
+  var pintu = new THREE.Group(); pintu.name = 'kmdPintu'; pintu.position.set(Q.X - 0.095, 0, pz); S.add(pintu);
+  var Kp2 = new JalanKumpul(pintu);
+  Kp2.cat(null); Kp2.kotak(T2.rusuk, 0.04, 2.17, 1.08, 0, 1.095, 0, 0);
+  Kp2.kotak(PB.kuningan, 0.02, 0.42, 0.03, -0.03, 1.1, 0.4, 0);
+  Kp2.kotak(PB.kuningan, 0.008, 0.3, 0.06, 0.022, 1.1, 0.4, 0);
+  Kp2.cat(hitam); Kp2.kotak(I.gelap, 0.03, 0.06, 0.1, 0, 2.185, -0.38, 0); Kp2.kotak(I.gelap, 0.03, 0.06, 0.1, 0, 2.185, 0.38, 0);
+  Kp2.selesai(false);
+  /* lampu anneks (satu PointLight, selalu nyala: jumlah lampu scene tetap -> shader tidak dikompilasi ulang); lebih rendah + lebih redup dari usul supaya plafon tidak terbakar */
+  var lamp = new THREE.PointLight(0xffe2b0, 6, 10, 2); lamp.position.set(cx, 1.6, cz + 0.9); S.add(lamp);
+  /* tutup uap setinggi bahu di zona basah (satu bidang, bahan tirai blok Mandi): dipasang ke bilik yang sedang dipakai mandi */
+  var tiraiA = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.09), msBahan().tirai); tiraiA.rotation.x = -Math.PI / 2; tiraiA.renderOrder = 3; tiraiA.visible = false; tiraiA.castShadow = false; tiraiA.frustumCulled = false; tiraiA.name = 'kmdTiraiA'; S.add(tiraiA);
+  KMD = { tetap: tetap, timur: timur, baris: baris, dalam: dalam, luar: luar, depanB: depanB, daun: daun, buka: buka, lampu: lampu, lampuW: [0, 0, 0, 0], kacaDaun: kacaDaun, kacaProxy: kacaProxy, kl: kl, ketuk: ketuk, tiraiA: tiraiA, pintu: pintu,
+    cahaya: lamp, bukaP: 0, mauP: 0, uji: {}, kam: null, pz: pz, cx: cx, cz: cz, Fz: cz + zd, sesi: null, jalan: null, ekor: 0, hitung: { masuk: 0, selesai: 0, batal: 0, tolak: 0 },
+    lorong: { minX: 3.6, maxX: Q.X + 0.75, minZ: pz - 0.17, maxZ: pz + 0.17 },
+    area: { minX: Q.X + 0.4, maxX: Q.X + W - 0.4, minZ: cz + zd + 0.45, maxZ: cz + D / 2 - 0.4 },
+    padat: [{ minX: Q.X + W - 0.52, maxX: Q.X + W, minZ: cz + vz - 1.24, maxZ: cz + vz + 1.24 }, { minX: Q.X, maxX: Q.X + 0.46, minZ: cz + bz - 0.5, maxZ: cz + bz + 0.5 }, { minX: Q.X, maxX: Q.X + 0.8, minZ: cz + 1.95, maxZ: cz + D / 2 }] };
+  return KMD;
+}
+var KMD_BAHAN_KETUK = null;
+function kmdDi(x) { return x > KMD_Q.X + 0.02; }
+/* ---------- klaim bilik ---------- */
+function kmdKlaimSemua() { /* klaim dari jaringan (alam dapur) + klaim sendiri */
+  var L = [], id, e;
+  if (typeof remotePlayers === 'object' && remotePlayers) for (id in remotePlayers) { e = remotePlayers[id]; if (e && e.realm === 'dapur' && e.kb != null && e.kbT) L.push({ id: id, n: e.kb, sejak: e.kbT }); }
+  if (KMD && KMD.sesi && KMD.sesi.klaim) L.push({ id: playerId || '~', n: KMD.sesi.n, sejak: Date.now() }); /* klaim sendiri selalu segar: batasnya dijaga pengawas sesi */
+  return L;
+}
+function kmdSembunyiRemote() { /* pemakai bilik tidak digambar di layar orang lain selama ia di dalam bilik (privasi) */
+  if (!KMD || myRealm !== 'dapur' || typeof remotePlayers !== 'object' || !remotePlayers) return;
+  for (var id in remotePlayers) { var e = remotePlayers[id]; if (!e || !e.group) continue;
+    var di = e.realm === 'dapur' && e.kb != null && (kmdDiBilik(e.group.position.x, e.group.position.z) >= 0 || kmdDiBilik(e.tx, e.tz) >= 0);
+    if (di) { e.group.visible = false; e.kmdH = true; if (typeof e.tx === 'number' && kmdDiBilik(e.tx, e.tz) >= 0) e.group.position.set(e.tx, 0, e.tz); /* tokoh tersembunyi langsung ditaruh di posisi terkirimnya (di balik pintu), tidak menggantung di ambang */ if (e.label && e.label.sprite) e.label.sprite.visible = false; }
+    else if (e.kmdH) { e.kmdH = false; e.kmdPulih = true; } }
+}
+/* ---------- tiap bingkai ---------- */
+function kmdTick(dt) { /* alam dapur: sekat ikut posisi tokoh, pintu geser + pintu bilik, lampu bilik, sesi pemakaian */
+  if (!KMD) kmdBangun();
+  var Q = KMD_Q, u = KMD.uji, ax = avatarPos ? avatarPos.x : 0, az = avatarPos ? avatarPos.z : 0, di = kmdDi(ax), kini = Date.now(), S = KMD.sesi, i, id, e;
+  KMD.luar.visible = !di; KMD.dalam.visible = di;
+  var kamDiDapur = camera.position.x < Q.X - 0.05;
+  KMD.tetap.visible = di || (kamDiDapur && KMD.bukaP > 0.001); /* dari dapur dengan pintu geser tertutup rapat, isi anneks tidak digambar (tertutup dinding + daun pintu; hemat beban) */
+  KMD.cahaya.intensity = KMD.tetap.visible ? 6 : 0; /* lampu anneks padam (tanpa mengubah jumlah lampu -> tanpa kompilasi ulang) selama anneks tak terlihat: cahaya dapur persis seperti semula */
+  KMD.timur.visible = KMD.tetap.visible && camera.position.x < Q.X + Q.W - 0.6;
+  var dalamBilik = S && (S.fase === 'adegan' || ((S.fase === 'masuk' || S.fase === 'keluar') && az < KMD.Fz - 0.1));
+  KMD.baris.visible = KMD.tetap.visible && (!!dalamBilik || camera.position.z > KMD.Fz + 0.15); /* kamera di belakang muka bilik (pemain memutar kamera): baris bilik disembunyikan, tokoh di lorong tetap terlihat */
+  /* pintu geser: membuka untuk siapa pun yang mendekat (tokoh sendiri + pemain lain di dapur) */
+  var j = Math.hypot(ax - Q.X, az - KMD.pz);
+  if (typeof remotePlayers === 'object' && remotePlayers) for (id in remotePlayers) { e = remotePlayers[id]; if (e && e.realm === 'dapur' && e.group && e.group.visible) j = Math.min(j, Math.hypot(e.group.position.x - Q.X, e.group.position.z - KMD.pz)); }
+  var mau = u.buka !== undefined ? u.buka : (j < 1.8 ? 1 : (j > 2.3 ? 0 : KMD.mauP)); KMD.mauP = mau;
+  if (u.buka !== undefined) KMD.bukaP = u.buka; else KMD.bukaP = Math.max(0, Math.min(1, KMD.bukaP + (mau ? 1 : -1) * dt / 0.42));
+  var eb = KMD.bukaP * KMD.bukaP * (3 - 2 * KMD.bukaP); KMD.pintu.position.z = KMD.pz - 1.07 * eb;
+  /* bilik: lampu, pintu, muka */
+  var klaim = kmdKlaimSemua();
+  for (i = 0; i < KMD_BILIK.length; i++) {
+    var pemegang = kmdTerisi(klaim, i, kini), terisi = pemegang !== null, punyaSaya = !!(S && S.n === i), bukaMau = 0, C = Q.X + Q.W / 2 + KMD_BILIK[i].x;
+    if (KMD.lampuW[i] !== (terisi ? 1 : 0)) { KMD.lampuW[i] = terisi ? 1 : 0; KMD.lampu[i].color.setHex(terisi ? KMD_MERAH : KMD_HIJAU); }
+    if (punyaSaya) bukaMau = ((S.fase === 'masuk' && az > KMD.Fz - 0.7) || S.fase === 'keluar') ? 1 : 0;
+    else if (terisi && remotePlayers[pemegang]) { e = remotePlayers[pemegang]; var gz = (typeof e.tz === 'number') ? e.tz : (e.group ? e.group.position.z : 9), gx = (typeof e.tx === 'number') ? e.tx : (e.group ? e.group.position.x : 99); /* posisi TERKIRIM terakhir (bukan posisi gambar: tokoh yang disembunyikan tidak lagi digeser, pintu jangan ikut menggantung terbuka) */ bukaMau = (gz > KMD.Fz - 0.7 && gz < KMD.Fz + 1.1 && Math.abs(gx - C) < 0.9) ? 1 : 0; }
+    if (u.bilik !== undefined) bukaMau = u.bilik;
+    KMD.buka[i] = Math.max(0, Math.min(1, KMD.buka[i] + (bukaMau ? 1 : -1) * dt / 0.4));
+    var w = KMD.buka[i] * KMD.buka[i] * (3 - 2 * KMD.buka[i]); KMD.daun[i].rotation.y = -1.5 * w; /* engsel barat, mengayun ke lorong */
+    var sembunyi = punyaSaya && !!dalamBilik && !u.muka; /* layar pemakai: muka bawah + daun pintu biliknya sendiri disembunyikan (rumah-boneka) selama ia di dalam */
+    KMD.depanB[i].visible = !sembunyi; KMD.daun[i].visible = !sembunyi;
+    /* kaca shower: daun mengikuti pintu blok Mandi selama konteks bilik ini aktif, selain itu terbuka; tutup kloset: rebah bila tak ada adegan */
+    if (KMD.kacaDaun[i]) { var pr = KMD.kacaProxy[i]; if (!(KMD.ktx && KMD.ktx.n === i)) pr.rotation.y += (Math.PI / 2 - pr.rotation.y) * Math.min(1, dt * 6); KMD.kacaDaun[i].rotation.y = -pr.rotation.y; }
+    if (KMD.kl[i] && !(KMD.ktx && KMD.ktx.n === i) && KMD.kl[i].tutup.rotation.x !== 0) KMD.kl[i].tutup.rotation.x = 0;
+  }
+  kmdSembunyiRemote();
+  for (id in remotePlayers) { e = remotePlayers[id]; if (e && e.kmdPulih) { e.kmdPulih = false; mpTerapkanRender(); break; } }
+  kmdSesiTick(dt);
+  if (KMD.kam) { camera.position.set(KMD.kam[0], KMD.kam[1], KMD.kam[2]); camera.lookAt(KMD.kam[3], KMD.kam[4], KMD.kam[5]); }
+}
+function kmdGerak(nx, nz, rx, rz) { /* (nx,nz) = hasil gerak dapur; (rx,rz) = langkah mentah. Lorong pintu + area anneks menambah daerah jalan. */
+  if (!KMD) return { x: nx, z: nz };
+  var S = KMD.sesi; if (S && (S.fase === 'masuk' || S.fase === 'keluar')) return { x: rx, z: rz }; /* jalan otomatis masuk / keluar bilik: rute sudah pasti bebas */
+  var terbaik = { x: nx, z: nz, j: Math.hypot(nx - rx, nz - rz) };
+  [KMD.lorong, KMD.area].forEach(function (r, ke) {
+    if (ke === 0 && KMD.bukaP < 0.75) { /* pintu belum cukup terbuka: lorong dipotong di bidang daun */
+      var px = KMD_Q.X - 0.095; r = { minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ };
+      if (avatarPos.x < px) r.maxX = Math.min(r.maxX, px - 0.33); else r.minX = Math.max(r.minX, px + 0.33);
+      if (r.minX > r.maxX) return;
+    }
+    var cx = Math.max(r.minX, Math.min(r.maxX, rx)), cz = Math.max(r.minZ, Math.min(r.maxZ, rz)), k;
+    if (ke === 1) { for (k = 0; k < KMD.padat.length; k++) { var c = resolveAABB(cx, cz, KMD.padat[k], 0.3, r); cx = c.x; cz = c.z; } }
+    var j = Math.hypot(cx - rx, cz - rz);
+    if (j < terbaik.j) terbaik = { x: cx, z: cz, j: j };
+  });
+  return { x: terbaik.x, z: terbaik.z };
+}
+function kmdTitikSah(x, z) { return !!KMD && x > 4.0 && x < KMD_Q.X + KMD_Q.W && z > KMD_Q.cz - KMD_Q.D / 2 && z < KMD_Q.cz + KMD_Q.D / 2; } /* titik di lorong pintu / anneks sah walau di luar kotak dapur (hanya kmdGerak yang menghasilkannya) */
+/* ---------- sesi pemakaian bilik ---------- */
+function kmdKetuk(n) {
+  if (!KMD || myRealm !== 'dapur' || !KMD_BILIK[n] || KMD.sesi || KMD.ktx || MS.mandi || KL.main) return;
+  if (!ktaIsResident()) return;
+  if (typeof KERJA !== 'undefined' && KERJA && !KERJA.beres) { toastKosan('Selesaikan shift dulu ya'); return; }
+  if (!kmdDi(avatarPos.x) && avatarPos.x < 2.2) { toastKosan('Masuk dulu lewat pintu Kamar Mandi'); return; }
+  var psn = kmdPesan(kmdKlaimSemua(), n, Date.now()), jenis = KMD_BILIK[n].j === 'shower' ? 'Shower' : 'Kloset';
+  if (psn) { KMD.hitung.tolak++; toastKosan(psn === 'penuh' ? jenis + ' lagi penuh, tunggu sebentar ya' : 'Lagi dipakai'); return; }
+  if (roomPose) bangunDariKasur(true);
+  if (typeof closeCard === 'function') closeCard();
+  var T = kmdTitik(n), R = [];
+  if (!kmdDi(avatarPos.x)) { R.push([KMD_Q.X - 0.7, KMD.pz]); R.push([KMD_Q.X + 0.7, KMD.pz]); }
+  else if (avatarPos.x < KMD_Q.X + 0.75) R.push([KMD_Q.X + 0.8, KMD.pz]);
+  R.push(T.tunggu);
+  msSuaraMuat();
+  KMD.sesi = { n: n, T: T, fase: 'datang', R: R, k: 0, t0: performance.now(), mulai: performance.now(), klaim: false, macet: 0, sim: 0, lx: avatarPos.x, lz: avatarPos.z };
+}
+function kmdFase(S, fase, R) { S.fase = fase; S.R = R || null; S.k = 0; S.t0 = performance.now(); S.macet = 0; S.sim = 0; }
+function kmdJalanMasukan(jIn, dt) { /* jalan otomatis sesi bilik: mengganti masukan joystick */
+  var S = KMD.sesi; if (!S) return jIn;
+  if (S.fase === 'datang' && Math.hypot(jIn.x, jIn.y) > 0.3) { kmdSesiBatal(false); return jIn; } /* pemain menggerakkan joystick sendiri = batal */
+  if (S.fase === 'tunggu' || S.fase === 'adegan' || !S.R) return { x: 0, y: 0 };
+  var p = S.R[S.k], dx = p[0] - avatarPos.x, dz = p[1] - avatarPos.z, d = Math.hypot(dx, dz), terakhir = S.k === S.R.length - 1;
+  var maju = Math.hypot(avatarPos.x - S.lx, avatarPos.z - S.lz); S.lx = avatarPos.x; S.lz = avatarPos.z; S.macet = maju < 0.004 ? S.macet + dt : 0;
+  if (d < (terakhir ? 0.07 : 0.2) || S.macet > 0.9) {
+    if (S.macet > 0.9 && S.fase === 'datang') { kmdSesiBatal(false); return { x: 0, y: 0 }; }
+    if (!terakhir && S.macet <= 0.9) { S.k++; return kmdJalanMasukan({ x: 0, y: 0 }, 0); }
+    avatarPos.x = S.R[S.R.length - 1][0]; avatarPos.z = S.R[S.R.length - 1][1]; avatar.position.set(avatarPos.x, 0, avatarPos.z);
+    kmdSampai(S);
+    return { x: 0, y: 0 };
+  }
+  var m = terakhir ? Math.max(0.22, Math.min(0.55, d / 0.9)) : 0.55, wx = dx / d, wz = dz / d, c = Math.cos(camYaw), s = Math.sin(camYaw);
+  return { x: (wx * c - wz * s) * m, y: (wx * s + wz * c) * m };
+}
+function kmdSampai(S) {
+  if (S.fase === 'datang') { /* di depan pintu bilik: klaim dulu, tunggu sebentar (dua pemain mengetuk bersamaan: id lebih kecil yang masuk) */
+    var psn = kmdPesan(kmdKlaimSemua(), S.n, Date.now());
+    if (psn) { toastKosan(psn === 'penuh' ? (S.T.j === 'shower' ? 'Shower' : 'Kloset') + ' lagi penuh, tunggu sebentar ya' : 'Lagi dipakai'); KMD.hitung.tolak++; kmdSesiBatal(false); return; }
+    avatar.rotation.y = Math.PI; S.klaim = true; kmdFase(S, 'tunggu'); mpKirimPos();
+  } else if (S.fase === 'masuk') {
+    avatar.rotation.y = S.T.rot; kmdFase(S, 'adegan');
+    KMD.ktx = kmdKtxBuat(S); KMD.hitung.masuk++;
+    var jalan = false; KMD.ktx.mulai = true;
+    try { jalan = kmdDalamKtx(function () { return S.T.j === 'shower' ? msMandiMulai() : klMulai(); }); } finally { KMD.ktx.mulai = false; }
+    if (!jalan) { kmdKtxLepas(); kmdFase(S, 'keluar', S.T.keluar); }
+    mpKirimPos();
+  } else if (S.fase === 'keluar') {
+    avatar.rotation.y = 0; KMD.sesi = null; KMD.hitung.selesai++; mpKirimPos();
+  }
+}
+function kmdSesiTick(dt) {
+  var S = KMD.sesi, kini = performance.now();
+  if (S) {
+    if (S.fase === 'tunggu' && kini - S.t0 > 450) {
+      var lain = kmdKlaimSemua().filter(function (k) { return k.id !== (playerId || '~'); });
+      if (kmdKalah(playerId || '~', lain, S.n, Date.now())) { toastKosan('Lagi dipakai'); KMD.hitung.tolak++; kmdSesiBatal(false); }
+      else kmdFase(S, 'masuk', S.T.masuk);
+    }
+    else if (S.fase === 'adegan' && !MS.mandi && !KL.main) kmdFase(S, 'keluar', S.T.keluar);
+    else { /* pengawas: sesi tidak pernah menggantung. Batas per tahap (HP lambat berjalan lebih lama di jam dinding, jadi bukan satu batas untuk seluruh sesi); adegan = lama adegan + cadangan, tidak berlaku saat waktu adegan dipaku alat uji */
+      var A = MS.mandi || KL.main, paku = A && A.ujiT != null, lewat = (S.fase === 'adegan' && A) ? kini - A.t0 > (A.dur + 12) * 1000 : ((S.sim = (S.sim || 0) + dt) > KMD_Q.SESI_MS / 2000 || kini - S.t0 > KMD_Q.BATAS_MS); /* adegan: diukur dari jam adegannya sendiri; tahap jalan: diukur dari waktu permainan (perangkat sangat lambat melangkah lebih sedikit per detik jam dinding), dengan batas jam dinding keras BATAS_MS */
+      if (!paku && lewat) kmdSesiBatal(true); }
+    if (KMD.sesi && S.klaim && kini - (S.kirimT || 0) > 1500) { S.kirimT = kini; mpKirimPos(); } /* tokoh diam: klaim dikirim ulang berkala */
+  }
+  var X = KMD.ktx;
+  if (X) { /* konteks bilik hidup sampai adegan selesai DAN air / uap / embun meluruh (ekor), supaya kaca tidak mendadak bening */
+    if (MS.mandi || KL.main) X.ekor = 0;
+    else { X.ekor += dt; if (X.j !== 'shower' || X.ekor > 4 || (X.ekor > 0.3 && MS.airW <= 0.001 && MS.uapW <= 0.001 && MS.embunW <= 0.001)) kmdKtxLepas(); }
+  }
+  if (KMD.ktx && KMD.ktx.j === 'shower') { var T = KMD.ktx.T; KMD.tiraiA.visible = MS.embunW > 0.003; KMD.tiraiA.position.set(T.C, Math.max(1.0, (MS.uGaris ? MS.uGaris.value : 1.3) - 0.11), KMD_Q.cz - 2.15); }
+  else if (KMD.tiraiA.visible) KMD.tiraiA.visible = false;
+}
+function kmdSesiBatal(paksa) { /* batal / putus: adegan dihentikan, tokoh dikembalikan ke lorong (bila sudah di dalam), klaim dilepas */
+  if (!KMD) return;
+  var S = KMD.sesi; KMD.sesi = null;
+  if (KMD.ktx) { kmdDalamKtx(function () { if (MS.mandi) msMandiAkhir(false); if (KL.main) klAkhir(false); }); MS.airW = 0; MS.uapW = 0; MS.embunW = 0; if (MS.uEmbun) MS.uEmbun.value = 0; kmdKtxLepas(); }
+  if (S) { KMD.hitung.batal++;
+    if (paksa && myRealm === 'dapur' && kmdDiBilik(avatarPos.x, avatarPos.z) >= 0) { avatarPos.x = S.T.tunggu[0]; avatarPos.z = S.T.tunggu[1]; avatar.position.set(avatarPos.x, 0, avatarPos.z); avatar.rotation.y = 0; }
+    if (S.klaim) mpKirimPos(); }
+}
+/* ---------- konteks: blok Mandi + Kloset dipakai apa adanya di bilik (titik + kamera diumumkan dari sini) ---------- */
+function kmdKtxBuat(S) {
+  var T = S.T, n = S.n, X = { n: n, j: T.j, T: T, induk: dapurScene, ekor: 0, mulai: false, airBaru: !MS.air, uapBaru: !MS.uap, titik: { ms: true }, proxy: KMD.kacaProxy[n] || null };
+  if (T.j === 'shower') {
+    X.titik.shower = T.sh;
+    X.kamAwal = function (M, sh) { /* luncur dari kamera dapur bila kamera sudah di lorong (muka bilik disembunyikan: garis lurusnya bersih); selain itu potong ke bingkai cutscene yang sedikit lebih jauh */
+      var p = M.mulaiP, bersih = p.z > KMD.Fz + 0.3 && p.x > KMD_Q.X + 0.2 && p.x < KMD_Q.X + KMD_Q.W - 0.2 && p.y > 0.6 && p.y < 2.9;
+      M.pulang = Math.abs(Math.atan2(Math.sin(camYaw), Math.cos(camYaw))) < 0.5;
+      if (!bersih) { var k = kmdKamMandi(0, M.pot, 0, sh, 1.14); M.mulaiP.set(k.sx, k.sy, k.sz); M.mulaiL.set(k.tx, k.ty, k.tz); M.masuk = 1.5; }
+      M.luncur = true;
+    };
+    X.kamMandi = function (t, M, ue) { return kmdKamMandi(t, M.pot, ue, X.titik.shower, 1); };
+  } else { X.titik.klTutup = KMD.kl[n].tutup; X.titik.klSelaput = KMD.kl[n].selaput; X.kl = T.kl; }
+  return X;
+}
+function kmdDalamKtx(f) { /* jalankan f dengan titik bilik terpasang; di luar panggilan ini keadaan kamar (UPG.titik, tingkat, pintu shower kamar) tidak tersentuh */
+  var X = KMD && KMD.ktx; if (!X || MS.ktx) return f();
+  var s0 = UPG.titik, s1 = UPG.tingkat, s2 = MS.pintuS;
+  UPG.titik = X.titik; UPG.tingkat = 2; MS.pintuS = X.proxy; MS.ktx = X;
+  try { return f(); } finally { UPG.titik = s0; UPG.tingkat = s1; MS.pintuS = s2; MS.ktx = null; }
+}
+function kmdKtxLepas() {
+  var X = KMD.ktx; if (!X) return; KMD.ktx = null;
+  function lepas(o) { if (o && o.parent === dapurScene) dapurScene.remove(o); }
+  [MS.air, MS.cip, MS.gel, MS.tiraiS, MS.tiraiA, MS.tiraiE, MS.jemur].forEach(lepas); if (MS.uap) MS.uap.forEach(function (sp) { sp.visible = false; lepas(sp); });
+  if (MS.jemur) { MS.jemur.visible = false; MS.jemur.position.set(0, 0, 0); MS.jemur.scale.x = 1; }
+  if (MS.air) { MS.air.count = 0; MS.cip.count = 0; MS.gel.count = 0; }
+  if (X.airBaru && MS.air) { /* jaring air + tirai uap dibuat pertama kali di bilik: buang, supaya kamar mandi dalam membangunnya sendiri di koordinat kamar */
+    [MS.air, MS.cip, MS.gel, MS.tiraiS, MS.tiraiA, MS.tiraiE].forEach(function (m) { if (m && m.geometry) m.geometry.dispose(); });
+    MS.air = null; MS.cip = null; MS.gel = null; MS.tiraiS = null; MS.tiraiA = null; MS.tiraiE = null; MS.airBtr = null; }
+  KMD.tiraiA.visible = false;
+  if (X.j === 'kloset') KMD.kl[X.n].tutup.rotation.x = 0;
+}
+var KMD_JEMUR_S = 0.84; /* gantungan busana kamar mandi dalam (lebar 1,12 m di barat titik mandi) dirapatkan sedikit supaya muat di rel kaca bilik (lebar dalam 1,42 m) tanpa menutup kepala */
+function msInduk() { return MS.ktx ? MS.ktx.induk : roomScene; }
+/* ---------- sambungan (fungsi lama dibungkus; di luar bilik perilakunya tidak berubah) ---------- */
+var kmdAsli = { tkSendiri: tkDiKamarSendiri, letak: klLetak, kam: klKameraHitung, pos: msPasangPos, sebelum: msSebelumRig, sesudah: msSesudahRig, kamera: msKamera, render: mpTerapkanRender, masuk: enterDapur, keluar: exitDapur };
+tkDiKamarSendiri = function () { return (MS.ktx && MS.ktx.mulai) ? true : kmdAsli.tkSendiri(); };
+klLetak = function () { if (MS.ktx && MS.ktx.kl) { var L = MS.ktx.kl; return { x: L.x, vz: L.vz, zc: L.zc, ys: L.ys, zEngsel: L.zEngsel, sx: L.sx, sz: L.sz, ax: L.ax, az: L.az, ay: POSE_SIT.y - 0.03, dkz: L.dkz }; } return kmdAsli.letak(); };
+klKameraHitung = function (t, pot, L, hasil) { return (MS.ktx && MS.ktx.kl) ? kmdKamKloset(t, pot, L, hasil, KL.DUR) : kmdAsli.kam(t, pot, L, hasil); };
+msPasangPos = function (o) { o = kmdAsli.pos(o); if (KMD && KMD.sesi && KMD.sesi.klaim && myRealm === 'dapur') { o.kb = KMD.sesi.n; delete o.aksi; delete o.mt; } return o; }; /* di bilik bersama adegan TIDAK disiarkan: orang lain hanya tahu biliknya terisi */
+msSebelumRig = function (dt) { return kmdDalamKtx(function () { return kmdAsli.sebelum(dt); }); };
+msSesudahRig = function (dt) {
+  if (KMD && (KMD.sesi || KMD.ktx) && myRealm !== 'dapur') kmdSesiBatal(true);
+  var r = kmdDalamKtx(function () { var h = kmdAsli.sesudah(dt);
+    if (MS.ktx && MS.ktx.j === 'shower') { /* tirai uap kamar tidak dipakai di bilik (kaca penuh selebar bilik); gantungan baju pindah ke rel kaca */
+      if (MS.tiraiS) MS.tiraiS.visible = MS.tiraiA.visible = MS.tiraiE.visible = false;
+      if (MS.jemur && MS.jemur.parent === dapurScene) { MS.jemur.scale.x = KMD_JEMUR_S; MS.jemur.position.set(MS.ktx.T.sh.x * (1 - KMD_JEMUR_S) - 0.071, -0.032, 0.1); } }
+    return h; });
+  return r;
+};
+msKamera = function (dt) { return kmdDalamKtx(function () { return kmdAsli.kamera(dt); }); };
+mpTerapkanRender = function () { var r = kmdAsli.render(); kmdSembunyiRemote(); return r; };
+enterDapur = function () { var r = kmdAsli.masuk();
+  if (myRealm === 'dapur') { kmdBangun();
+    try { if (!localStorage.getItem('kosan-kmd-petunjuk')) { localStorage.setItem('kosan-kmd-petunjuk', '1'); setTimeout(function () { if (myRealm === 'dapur') toastKosan('Kamar mandi ada di pintu kanan'); }, 900); } } catch (x) { /* abaikan */ } }
+  return r; };
+exitDapur = function () { kmdSesiBatal(true); return kmdAsli.keluar.apply(this, arguments); };
+/* ==== KMD-END ==== */
+
+/* ==== P2-START — Putaran 2 kamar mandi (7 Des 2026, vonis HP pemilik: "udah gue coba bagus kok" + tiga permintaan). ====
+   A. LEWATI: sentuh / geser / cubit layar selama adegan mandi, kloset, cuci tangan TIDAK lagi menghentikan adegan. Sentuhan pertama hanya memunculkan tulisan kecil "Lewati"
+      di pojok kanan bawah (hilang sendiri 2,5 dtk); adegan dilewati hanya kalau tulisan itu yang diketuk. Orbit kamera pemain terpaku selama ketiga adegan.
+   B. CUCI TANGAN: wastafel kamar mandi dalam + wastafel ganda kamar mandi bersama bisa diketuk -> adegan 6,3 dtk (keran, gosok + busa, bilas, keran tutup, kibas, rapikan rambut di cermin, "Bersih!").
+      Tersiar ke pemain lain (aksi 'cuci' + mt + kw). Kait cuciSelesai() 1x per adegan.
+   C. JEDA PAKAI: mandi / kloset / cuci tangan punya jeda per pemain (tersimpan lokal per akun, bertahan lewat muat ulang). Tiga konstanta di JEDA.
+   Blok lama (Mandi, Kloset, Sensor, Bar, KMD) tidak diubah isinya: fungsi lama dibungkus dari sini. */
+var JEDA = { MANDI_MS: 180000, KLOSET_MS: 180000, CUCI_MS: 60000, /* <- lama jeda (ms): setel di sini */
+  geser: 0, mati: false, tolakN: 0, kunci: null, cat: null, segarKunci: null };
+var CT_DUR = 7.2; /* putaran 2b: +0,9 dtk untuk dua usapan poni + senyum */
+var CT_T = { keran0: 0.5, gosok0: 1.15, gosok1: 2.75, keran1: 3.6, kibas0: 3.7, kibas1: 4.4, rambut0: 4.4, usap0: 4.9, usap1: 6.15, senyum: 5.75, rambut1: 6.25, bersih: 6.4 };
+/* ==== P2-PURE-START ==== */ /* fungsi murni: diuji tests/putaran2.test.js */
+function jedaLama(jenis, J) { return jenis === 'mandi' ? J.MANDI_MS : (jenis === 'kloset' ? J.KLOSET_MS : (jenis === 'cuci' ? J.CUCI_MS : 0)); }
+function jedaSisaMurni(cat, jenis, kini, J) { /* -> sisa jeda (ms); 0 = boleh. Jam mundur (catatan di masa depan) tidak memperpanjang jeda melebihi lamanya. */
+  var t = cat && typeof cat[jenis] === 'number' && isFinite(cat[jenis]) ? cat[jenis] : 0, lama = jedaLama(jenis, J);
+  if (!t || !lama) return 0;
+  var s = t + lama - kini; return s > 0 ? Math.min(s, lama) : 0;
+}
+function jedaPesan(jenis) { return jenis === 'mandi' ? 'Masih segar, mandinya nanti lagi ya' : (jenis === 'kloset' ? 'Belum kebelet lagi nih' : 'Tangannya masih bersih'); }
+function jedaCatSah(o) { /* isi simpanan lokal -> catatan bersih (hanya tiga kunci angka + segar) */
+  var h = {}, k = ['mandi', 'kloset', 'cuci', 'segar'], i;
+  if (o && typeof o === 'object') for (i = 0; i < k.length; i++) if (typeof o[k[i]] === 'number' && isFinite(o[k[i]]) && o[k[i]] > 0) h[k[i]] = o[k[i]];
+  return h;
+}
+function ctMulusM(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+function ctKeadaan(t) { /* keadaan adegan cuci tangan pada waktu t (pemilik + tamu): bobot 0..1 */
+  var T = CT_T, m = ctMulusM;
+  var tuas = m(t / 0.42) * (1 - m((t - T.keran0 - 0.06) / 0.3)) + m((t - (T.keran1 - 0.4)) / 0.34) * (1 - m((t - T.keran1 - 0.06) / 0.26)); /* tangan-tuas di tuas keran (buka, lalu tutup) */
+  var cuci = m((t - 0.15) / 0.5) * (1 - m((t - T.keran1) / 0.28)); /* tangan bebas di bawah pancuran */
+  var cuciT = m((t - T.keran0 + 0.05) / 0.3) * (1 - m((t - (T.keran1 - 0.3)) / 0.3)); /* tangan-tuas ikut di bawah pancuran di antara buka dan tutup (bobotnya selalu menyambung dengan bobot tuas: tangan tidak pernah jatuh di tengah) */
+  var gosok = m((t - T.gosok0) / 0.3) * (1 - m((t - T.gosok1) / 0.4));
+  var busa = m((t - T.gosok0 - 0.1) / 0.55) * (1 - m((t - T.gosok1 + 0.15) / 0.6));
+  var kibas = m((t - T.kibas0 + 0.1) / 0.26) * (1 - m((t - T.kibas1) / 0.3));
+  var rambut = m((t - T.rambut0) / 0.5) * (1 - m((t - T.rambut1) / 0.7)); /* putaran 2b: tangan naik ke poni, dua usapan (ctUsap), lalu turun pelan */
+  var angkat = (t > T.kibas0 && t < T.rambut0 + 0.5) ? 1 : 0; /* tangan yang merapikan rambut: dari kibas langsung naik ke rambut (tidak turun dulu) */
+  var condong = m(t / 0.5) * (1 - m((t - T.kibas0 - 0.3) / 0.6));
+  var tunduk = m(t / 0.5) * (1 - m((t - T.kibas1 + 0.35) / 0.45));
+  var air = t >= T.keran0 + 0.04 && t < T.keran1 ? 1 : 0;
+  var us = ctUsap(t);
+  return { tuas: Math.min(1, tuas), cuci: cuci, cuciT: cuciT, gosok: gosok, busa: busa, kibas: kibas, rambut: rambut, condong: condong, tunduk: tunduk, air: air, angkat: angkat, dekat: 1 - m((t - 0.4) / 0.35),
+    tatap: m((t - T.kibas1 + 0.25) / 0.5) * (1 - m((t - (CT_DUR - 0.65)) / 0.5)), miring: m((t - T.senyum + 0.1) / 0.55) * (1 - m((t - (CT_DUR - 0.7)) / 0.5)), usapP: us.p, usapL: us.lepas,
+    airW: m((t - T.keran0 - 0.04) / 0.18) * (1 - m((t - T.keran1) / 0.18)), senyum: t > T.senyum, masuk: m(t / 0.38), mundur: m((t - (CT_DUR - 0.6)) / 0.5), siar: t < CT_DUR };
+}
+function ctKwDikenal(v) { return (v === 0 || v === 1 || v === 2) ? v : null; }
+function ctTitik(kw, X, mz0, Q) { /* titik dunia wastafel: kw 0/1 = wastafel ganda kamar mandi bersama (Q = KMD_Q), kw 2 = wastafel kamar mandi dalam (X = UPG.X, mz0 = UPG_MANDI.z0).
+     th = arah hadap tokoh; S = titik jatuh pancuran (x, z); yM = mulut keran; yA = muka air mangkuk; yT = tinggi tangan; B = pusat mangkuk; tuas = titik sentuh tuas; diri = titik berdiri saat mencuci; mundur = titik berdiri sah di depannya; cermin = [x, y, z, nx, nz] pusat + arah hadap cermin bundar (r 0,36) */
+  if (kw === 2) { var vx = X + 1.1, vz = mz0;
+    return { kw: 2, th: Math.PI, fx: 0, fz: -1, S: [vx + 0.0, vz + 0.2], yM: 1.147, yA: 1.002, yT: 1.078, B: [vx - 0.1, vz + 0.27], tuas: [vx + 0.185, 1.135, vz + 0.2], tuasI: 0, diri: [vx - 0.02, vz + 0.66], mundur: [vx - 0.02, vz + 0.78], sisi: [1, 0], kotak: [vx, 1.0, vz + 0.26, 1.2, 1.5, 0.5], tanda: [vx - 0.3, 1.36, vz + 0.36], cermin: [vx, 1.68, vz + 0.047, 0, 1] }; }
+  if (kw !== 0 && kw !== 1) return null;
+  var E = Q.X + Q.W, z0 = Q.cz + 0.95 + (kw ? 0.6 : -0.6), sz = kw ? -1 : 1; /* kamera: wastafel utara dilihat dari selatan, wastafel selatan dari utara (jauh dari dinding) */
+  return { kw: kw, th: Math.PI / 2, fx: 1, fz: 0, S: [E - 0.24, z0 + 0.08], yM: 1.147, yA: 1.002, yT: 1.078, B: [E - 0.3, z0], tuas: [E - 0.135, 1.175, z0 + 0.2], tuasI: 0, diri: [E - 0.7, z0 + 0.05], mundur: [E - 0.84, z0 + 0.05], sisi: [0, sz], kotak: [E - 0.3, 1.05, z0, 0.62, 1.7, 1.0], tanda: null, cermin: [E - 0.047, 1.68, z0, -1, 0] };
+}
+function ctKamHitung(t, pot, W, hasil, sempit) { /* kamera adegan (putaran 2b): JAUH (tokoh kepala-lutut), fase cuci dari samping (profil muka, dua tangan, baskom), fase rambut dari samping-belakang supaya pantulan muka terbaca di cermin; selalu bergerak pelan (tidak pernah beku, tidak pernah nyentak); fungsi murni waktu */
+  var K = CT_KAM, Kw = W.kw === 2 ? K.kamar : K.bersama, u = Math.max(0, Math.min(1, t / CT_DUR)), a0 = Kw.az0 + (Kw.az0S - Kw.az0) * (+sempit || 0), /* sempit 0..1 */ g, a, dist = pot ? Kw.dP : Kw.dL;
+  if (Kw.potong) { g = t < K.potong ? 0 : 1; var v = g ? (t - K.potong) / (CT_DUR - K.potong) : t / K.potong; a = g ? Kw.az1 + 0.07 * (1 - v) : a0 - 0.1 * v; dist *= g ? 1.03 - 0.05 * v : 1.02 - 0.04 * v; }
+  else { var az1 = (W.kw === 0 && Kw.az1K0 != null) ? Kw.az1K0 : Kw.az1; /* wastafel 0: lebih ke belakang supaya pantulan muka jatuh di tengah cermin (bukan di tepi) */ g = ctMulusM((t - Kw.g0) / (Kw.g1 - Kw.g0)); a = a0 + (az1 - a0) * g - 0.05 * u; dist *= 1 - 0.03 * u; }
+  var pitch = K.pitch0 + (K.pitch1 - K.pitch0) * g, h = dist * Math.cos(pitch);
+  var mj = Kw.maju0 + (Kw.maju1 - Kw.maju0) * g, tx = W.diri[0] + W.fx * mj, tz = W.diri[1] + W.fz * mj, ty = Kw.ty0 + (Kw.ty1 - Kw.ty0) * g;
+  hasil.px = tx - W.fx * Math.cos(a) * h + W.sisi[0] * Math.sin(a) * h; hasil.py = ty + Math.sin(pitch) * dist; hasil.pz = tz - W.fz * Math.cos(a) * h + W.sisi[1] * Math.sin(a) * h;
+  hasil.lx = tx; hasil.ly = ty; hasil.lz = tz;
+  return hasil;
+}
+function ctTerisiMurni(daftar, kw, kini) { /* daftar = [{ id, kw, sampai }] pemakai wastafel dari jaringan -> id pemakai wastafel kw (terkecil) atau null */
+  var h = null, i, d;
+  for (i = 0; i < daftar.length; i++) { d = daftar[i]; if (d && d.kw === kw && typeof d.sampai === 'number' && d.sampai > kini && (h === null || String(d.id) < String(h))) h = d.id; }
+  return h;
+}
+function lwTampilMurni(kini, sampai) { return kini < sampai; }
+/* -- putaran 2b: fungsi murni baru -- */
+var CT_KAM = { pitch0: 0.045, pitch1: 0.11, potong: 3.95,
+  kamar: { potong: true, az0: 1.57, az0S: 1.57, az1: 0.47, dP: 2.3, dL: 1.95, ty0: 1.25, ty1: 1.5, maju0: 0.3, maju1: 0.34 },
+  bersama: { potong: false, g0: 2.0, g1: 5.2, az0: 1.46, az0S: 0.88, az1: 0.64, az1K0: 0.47, dP: 2.1, dL: 2.1, ty0: 1.25, ty1: 1.5, maju0: 0.3, maju1: 0.34 } }; /* kamera adegan cuci tangan: fase cuci dari SAMPING (az0, rad dari belakang tokoh), fase rambut dari samping-belakang (az1) supaya pantulan muka masuk cermin. Kamar mandi dalam: dua bidikan dipotong (ujung dinding shower ada di jalur orbit); kamar mandi bersama: mengorbit pelan. az0S = saat wastafel sebelah terisi (kamera tidak melewati orang itu) */
+function ctUsap(t) { /* dua usapan merapikan poni: p = 0 (tengah dahi) .. 1 (pelipis), lepas = telapak terangkat sedikit saat kembali ke tengah (usapan pertama saja) */
+  var T = CT_T, d = (T.usap1 - T.usap0) / 2, m = ctMulusM;
+  if (t <= T.usap0) return { p: 0, lepas: 0 };
+  if (t >= T.usap1) return { p: 1, lepas: 0 };
+  var n = t < T.usap0 + d ? 0 : 1, s = (t - T.usap0 - n * d) / d, naik = m((s - 0.05) / 0.5);
+  if (n === 1) return { p: naik, lepas: 0 };
+  var balik = m((s - 0.58) / 0.42);
+  return { p: naik * (1 - balik), lepas: Math.sin(Math.PI * balik) };
+}
+/* ==== P2-PURE-END ==== */
+
+/* ---------- C. jeda pakai ---------- */
+MS.SEGAR_MS = JEDA.MANDI_MS; /* efek Segar = jeda mandi (satu angka) */
+function jedaKini() { return Date.now() + (JEDA.geser || 0); }
+function jedaKunci() { /* per akun: penghuni = kamar + nama; selain itu id perangkat */
+  var a = (typeof isResidentSession !== 'undefined' && isResidentSession && typeof sesiPenghuni !== 'undefined' && sesiPenghuni && sesiPenghuni.room) ? 'k' + sesiPenghuni.room + '-' + String(sesiPenghuni.name || '') : 't-' + String((typeof playerId !== 'undefined' && playerId) || 'tamu');
+  return 'kosan3d-jeda-v1:' + a;
+}
+function jedaBaca() {
+  var k = jedaKunci();
+  if (JEDA.kunci !== k || !JEDA.cat) { var o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { o = null; } JEDA.kunci = k; JEDA.cat = jedaCatSah(o); }
+  return JEDA.cat;
+}
+function jedaCatat(jenis, segarSampai) { /* dipanggil saat adegan MULAI dan saat BERAKHIR (tuntas / dilewati / putus): jeda dihitung dari yang terakhir */
+  var c = jedaBaca(); c[jenis] = jedaKini(); if (segarSampai) c.segar = segarSampai;
+  try { localStorage.setItem(JEDA.kunci, JSON.stringify(c)); } catch (x) { /* abaikan: jeda tetap berlaku selama halaman terbuka */ }
+}
+function jedaSisa(jenis) { return JEDA.mati ? 0 : jedaSisaMurni(jedaBaca(), jenis, jedaKini(), JEDA); }
+function jedaTolak(jenis) { /* true = masih jeda (toast kalem, tanpa memulai apa pun) */
+  if (jedaSisa(jenis) <= 0) return false;
+  JEDA.tolakN++; toastKosan(jedaPesan(jenis)); return true;
+}
+function jedaSegarPulih() { /* muat ulang halaman / ganti akun: kilau Segar yang masih berlaku dipulihkan dari simpanan akun itu */
+  var k = jedaKunci(); if (JEDA.segarKunci === k) return; JEDA.segarKunci = k;
+  var c = jedaBaca(); if (c.segar && c.segar > Date.now() && c.segar - Date.now() <= JEDA.MANDI_MS + 1000 && MS.segarSampai < c.segar) MS.segarSampai = c.segar;
+}
+
+/* ---------- A. lewati hanya lewat tulisan "Lewati" ---------- */
+var LW = { el: null, sampai: 0, LAMA: 2500, info: { sentuh: 0, tampil: 0, lewati: 0 }, kam: null };
+function lwAdegan() { return MS.mandi || KL.main || CT.main || null; }
+function lwBuat() {
+  var g = document.createElement('style');
+  g.textContent = '#adeganLewati { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 4px); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); z-index: 61; display: none; padding: 14px 16px; margin: 0; border: 0; background: none; ' +
+    'font: 600 13px/1 "Nunito", system-ui, sans-serif; letter-spacing: .06em; color: rgba(255, 245, 228, 0.95); text-shadow: 0 1px 3px rgba(10, 8, 6, 0.75), 0 0 10px rgba(10, 8, 6, 0.45); opacity: 0; pointer-events: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: none; cursor: pointer; }\n' +
+    '#adeganLewati::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: translateY(-1px) rotate(45deg); opacity: .85; }\n' +
+    '@media (orientation: landscape) { #adeganLewati { bottom: calc(env(safe-area-inset-bottom, 0px) + 2px); right: calc(env(safe-area-inset-right, 0px) + 10px); } }\n' +
+    /* layar bersih adegan menyembunyikan semua anak body; tulisan ini (seperti bar) pengecualian saat sedang tampil */
+    'body.upg-bioskop > #adeganLewati#adeganLewati#adeganLewati#adeganLewati#adeganLewati#adeganLewati.tampil { visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }';
+  document.head.appendChild(g);
+  LW.el = document.createElement('div'); LW.el.id = 'adeganLewati'; LW.el.setAttribute('role', 'button'); LW.el.textContent = 'Lewati'; document.body.appendChild(LW.el);
+}
+function lwSembunyi() { LW.sampai = 0; if (LW.el && LW.el.classList.contains('tampil')) { LW.el.classList.remove('tampil'); LW.el.style.display = 'none'; } }
+function lwSentuh(e) { /* fase tangkap di window: berjalan walau penelan event adegan menghentikan rambatan */
+  var M = lwAdegan(); if (!M) return;
+  LW.info.sentuh++;
+  if (performance.now() - M.t0 <= 450) return; /* ketukan yang memulai adegan (dan pantulannya) tidak dihitung */
+  if (LW.el && e.target === LW.el && lwTampilMurni(performance.now(), LW.sampai)) { M.lewati = true; LW.info.lewati++; lwSembunyi(); return; }
+  if (!LW.el) lwBuat();
+  LW.sampai = performance.now() + LW.LAMA; LW.info.tampil++;
+  LW.el.style.display = 'block'; void LW.el.offsetWidth; LW.el.classList.add('tampil');
+}
+function lwTick() {
+  requestAnimationFrame(lwTick);
+  if (LW.sampai && (!lwAdegan() || !lwTampilMurni(performance.now(), LW.sampai))) lwSembunyi();
+}
+window.addEventListener('pointerdown', lwSentuh, true);
+requestAnimationFrame(lwTick);
+function lwKunciKamera() { /* orbit kamera pemain terpaku selama mandi + cuci tangan (kloset: ksKunciKamera): roda / cubit / jalur lain tidak menggeser kamera, sesudah adegan kamera ruangan pulih persis */
+  if (MS.mandi || CT.main) { if (!LW.kam) LW.kam = [camYaw, camPitch, camDist]; else { camYaw = LW.kam[0]; camPitch = LW.kam[1]; camDist = LW.kam[2]; } }
+  else if (LW.kam) { camYaw = LW.kam[0]; camPitch = LW.kam[1]; camDist = LW.kam[2]; LW.kam = null; }
+}
+
+/* ---------- B. cuci tangan ---------- */
+var CT = { main: null, DUR: CT_DUR, jalan: null, kamUji: null, uji: null, ujiBunyi: { keran: 0, air: 0, gosok: 0, bersih: 0 }, selesaiN: 0, lewatiN: 0, selesaiT: 0, hitung: { tolak: 0, mulai: 0 }, air: {}, pv: null, kamH: null, bahan: null };
+MS_SUARA.berkas.ctKeran = 'ct-keran.mp3'; MS_SUARA.berkas.ctAir = 'ct-air.mp3'; MS_SUARA.berkas.ctGosok = 'ct-gosok.mp3'; MS_SUARA.berkas.ctBersih = 'ct-bersih.mp3';
+function ctDiKamar() { return typeof myRealm === 'string' && myRealm.indexOf('room-') === 0; }
+function ctW(kw) { /* wastafel kw di alam ini (null = tidak ada di sini) */
+  var W = null;
+  if (kw === 2) { if (!ctDiKamar() || !(UPG.tingkat >= 2) || !roomScene || MS.ktx) return null; W = ctTitik(2, UPG.X, UPG_MANDI.z0, null); W.induk = roomScene; }
+  else if (kw === 0 || kw === 1) { if (myRealm !== 'dapur' || !KMD || !dapurScene) return null; W = ctTitik(kw, 0, 0, KMD_Q); W.induk = dapurScene; }
+  return W;
+}
+function ctKamBersih(W, p) { /* kamera ruangan di tempat yang garis lurusnya ke kamera adegan tidak menembus dinding -> boleh meluncur; selain itu potong */
+  if (W.kw === 2) return p.z > UPG_MANDI.z0 + 0.6 && p.x > UPG.X + 0.35 && p.x < UPG.X + UPG_MANDI.w - 0.15 && p.y > 0.6 && p.y < 3.4;
+  return p.x > KMD_Q.X + 0.3 && p.x < KMD_Q.X + KMD_Q.W - 0.7 && p.z > KMD.Fz + 0.3 && p.z < KMD_Q.cz + KMD_Q.D / 2 - 0.2 && p.y > 0.6 && p.y < 2.85;
+}
+function ctPemakai() { /* pemakai wastafel dari jaringan (alam ini) */
+  var L = [], id, e, kini = performance.now();
+  if (typeof remotePlayers === 'object' && remotePlayers) for (id in remotePlayers) { e = remotePlayers[id];
+    if (e && e.realm === myRealm && e.aksi === 'cuci' && e.mt != null && ctKwDikenal(e.kw) !== null) L.push({ id: id, kw: e.kw, sampai: e.mtT + (CT.DUR + 0.6 - e.mt) * 1000 }); }
+  return { L: L, kini: kini };
+}
+function ctTerisi(kw) { var p = ctPemakai(); return ctTerisiMurni(p.L, kw, p.kini); }
+function ctKetuk(kw) {
+  if (CT.main || MS.mandi || KL.main || UPG.anim || (TK && TK.aktif)) return;
+  var W = ctW(kw); if (!W) return;
+  if (kw !== 2) {
+    if (KMD.sesi || KMD.ktx) return;
+    if (!ktaIsResident()) return;
+    if (typeof KERJA !== 'undefined' && KERJA && !KERJA.beres) { toastKosan('Selesaikan shift dulu ya'); return; }
+    if (!kmdDi(avatarPos.x) && avatarPos.x < 2.2) { toastKosan('Masuk dulu lewat pintu Kamar Mandi'); return; }
+  }
+  if (jedaTolak('cuci')) return;
+  if (ctTerisi(kw) !== null) { CT.hitung.tolak++; toastKosan('Lagi dipakai'); return; }
+  if (roomPose) bangunDariKasur(true);
+  if (typeof closeCard === 'function' && cardEl.classList.contains('open')) closeCard();
+  msSuaraMuat();
+  if (kw === 2) {
+    var R = msRute(1, W.mundur[0], W.mundur[1]) || [];
+    if (avatarPos.x > UPG.X + 2.45 && avatarPos.z > UPG_MANDI.z0 + 1.5) { R.push([UPG.X + 2.9, -1.5]); R.push([UPG.X + 1.9, -1.5]); } /* dari dalam shower: keluar lewat pintu kaca dulu */
+    CT.jalan = null;
+    msJalanKe(R, { x: W.mundur[0], z: W.mundur[1], rot: W.th }, function () { ctMulai(2); });
+  } else {
+    var R2 = [];
+    if (!kmdDi(avatarPos.x)) { R2.push([KMD_Q.X - 0.7, KMD.pz]); R2.push([KMD_Q.X + 0.7, KMD.pz]); }
+    else if (avatarPos.x < KMD_Q.X + 0.75) R2.push([KMD_Q.X + 0.8, KMD.pz]);
+    R2.push([W.mundur[0] - 0.45, W.mundur[1]]); R2.push([W.mundur[0], W.mundur[1]]);
+    CT.jalan = { kw: kw, R: R2, k: 0, t0: performance.now(), macet: 0, sim: 0, lx: avatarPos.x, lz: avatarPos.z };
+  }
+}
+function ctJalanMasukan(jIn, dt) { /* kamar mandi bersama: jalan otomatis ke wastafel (mengganti masukan joystick); selama adegan tokoh diam */
+  if (CT.main) return { x: 0, y: 0 };
+  var J = CT.jalan; if (!J) return jIn;
+  if (myRealm !== 'dapur' || roomPose || MS.mandi || KL.main || (KMD && (KMD.sesi || KMD.ktx))) { CT.jalan = null; return jIn; }
+  if (Math.hypot(jIn.x, jIn.y) > 0.3) { CT.jalan = null; return jIn; } /* pemain menggerakkan joystick sendiri = batal */
+  var p = J.R[J.k], dx = p[0] - avatarPos.x, dz = p[1] - avatarPos.z, d = Math.hypot(dx, dz), terakhir = J.k === J.R.length - 1;
+  var maju = Math.hypot(avatarPos.x - J.lx, avatarPos.z - J.lz); J.lx = avatarPos.x; J.lz = avatarPos.z; J.macet = maju < 0.004 ? J.macet + dt : 0; J.sim += dt;
+  if (d < (terakhir ? 0.07 : 0.22) || J.macet > 0.9 || J.sim > 20 || performance.now() - J.t0 > 60000) {
+    if (!terakhir && J.macet <= 0.9 && J.sim <= 20) { J.k++; return ctJalanMasukan({ x: 0, y: 0 }, 0); }
+    var kw = J.kw, dekat = d < 0.5; CT.jalan = null;
+    if (dekat) ctMulai(kw);
+    return { x: 0, y: 0 };
+  }
+  var m = terakhir ? Math.max(0.22, Math.min(0.55, d / 0.9)) : 0.55, wx = dx / d, wz = dz / d, c = Math.cos(camYaw), s = Math.sin(camYaw);
+  return { x: (wx * c - wz * s) * m, y: (wx * s + wz * c) * m };
+}
+function ctT() { var M = CT.main; return M.ujiT != null ? M.ujiT : (performance.now() - M.t0) / 1000; }
+function ctBersih(nyala) { /* layar bersih total (pola klBersih, penjaga memakai CT.main) */
+  document.body.classList.toggle('upg-bioskop', !!nyala);
+  if (typeof avatarLabel !== 'undefined' && avatarLabel && avatarLabel.sprite) {
+    if (nyala) { if (CT.labelDulu == null) CT.labelDulu = avatarLabel.sprite.visible; avatarLabel.sprite.visible = false; }
+    else if (CT.labelDulu != null) { avatarLabel.sprite.visible = CT.labelDulu; CT.labelDulu = null; }
+  }
+  if (!CT.telan) CT.telan = function (e) { if (CT.main || performance.now() < (CT.telanSampai || 0)) e.stopPropagation(); };
+  var jenis = ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click'];
+  if (nyala) jenis.forEach(function (j) { window.addEventListener(j, CT.telan, true); });
+  else { CT.telanSampai = performance.now() + 400; clearTimeout(CT.telanLepas); CT.telanLepas = setTimeout(function () { if (!CT.main) jenis.forEach(function (j) { window.removeEventListener(j, CT.telan, true); }); }, 450); }
+  clearInterval(CT.bersihJaga); CT.bersihJaga = null;
+  if (nyala) CT.bersihJaga = setInterval(function () { /* bingkai berhenti (pindah alam / tab tertidur): tutup paksa */
+    var M = CT.main; if (M && M.ujiT == null && (performance.now() - M.t0) / 1000 > M.dur + 2.5) ctAkhir(false);
+    if (!CT.main) ctBersih(false);
+  }, 250);
+}
+function ctMulai(kw) {
+  if (CT.main || MS.mandi || KL.main || UPG.anim) return false;
+  var W = ctW(kw), P = msSayaP(); if (!W || !P || !P.rig) return false;
+  if (jedaSisa('cuci') > 0) return false; /* ketukan beruntun: adegan kedua tidak pernah mulai */
+  if (ctTerisi(kw) !== null) { CT.hitung.tolak++; toastKosan('Lagi dipakai'); return false; }
+  if (TK && TK.aktif) tkTutup();
+  if (roomPose) bangunDariKasur(true);
+  if (typeof closeCard === 'function' && cardEl.classList.contains('open')) closeCard();
+  var M = { t0: performance.now(), dur: CT.DUR, kw: kw, W: W, realm: myRealm, pot: isPortrait(), bunyi: {}, lewati: false, batal: false, kirimT: -9, dari: [avatarPos.x, avatarPos.z], rot0: avatar.rotation.y,
+    mulaiP: camera.position.clone(), mulaiL: new THREE.Vector3(camTarget.x, camTarget.y + 1.5, camTarget.z) };
+  M.luncur = W.kw !== 2 && ctKamBersih(W, M.mulaiP); /* putaran 2b: kamar mandi dalam sempit (dinding shower + kloset di jalur) -> bidikan dipotong, tidak meluncur */ M.sempit = ctSempit(W) ? 1 : 0; M.sempitT = performance.now();
+  CT.main = M; CT.jalan = null; MS.jalan = null; flyTarget = null; CT.hitung.mulai++;
+  CT.ujiBunyi = { keran: 0, air: 0, gosok: 0, bersih: 0 }; msMusikRunduk(true); msSuaraMuat();
+  jedaCatat('cuci');
+  ctBersih(true);
+  ctPose(0); mpKirimPos();
+  return true;
+}
+function ctLetak(W, t, dari, hasil) { /* posisi + arah tokoh pada waktu adegan t: maju dari titik berdiri sah ke depan wastafel, mundur lagi di akhir (fungsi waktu; sama di layar pemilik + tamu) */
+  var k = ctKeadaan(t), a = k.masuk, b = k.mundur, x0 = dari ? dari[0] : W.mundur[0], z0 = dari ? dari[1] : W.mundur[1];
+  var x = x0 + (W.diri[0] - x0) * a, z = z0 + (W.diri[1] - z0) * a;
+  hasil.x = x + (W.mundur[0] - x) * b; hasil.z = z + (W.mundur[1] - z) * b; hasil.a = a;
+  return hasil;
+}
+function ctPose(t) {
+  var M = CT.main, P = msSayaP(), W = M.W, T = CT_T, Bn = M.bunyi, L = ctLetak(W, t, M.dari, CT.lt || (CT.lt = {}));
+  flyTarget = null;
+  avatarPos.x = L.x; avatarPos.z = L.z; avatar.position.set(L.x, 0, L.z);
+  var dr = Math.atan2(Math.sin(W.th - M.rot0), Math.cos(W.th - M.rot0)); avatar.rotation.y = M.rot0 + dr * L.a;
+  if (typeof avatarLabel !== 'undefined' && avatarLabel && avatarLabel.sprite) avatarLabel.sprite.visible = false;
+  if (P) { if (!P.msPose || P.msPose.jenis !== 'cuci') P.msPose = { jenis: 'cuci', t0: M.t0, t: t }; P.msPose.t = t; P.ctW = W; }
+  if (t - M.kirimT > 1.2 || t < M.kirimT) { M.kirimT = t; mpKirimPos(); } /* waktu adegan dikirim berkala: layar tamu tidak hanyut */
+  function sekali(kk, t0, t1, nm, vol, cat) { if (!Bn[kk] && t >= t0 && t < t1) { if (msSuaraMain(nm, vol, (t - t0 > 0.3 && nm === 'ctKeran') ? 0 : Math.max(0, t - t0))) { /* bunyi pendek (0,4 dtk): bingkai telat tetap membunyikannya utuh */ Bn[kk] = true; CT.ujiBunyi[cat]++; } } }
+  sekali('keran0', T.keran0 - 0.06, T.keran0 + 0.6, 'ctKeran', 0.55, 'keran');
+  sekali('air', T.keran0, T.keran0 + 2.2, 'ctAir', 0.72, 'air');
+  sekali('gosok', T.gosok0, T.gosok1 + 0.3, 'ctGosok', 0.6, 'gosok'); /* jendela = seluruh fase gosok: bingkai yang tersendat lama tidak melewatkan bunyinya */
+  sekali('keran1', T.keran1 - 0.06, T.keran1 + 0.9, 'ctKeran', 0.5, 'keran');
+  if (!Bn.bersih && t >= T.bersih) { Bn.bersih = true; CT.ujiBunyi.bersih++; msSuaraMain('ctBersih', 0.62); ctSorak(); }
+  /* kamera: dari kamera ruangan meluncur (kalau jalurnya bersih) ke samping-belakang, pulang di akhir */
+  var kini2b = performance.now(); M.sempit += ((ctSempit(W) ? 1 : 0) - M.sempit) * Math.min(1, Math.max(0, kini2b - M.sempitT) / 1000 * 2.2); M.sempitT = kini2b; /* putaran 2b: orang datang ke wastafel sebelah di tengah adegan -> kamera bergeser pelan ke sudut yang tidak melewatinya */
+  var c = ctKamHitung(t, M.pot, W, CT.kamH || (CT.kamH = {}), M.sempit), wi = M.luncur ? msMulus(t / 0.7) : 1, wo = M.luncur ? msMulus((t - (M.dur - 0.65)) / 0.65) : 0;
+  var gp = cameraPos(camTarget, camYaw, camPitch, camDist);
+  var px = M.mulaiP.x + (c.px - M.mulaiP.x) * wi, py = M.mulaiP.y + (c.py - M.mulaiP.y) * wi, pz = M.mulaiP.z + (c.pz - M.mulaiP.z) * wi;
+  var lx = M.mulaiL.x + (c.lx - M.mulaiL.x) * wi, ly = M.mulaiL.y + (c.ly - M.mulaiL.y) * wi, lz = M.mulaiL.z + (c.lz - M.mulaiL.z) * wi;
+  px += (gp.x - px) * wo; py += (gp.y - py) * wo; pz += (gp.z - pz) * wo; lx += (camTarget.x - lx) * wo; ly += (camTarget.y + 1.5 - ly) * wo; lz += (camTarget.z - lz) * wo;
+  camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz);
+}
+function ctTick(dt) {
+  var M = CT.main; if (!M) return;
+  var t = ctT(), sini = myRealm === M.realm && !!ctW(M.kw);
+  if (sini && t < 1.2 && !M.batal) { var lain = ctTerisi(M.kw); if (lain !== null && String(lain) < String(playerId || '~')) { M.batal = true; toastKosan('Lagi dipakai'); CT.hitung.tolak++; } } /* dua pemain mengetuk wastafel yang sama bersamaan: id lebih kecil yang memakai */
+  if (M.lewati || M.batal || t >= M.dur || !sini) { ctAkhir(sini); return; }
+  ctPose(t);
+}
+function ctAkhir(diTempat) {
+  var M = CT.main; if (!M) return;
+  CT.main = null;
+  var P = msSayaP(); if (P) { if (P.msPose && P.msPose.jenis === 'cuci') { P.msPose = null; P.msMata = false; } ctRapikan(P); }
+  msMusikRunduk(false); ctCerminLepas();
+  ctBersih(false); lwSembunyi();
+  if (M.lewati || M.batal || !diTempat) { ctSuaraHenti(); CT.lewatiN++; }
+  if (diTempat) { avatarPos.x = M.W.mundur[0]; avatarPos.z = M.W.mundur[1]; avatar.position.set(avatarPos.x, 0, avatarPos.z); avatar.rotation.y = M.W.th;
+    var gp = cameraPos(camTarget, camYaw, camPitch, camDist); camera.position.set(gp.x, gp.y, gp.z); camera.lookAt(camTarget.x, camTarget.y + 1.5, camTarget.z);
+    if (!M.batal) { if (!M.bunyi.bersih) { CT.ujiBunyi.bersih++; msSuaraMain('ctBersih', 0.62); ctSorak(); }
+      CT.selesaiN++; cuciSelesai(); } }
+  if (!M.batal) jedaCatat('cuci');
+  mpKirimPos();
+}
+function cuciSelesai() { /* TITIK KAIT (sistem kebutuhan dirancang terpisah): dipanggil sekali tiap kali pemain selesai cuci tangan (tuntas ATAU dilewati). Sekarang hanya mencatat waktu. */
+  CT.selesaiT = Date.now();
+}
+function ctSorakTeks(a, b) { var el = document.getElementById('klSorak'); if (!el) return null; var s = el.querySelector('span'), k = el.querySelector('b'); if (s && s.textContent !== a) s.textContent = a; if (k && k.textContent !== b) k.textContent = b; return el; }
+function ctSorak() { var el = ctSorakTeks('Tangan wangi', 'Bersih!'); if (!el) return; el.classList.remove('tampil'); void el.offsetWidth; el.classList.add('tampil'); } /* memakai lencana yang sama dengan "Lega!" (gaya + letak sama), teksnya diganti */
+function ctSuaraHenti() { /* lewati: semua bunyi cuci tangan berhenti, kecuali cap "Bersih" */
+  var U = MS_SUARA, c = (typeof SUARA !== 'undefined' && SUARA) ? SUARA.ctx : null;
+  U.main.slice().forEach(function (r) { if (r.k === 'ctBersih' || r.k.indexOf('ct') !== 0) return; var i = U.main.indexOf(r); if (i >= 0) U.main.splice(i, 1); if (!c) return;
+    try { var t = c.currentTime; r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0.0001, t + 0.12); r.src.stop(t + 0.15); } catch (x) { /* abaikan */ } });
+}
+function ctRapikan(P) { /* lepas semua bawaan adegan dari satu tokoh */
+  if (P.ctMuka) { P.ctMuka = false; if (P.H && P.H.muka && P.H.muka.mode !== 'tidur') P.H.muka.pilih('oto'); }
+  if (P.ctBusa) { if (P.ctBusa.parent) P.ctBusa.parent.remove(P.ctBusa); P.ctBusa = null; }
+  if (P.ctTas) { P.ctTas.visible = true; P.ctTas = null; }
+  P.ctW = null; P.ctDi = false;
+}
+/* pose (dipanggil msPoseTerap saat jenis 'cuci'; tokoh berdiri): sasaran tangan dihitung dari titik DUNIA pancuran -> tangan tepat di bawah air untuk semua ukuran badan */
+function ctPoseTerap(P, Z, t) {
+  var rig = P.rig, B = rig.B, l = KBR.lerp, k = ctKeadaan(t), W = P.ctW; if (!W) return;
+  var V = CT.pv || (CT.pv = { a: new THREE.Vector3(), b: new THREE.Vector3() }), i, sg;
+  var wS = msMulus(t / 0.4) * (1 - msMulus((t - (CT.DUR - 0.4)) / 0.38));
+  rig.dada.rotation.x += 0.3 * k.condong + 0.045 * k.tatap + 0.02 * k.gosok * Math.sin(t * 6.5); /* tatap: sedikit condong ke cermin saat merapikan rambut */
+  var c = Math.cos(W.th), s = Math.sin(W.th), kx = c, kz = -s, fx = W.fx, fz = W.fz; /* (kx, kz) = sumbu +x badan di dunia; (fx, fz) = arah hadap */
+  var sr = (kx * W.sisi[0] + kz * W.sisi[1]) > 0 ? 1 : -1; /* sisi tangan yang merapikan rambut (sisi kamera) */
+  /* kepala dulu (sasaran tangan di poni dihitung dari ruang kepala): menunduk ke tangan saat mencuci -> menatap cermin -> senyum + sedikit miring */
+  var kp = rig.kepala.rotation, HR = CT_RAMBUT;
+  kp.set(l(kp.x, 0.28 * k.tunduk - 0.04 * k.tatap, wS), l(kp.y, sr * HR.toleh * k.tatap + 0.02 * Math.sin(t * 0.9), wS), l(kp.z, sr * HR.miring * k.miring, wS));
+  rig.kepala.updateMatrix(); rig.dada.updateWorldMatrix(true, false);
+  var bY = B.leherY - B.bahuY, ph = t * 19.5, KP = B.kepala, turun = ctMulusM((t - CT_T.usap1) / 0.5); /* selesai menyisir: telapak turun dekat badan (pelipis -> depan bahu -> depan pinggang, siku menekuk), baru bobot lengan memudar; bukan meluncur lurus dengan lengan terentang */
+  for (i = 0; i < 2; i++) { sg = i ? 1 : -1;
+    var tuasI = i === W.tuasI, rI = sg * sr > 0, wT = tuasI ? k.tuas : 0, wC = (tuasI ? k.cuciT : k.cuci) * (1 - wT), wR = rI ? k.rambut : 0, wK = (rI ? Math.max(k.kibas, k.angkat) : k.kibas) * (1 - wT) * (1 - wR), jw = wT + wC + wK + wR; /* rI = tangan di sisi kamera: yang merapikan rambut */
+    if (jw < 1e-4) continue;
+    var tx = 0, ty = 0, tz = 0, lat, dpn, nk;
+    if (wT > 0) { V.a.set(W.tuas[0] - fx * 0.02, W.tuas[1], W.tuas[2] - fz * 0.02); rig.dada.worldToLocal(V.a); tx += V.a.x * wT; ty += V.a.y * wT; tz += V.a.z * wT; }
+    if (wC > 0) { lat = sg * (0.034 - 0.004 * k.gosok); dpn = -0.02 + sg * 0.026 * Math.sin(ph) * k.gosok - 0.13 * k.dekat; nk = sg * 0.011 * Math.cos(ph) * k.gosok + 0.07 * k.dekat; /* dekat: tangan datang dari atas-belakang bibir mangkuk, bukan menembusnya */
+      V.a.set(W.S[0] + kx * lat + fx * dpn, W.yT + nk, W.S[1] + kz * lat + fz * dpn); rig.dada.worldToLocal(V.a); tx += V.a.x * wC; ty += V.a.y * wC; tz += V.a.z * wC; }
+    if (wK > 0) { lat = sg * 0.105; nk = 0.03 * Math.sin(t * 24 + i * 1.4);
+      V.a.set(W.B[0] + kx * lat - fx * 0.06, W.yA + 0.2 + nk, W.B[1] + kz * lat - fz * 0.06); rig.dada.worldToLocal(V.a); tx += V.a.x * wK; ty += V.a.y * wK; tz += V.a.z * wK; }
+    if (wR > 0) { var p = k.usapP, L = k.usapL; /* telapak di poni: dari tengah dahi mengusap ke pelipis sisi kamera, dua kali (ruang kepala -> ruang dada) */
+      V.b.set(sg * (HR.x0 + (KP.rx * HR.x1 - HR.x0) * p + 0.02 * L), B.kepalaY + KP.ryA * (HR.y0 + (HR.y1 - HR.y0) * p) + 0.012 * L, KP.rzF * (HR.z0 + (HR.z1 - HR.z0) * p) + 0.045 * L).applyMatrix4(rig.kepala.matrix);
+      if (turun > 0) { V.b.x += (sg * (B.bahuX + 0.05) - V.b.x) * turun; V.b.y += (B.bahuY - 0.25 - V.b.y) * turun; V.b.z += (0.13 - V.b.z) * turun + 0.05 * Math.sin(Math.PI * turun); }
+      tx += V.b.x * wR; ty += V.b.y * wR; tz += V.b.z * wR; }
+    msLengan(rig, i, tx / jw - sg * B.bahuX, ty / jw - B.bahuY, tz / jw, Math.min(1, jw), sg * (-0.5 * (wC + wK) + HR.putar * wR) / jw, undefined, (rI && t > CT_T.rambut0 + 0.25) ? HR.siku : [0.62, -1.0, -0.3]);
+  }
+  P.msMata = false;
+  if (P.H && P.H.muka) { var mk = k.senyum ? 'senyum' : 'netral'; if (P.H.muka.mode !== mk) P.H.muka.pilih(mk); P.ctMuka = true; }
+}
+/* pancuran keran + riak di mangkuk (satu set per wastafel) + busa kecil di tangan (satu grup per tokoh) */
+function ctBahan() {
+  if (CT.bahan) return CT.bahan;
+  var cv = document.createElement('canvas'); cv.width = 32; cv.height = 128; lukisAliranAir(cv.getContext('2d'), 32, 128);
+  var tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, 1.4); if ('colorSpace' in tx && THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+  CT.bahan = { tex: tx, air: new THREE.MeshBasicMaterial({ map: tx, color: 0xffffff, transparent: true, opacity: 0.96, depthWrite: false }), /* putaran 2b: pancuran tebal + terang (terbaca di layar HP dari kamera jauh) */
+    riak: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false }),
+    cip: new THREE.MeshBasicMaterial({ color: 0xf2fbff }), /* percikan: menyala sendiri (tidak ikut gelap-terang lampu) */
+    busa: new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a9096 }),
+    geoAir: new THREE.CylinderGeometry(0.019, 0.023, 1, 12, 1, true), geoRiak: new THREE.RingGeometry(0.62, 1, 24), geoBusa: new THREE.IcosahedronGeometry(1, 1), geoCip: new THREE.IcosahedronGeometry(1, 1) };
+  CT.bahan.geoRiak.rotateX(-Math.PI / 2);
+  return CT.bahan;
+}
+function ctAirSiap(W) {
+  var A = CT.air[W.kw]; if (A && A.g.parent === W.induk) return A;
+  var Bh = ctBahan(), g = new THREE.Group(); g.name = 'ctAir'; g.visible = false;
+  var a = new THREE.Mesh(Bh.geoAir, Bh.air); a.castShadow = false; a.renderOrder = 4; g.add(a);
+  var r = new THREE.Mesh(Bh.geoRiak, Bh.riak); r.castShadow = false; r.renderOrder = 3; r.position.set(W.S[0], W.yA + 0.004, W.S[1]); g.add(r);
+  var cp = [], i; for (i = 0; i < 7; i++) { var m = new THREE.Mesh(Bh.geoCip, Bh.cip); m.castShadow = false; m.scale.setScalar(0.005); g.add(m); cp.push(m); } /* percik di titik jatuh air */
+  W.induk.add(g); A = CT.air[W.kw] = { g: g, a: a, r: r, cp: cp };
+  return A;
+}
+function ctAirPerbarui(W, t) { /* t = waktu adegan pemakai wastafel ini */
+  var A = ctAirSiap(W), k = ctKeadaan(t), w = k.airW;
+  if (w <= 0.001) { A.g.visible = false; return; }
+  A.g.visible = W.kw === 2 ? true : !!(KMD && KMD.timur && KMD.timur.visible);
+  var kena = Math.max(k.cuci, k.cuciT) > 0.6, yb = kena ? W.yT + 0.022 : W.yA, pj = (W.yM - yb) * w; /* tangan di bawah keran: pancuran berhenti di punggung tangan */
+  A.a.scale.set(1, Math.max(0.001, pj), 1); A.a.position.set(W.S[0], W.yM - pj / 2, W.S[1]);
+  CT.bahan.tex.offset.y = (t * 2.6) % 1;
+  var d = (t * 2.2) % 1; A.r.visible = true; A.r.scale.setScalar(0.03 + 0.07 * d); A.r.material.opacity = 0.7 * (1 - d) * w; /* riak di muka air mangkuk: air tetap jatuh ke baskom walau tangan di bawah keran */
+  for (var i = 0; i < A.cp.length; i++) { var f = (t * 2.7 + i * 0.143) % 1, an = i * 0.9 + Math.floor(t * 2.7 + i * 0.143) * 2.1, rr = (kena ? 0.062 : 0.05) * (0.25 + 0.75 * f);
+    A.cp[i].visible = w > 0.5; A.cp[i].position.set(W.S[0] + Math.cos(an) * rr, yb + 0.006 + 0.07 * f * (1 - f) * 4 * 0.5 - (kena ? 0.03 * f * f : 0), W.S[1] + Math.sin(an) * rr); A.cp[i].scale.setScalar(0.0085 * (1 - 0.75 * f) + 0.0015); }
+}
+function ctBusaPerbarui(P, W, t) {
+  var k = ctKeadaan(t), b = k.busa;
+  if (b <= 0.01) { if (P.ctBusa) P.ctBusa.visible = false; return; }
+  var g = P.ctBusa, i;
+  if (!g || g.parent !== W.induk) { if (g && g.parent) g.parent.remove(g); var Bh = ctBahan(); g = new THREE.Group(); g.name = 'ctBusa'; for (i = 0; i < 7; i++) { var m = new THREE.Mesh(Bh.geoBusa, Bh.busa); m.castShadow = false; g.add(m); } W.induk.add(g); P.ctBusa = g; }
+  g.visible = true;
+  var c = Math.cos(W.th), s = Math.sin(W.th), ph = t * 19.5;
+  for (i = 0; i < 7; i++) { var a = i * 0.9 + 0.4 * Math.sin(ph * 0.5 + i), lat = 0.03 * Math.cos(a) * 0.8, dpn = -0.02 + 0.034 * Math.sin(a) + 0.01 * Math.sin(ph + i), nk = 0.016 * Math.sin(i * 2.4 + ph * 0.3) + 0.012;
+    g.children[i].position.set(W.S[0] + c * lat + W.fx * dpn, W.yT + nk, W.S[1] - s * lat + W.fz * dpn);
+    g.children[i].scale.setScalar((0.0085 + 0.004 * ((i * 37) % 5) / 5) * b); }
+}
+function ctSebelumRig() { /* pemain lain yang sedang cuci tangan: pose + letak = aturan layar pemilik (dari waktu adegan pemilik) */
+  var id, e, P, kini = performance.now();
+  if (typeof remotePlayers !== 'object' || !remotePlayers) return;
+  for (id in remotePlayers) { e = remotePlayers[id]; P = e && e.group && e.group.userData ? e.group.userData.kbParts : null; if (!P) continue;
+    var t = (e.realm === myRealm && e.aksi === 'cuci' && e.mt != null) ? Math.min(CT.DUR, e.mt + (CT.uji && CT.uji.mtPaku ? 0 : (kini - e.mtT) / 1000)) : -1, W = (t >= 0 && t < CT.DUR && e.group.visible) ? ctW(ctKwDikenal(e.kw)) : null;
+    if (W) { if (!e.ctPose) e.ctPose = { jenis: 'cuci', t0: kini, t: t }; e.ctPose.t = t; if (P.msPose !== e.ctPose) { if (P.msPose) msPropLepas(P); P.msPose = e.ctPose; } P.ctW = W;
+      var L = ctLetak(W, t, null, CT.lt2 || (CT.lt2 = {})); e.group.position.set(L.x, 0, L.z); e.group.rotation.y = W.th; if (!P.ctDi) { P.ctDi = true; P.px = null; } }
+    else if (e.ctPose || P.ctDi || (P.msPose && P.msPose.jenis === 'cuci')) { if (P.msPose && P.msPose.jenis === 'cuci') { P.msPose = null; P.msMata = false; } e.ctPose = null; ctRapikan(P); P.px = null; }
+  }
+}
+function ctSesudahRig() { /* tiap bingkai sesudah rangka dipose: air keran, busa, bidang ketuk wastafel bersama */
+  var i, R, dipakai = {}, k;
+  for (i = 0; i < KBG_DAFTAR.length; i++) { R = KBG_DAFTAR[i]; if (!R.rig) continue;
+    var cuci = R.msPose && R.msPose.jenis === 'cuci' && R.ctW && R.g && R.g.parent;
+    if (cuci) { var W = ctW(R.ctW.kw); if (!W) { continue; }
+      dipakai[W.kw] = true; ctAirPerbarui(W, R.msPose.t); ctBusaPerbarui(R, W, R.msPose.t);
+      if (R.rig.tasJinjing && R.rig.tasJinjing.visible) { R.rig.tasJinjing.visible = false; R.ctTas = R.rig.tasJinjing; } }
+    else if (R.ctBusa || R.ctMuka || R.ctTas) ctRapikan(R);
+  }
+  for (k in CT.air) if (!dipakai[k] && CT.air[k].g.visible) CT.air[k].g.visible = false;
+}
+function ctDapurSiap() { /* bidang ketuk dua wastafel bersama (tidak digambar), ikut grup dinding timur */
+  if (!KMD || KMD.ctKlik || !KMD.timur) return;
+  KMD.ctKlik = [];
+  var bh = KMD_BAHAN_KETUK || (KMD_BAHAN_KETUK = new THREE.MeshBasicMaterial({ visible: false })), kw;
+  for (kw = 0; kw < 2; kw++) { var W = ctTitik(kw, 0, 0, KMD_Q), b = new THREE.Mesh(new THREE.BoxGeometry(W.kotak[3], W.kotak[4], W.kotak[5]), bh);
+    b.position.set(W.kotak[0] - KMD.timur.position.x, W.kotak[1], W.kotak[2] - KMD.timur.position.z); b.userData = { interact: 'ctWastafel', w: kw }; KMD.timur.add(b); b.updateMatrixWorld(true); dapurClickables.push(b); KMD.ctKlik.push(b); }
+}
+
+/* ---------- sambungan (fungsi lama dibungkus; di luar tiga hal di atas perilakunya tidak berubah) ---------- */
+var p2Asli = { daftar: msTitikDaftar, ketuk: msKetuk, kmdKetuk: kmdKetuk, mandiMulai: msMandiMulai, mandiAkhir: msMandiAkhir, klMulai: klMulai, klAkhir: klAkhir, klSorak: klSorak, pos: msPasangPos, sebelum: msSebelumRig, sesudah: msSesudahRig, kamera: msKamera, pose: msPoseTerap, kmdTick: kmdTick, keluar: exitDapur };
+msTitikDaftar = function () { var D = p2Asli.daftar(); if (ctDiKamar() && UPG.tingkat >= 2 && !MS.ktx) { var W = ctTitik(2, UPG.X, UPG_MANDI.z0, null); D.push({ id: 'cuci', tanda: W.tanda, kotak: W.kotak, sisi: 1 }); } return D; };
+msKetuk = function (id) {
+  if (CT.main) return;
+  if (id === 'cuci') { ctKetuk(2); return; }
+  CT.jalan = null;
+  if ((id === 'mandi' || id === 'kloset') && !MS.mandi && !KL.main && !UPG.anim && msDiKamar() && !(TK && TK.aktif) && tkDiKamarSendiri() && UPG.tingkat >= 2 && jedaTolak(id)) return;
+  return p2Asli.ketuk(id);
+};
+kmdKetuk = function (n) {
+  if (CT.main) return;
+  var B = KMD_BILIK[n];
+  if (KMD && myRealm === 'dapur' && B && !KMD.sesi && !KMD.ktx && !MS.mandi && !KL.main && ktaIsResident() && !(typeof KERJA !== 'undefined' && KERJA && !KERJA.beres) && !(!kmdDi(avatarPos.x) && avatarPos.x < 2.2)
+    && jedaTolak(B.j === 'shower' ? 'mandi' : 'kloset')) return; /* masih jeda: tanpa sesi, bilik tidak jadi merah */
+  CT.jalan = null;
+  return p2Asli.kmdKetuk(n);
+};
+function lwLepasLama(M) { if (M && M.ketuk) window.removeEventListener('pointerdown', M.ketuk, true); } /* pendengar lama "sentuh layar = lewati" dilepas: lewati hanya lewat tulisan */
+msMandiMulai = function () { if (MS.mandi || jedaSisa('mandi') > 0) return false; var r = p2Asli.mandiMulai(); lwLepasLama(MS.mandi); if (r) jedaCatat('mandi'); return r; };
+msMandiAkhir = function (d) { var ada = !!MS.mandi, r = p2Asli.mandiAkhir(d); if (ada) { lwSembunyi(); jedaCatat('mandi', MS.segarSampai > Date.now() ? MS.segarSampai : 0); } return r; };
+klMulai = function () { if (KL.main || jedaSisa('kloset') > 0) return false; var r = p2Asli.klMulai(); lwLepasLama(KL.main); if (r) jedaCatat('kloset'); return r; };
+klAkhir = function (d) { var ada = !!KL.main, r = p2Asli.klAkhir(d); if (ada) { lwSembunyi(); jedaCatat('kloset'); } return r; };
+klSorak = function () { ctSorakTeks('Selesai', 'Lega!'); return p2Asli.klSorak(); };
+msPasangPos = function (o) { o = p2Asli.pos(o); if (CT.main && ctKeadaan(ctT()).siar) { o.aksi = 'cuci'; o.mt = Math.round(ctT() * 10) / 10; o.kw = CT.main.kw; } return o; };
+msSebelumRig = function (dt) { var r = p2Asli.sebelum(dt); ctSebelumRig(); return r; };
+msSesudahRig = function (dt) { var r = p2Asli.sesudah(dt); jedaSegarPulih(); lwKunciKamera(); ctSesudahRig(); return r; };
+msKamera = function (dt) { var r = p2Asli.kamera(dt); if (CT.main) ctTick(dt); if (CT.kamUji) { camera.position.set(CT.kamUji[0], CT.kamUji[1], CT.kamUji[2]); camera.lookAt(CT.kamUji[3], CT.kamUji[4], CT.kamUji[5]); } return r; };
+msPoseTerap = function (P, dt) { var Z = P.msPose; if (Z && Z.jenis === 'cuci') { ctPoseTerap(P, Z, Z.t != null ? Z.t : (performance.now() - Z.t0) / 1000); return; } return p2Asli.pose(P, dt); };
+kmdTick = function (dt) { var r = p2Asli.kmdTick(dt); ctDapurSiap(); return r; };
+exitDapur = function () { CT.jalan = null; if (CT.main) ctAkhir(false); return p2Asli.keluar.apply(this, arguments); };
+/* ---------- putaran 2b: sisir poni, cermin memantul (hanya selama adegan, hanya di layar pelaku), kamera tidak melewati orang lain ---------- */
+var CT_RAMBUT = { x0: 0.012, x1: 1.3, y0: 0.3, y1: 0.1, z0: 1.14, z1: 0.5, putar: -0.9, siku: [0.95, -0.55, 0.3], toleh: 0.14, miring: 0.12 }; /* jalur telapak di ruang kepala (kelipatan jari-jari kepala), putar hasta, arah siku, toleh + miring kepala */
+var CT_CERMIN = { px: 256, r: 0.36, selang: 2, jauh: 9, warna: 0xe4ecf0 }; /* pantulan = satu gambar kecil (px x px) dari kamera yang dicerminkan, digambar tiap <selang> bingkai, ditempel pada cakram di depan cermin lama (bukan bidang transparan) */
+function ctCerminSiap(W) {
+  var C = CT.cm; if (C && C.kw === W.kw && C.o.parent === W.induk) return C;
+  if (C) ctCerminLepas();
+  var cr = W.cermin, geo = new THREE.CircleGeometry(CT_CERMIN.r, 40), uv = geo.attributes.uv, i;
+  for (i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); /* gambar dari kamera di balik cermin = terbalik kiri-kanan */
+  var rt = new THREE.WebGLRenderTarget(CT_CERMIN.px, CT_CERMIN.px, { depthBuffer: true });
+  var o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: rt.texture, color: CT_CERMIN.warna })); o.name = 'ctCermin'; o.castShadow = false; o.receiveShadow = false; o.visible = false;
+  o.position.set(cr[0] + cr[3] * 0.003, cr[1], cr[2] + cr[4] * 0.003); o.rotation.y = Math.atan2(cr[3], cr[4]);
+  W.induk.add(o);
+  var k = new THREE.PerspectiveCamera(50, 1, 0.1, 60); k.userData.ctCermin = true; k.matrixAutoUpdate = true;
+  C = CT.cm = { kw: W.kw, o: o, rt: rt, kam: k, n: 0, sudah: false, hit: 0, n3: new THREE.Vector3(cr[3], 0, cr[4]), c3: new THREE.Vector3(cr[0], cr[1], cr[2]), v: new THREE.Vector3(), w: new THREE.Vector3() };
+  return C;
+}
+function ctCerminLepas() { /* di luar adegan: cermin kembali seperti semula, tidak ada beban tersisa */
+  var C = CT.cm; if (!C) return; CT.cm = null;
+  if (C.o.parent) C.o.parent.remove(C.o);
+  C.o.geometry.dispose(); C.o.material.dispose(); C.rt.dispose();
+}
+function ctCerminGambar() {
+  var M = CT.main; if (!M || myRealm !== M.realm || !M.W.cermin) { if (CT.cm) ctCerminLepas(); return; }
+  var W = M.W, C = ctCerminSiap(W), r = CT_CERMIN.r;
+  if (W.kw !== 2 && !(KMD && KMD.timur && KMD.timur.visible)) { C.o.visible = false; return; }
+  if ((C.n++ % CT_CERMIN.selang) && C.sudah) { C.o.visible = true; return; }
+  camera.updateMatrixWorld(); C.w.setFromMatrixPosition(camera.matrixWorld);
+  var d = C.v.copy(C.w).sub(C.c3).dot(C.n3); if (d < 0.08) { C.o.visible = false; return; } /* kamera di belakang / sejajar bidang cermin */
+  var k = C.kam, nx = C.n3.x, nz = C.n3.z;
+  k.position.copy(C.w).addScaledVector(C.n3, -2 * d); k.up.set(0, 1, 0); C.v.copy(k.position).add(C.n3); k.lookAt(C.v); k.updateMatrixWorld(true);
+  var fx = (C.c3.x - k.position.x) * -nz + (C.c3.z - k.position.z) * nx, fy = C.c3.y - k.position.y, nr = d + 0.006, sk = nr / d; /* bingkai pandang = tepat kotak pembatas cermin; bidang dekat = bidang cermin (dinding di belakangnya terpotong) */
+  k.projectionMatrix.makePerspective((fx - r) * sk, (fx + r) * sk, (fy + r) * sk, (fy - r) * sk, nr, CT_CERMIN.jauh); k.projectionMatrixInverse.copy(k.projectionMatrix).invert();
+  var su = renderer.shadowMap.autoUpdate, rtL = renderer.getRenderTarget();
+  C.o.visible = false; renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(C.rt); renderer.render(W.induk, k); renderer.setRenderTarget(rtL);
+  if (CT.uji) C.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+  renderer.shadowMap.autoUpdate = su; C.o.visible = true; C.sudah = true; C.hit++;
+}
+function ctSempit(W) { /* ada orang di lorong kamera samping (pemakai wastafel sebelah / orang berdiri di situ)? -> kamera fase cuci memakai sudut yang tidak melewatinya */
+  if (W.kw === 2 || typeof remotePlayers !== 'object' || !remotePlayers) return false;
+  for (var id in remotePlayers) { var e = remotePlayers[id]; if (!e || e.realm !== myRealm || !e.group || !e.group.visible) continue;
+    var dx = e.group.position.x - W.diri[0], dz = e.group.position.z - W.diri[1], dp = dx * W.fx + dz * W.fz, sm = dx * W.sisi[0] + dz * W.sisi[1];
+    if (sm > 0.45 && sm < 2.7 && dp > -0.75 && dp < 0.8) return true; }
+  return false;
+}
+function ctHalang() { /* tokoh lain yang berdiri tepat di tempat kamera adegan: tidak digambar di layar pelaku selama ia di situ (kamera tidak menembus badan orang) */
+  if (typeof remotePlayers !== 'object' || !remotePlayers) return;
+  var M = CT.main, id, e;
+  for (id in remotePlayers) { e = remotePlayers[id]; if (!e || !e.group) continue;
+    var dekat = !!M && e.realm === myRealm && !e.kmdH && (e.group.visible || e.ctH) && Math.hypot(e.group.position.x - camera.position.x, e.group.position.z - camera.position.z) < 0.55;
+    if (dekat) { e.group.visible = false; e.ctH = true; if (e.label && e.label.sprite) e.label.sprite.visible = false; }
+    else if (e.ctH) { e.ctH = false; if (e.realm === myRealm && !e.kmdH) { e.group.visible = true; if (e.label && e.label.sprite) e.label.sprite.visible = true; } } }
+}
+function ctSebelumGambar() { /* tepat sebelum alam digambar */
+  if (CT.main || CT.adaH) { ctHalang(); CT.adaH = !!CT.main; }
+  if (CT.main || CT.cm) ctCerminGambar();
+}
+/* ==== P2-END ==== */
 
 /* Butik Maison Luna — gambar asli tiap busana untuk deret toko + panel Tampilan: dirender dari model 3D game sendiri (alat/lembar.js thumb), 120x120 WebP.
    Jangan disunting tangan: rakit ulang lewat alat/thumb-rakit.py. */
@@ -30187,13 +31662,13 @@ function animate() {
     y: (keys.down ? 1 : 0) - (keys.up ? 1 : 0)
   };
   var jIn = clampJoystick(joy.x + kJoy.x, joy.y + kJoy.y);
-  if (MS.jalan) jIn = msJalanMasukan(jIn, dt); /* Mandi + Ruang santai: jalan sendiri ke shower / sofa */
+  if (MS.jalan) jIn = msJalanMasukan(jIn, dt); if (KMD && KMD.sesi) jIn = kmdJalanMasukan(jIn, dt); if (CT.jalan || CT.main) jIn = ctJalanMasukan(jIn, dt); /* Mandi + Ruang santai: jalan sendiri ke shower / sofa */
   var rawMag = Math.hypot(jIn.x, jIn.y);
   var latched = deadzoneLatch(rawMag, wasMoving);
   wasMoving = latched.moving;
   var mag = latched.mag;
   if (MS.aksi) msGerakBangun(rawMag); /* Ruang santai: joystick digerakkan = bangun */
-  if (MS.mandi) mag = 0; /* cutscene mandi: tokoh diam di bawah shower */
+  if (MS.mandi || KL.main) mag = 0; /* cutscene mandi / kloset: tokoh diam */
   if (roomPose) mag = 0; /* Ronde 13b — tidur/duduk: gerak jalan MATI (ayunan + publish multiplayer ikut 0) */
   if (kerjaJangkar) mag = 0; /* Kerja & Belanja — barista / penjaga warung ditambat di balik meja (pola duduk) */
   if (kotaMuat) mag = 0; /* layar "Menuju Kota": pemain diam di tempat sampai Kota siap */
@@ -30230,6 +31705,7 @@ function animate() {
       nx = cd2.x; nz = cd2.z;
       var cd3 = resolveAABB(nx, nz, DAPUR_KILOAN, 0.4, DAPUR); /* Kerja & Belanja — meja laundry kiloan */
       nx = cd3.x; nz = cd3.z;
+      var ckm = kmdGerak(nx, nz, avatarPos.x + dir.x * move * dt, avatarPos.z + dir.z * move * dt); nx = ckm.x; nz = ckm.z; /* Kamar Mandi Bersama */
     } else if (myRealm === 'living') {
       /* Ronde 13a — meja ruang tamu: AABB padat (pola yang sama seperti
          kasur kamar: dorong sumbu-z lama bisa menunjuk ke luar dinding
@@ -30282,7 +31758,7 @@ function animate() {
        dorongan kasur/meja (sumbu z) dulu bisa melempar avatar ke luar
        batas (kasur: z -2,8 menembus dinding utara kamar; meja: -2,35;
        meja ruang tamu: -3,3) — avatar tembus dinding. */
-    if (!(bounds === ROOM && UPG.lorong.length && upgTitikSah(nx, nz))) { /* Upgrade Kamar: titik di anneks / lorong pintunya sah walau di luar kotak kamar utama */
+    if (!(bounds === ROOM && UPG.lorong.length && upgTitikSah(nx, nz)) && !(bounds === DAPUR && kmdTitikSah(nx, nz))) { /* Upgrade Kamar: titik di anneks / lorong pintunya sah walau di luar kotak kamar utama */
     nx = Math.max(bounds.minX, Math.min(bounds.maxX, nx));
     nz = Math.max(bounds.minZ, Math.min(bounds.maxZ, nz)); }
     misiCatatJalan(Math.hypot(nx - avatarPos.x, nz - avatarPos.z)); /* Ronde 20 — misi jalan: jarak tempuh nyata (sesudah tabrakan, sebelum posisi ditimpa) */
@@ -30367,8 +31843,10 @@ function animate() {
   camera.position.set(cp.x, cp.y, cp.z);
   if (myRealm === 'yard') gedungCdPerbarui(cp, avatarPos.x, avatarPos.z, avatarLevel); /* Gedung C & D: sembunyi saat kamera di dalam/belakang */
   camera.lookAt(camTarget.x, camTarget.y + 1.5, camTarget.z);
+  if (myRealm === 'dapur') kmdTick(dt); /* Kamar Mandi Bersama: sekat, pintu geser, bilik */
   if (UPG.sekat.length || UPG.anim) upgTick();
-  if (MS.mandi || MS.kamUji || MS.aksi || MS.rebahW > 0) msKamera(dt); /* cutscene mandi menimpa kamera ruangan (kamera ruangan sendiri tidak diubah) */ /* Upgrade Kamar: sekat anneks ikut posisi avatar, pintu kamar mandi, animasi naik tingkat */
+  if (MS.mandi || MS.kamUji || MS.aksi || MS.rebahW > 0 || KL.main || KL.kamUji) msKamera(dt); /* cutscene mandi menimpa kamera ruangan (kamera ruangan sendiri tidak diubah) */ /* Upgrade Kamar: sekat anneks ikut posisi avatar, pintu kamar mandi, animasi naik tingkat */
+  if ((CT.main || CT.kamUji) && !(MS.mandi || MS.kamUji || MS.aksi || MS.rebahW > 0 || KL.main || KL.kamUji)) msKamera(dt); /* putaran 2: adegan cuci tangan */
   if (TK.aktif) tkKamera(); /* Tata Kamar: mode tata memakai kamera orbit bebas sendiri */
   if (myRealm === 'yard') jalanLatarPerbarui(); /* Tahap 3a: latar jalan di balik pagar selatan hanya saat mungkin terlihat */
   /* Ronde 10a — label nama 3D diskalakan berdasar jarak kamera: sprite
@@ -30433,6 +31911,7 @@ function animate() {
   /* Suasana — siang/malam ikut jam WIB, hujan, pelangi, kunang-kunang, suara alam (semua alam) */
   suasanaTick(dt, Date.now());
   msSebelumRig(dt); kbGameTickSemua(dt); msSesudahRig(dt); /* Mandi + Ruang santai mengapit pose rangka */ /* karakter baru: pose + gerak semua avatar (sesudah semua kode lama menulis pivot) */
+  ctSebelumGambar(); /* putaran 2b: pantulan cermin adegan cuci tangan */
   if (kotaRuangKini && myRealm.indexOf('kota-') === 0) kotaRuangRender(); /* G: interior Kota = Kota asli + ruang (dua lintasan) */
   else if (kotaMuat && !kotaMuat.masuk) { /* layar "Menuju Kota" menutup seluruh layar: tenaga HP dipakai membangun Kota, bukan menggambar alam yang tak terlihat */ }
   else renderer.render(myRealm === 'toko' ? tokoScene : myRealm === 'living' ? livingScene : (myRealm === 'dapur' ? dapurScene : (myRealm.indexOf('room-') === 0 ? roomScene : (kotaRealmIni(myRealm) ? kotaSceneUntuk(myRealm) : (myRealm === 'jalan' ? jalanScene : scene)))), camera);
