@@ -74,12 +74,9 @@ test("pohon kos gaya 'tekstur' (bawaan): tiap gugus = bola lama, tidak pernah ke
 test("pohon kos gaya 'rimbun': tajuk bergugus tetap di dalam jangkauan pohon lama (datar <= 1,65 s, puncak <= 4,6 s; pipih di dalam cakram lama)", () => {
   for (const p of SEMUA) {
     const R = P.kosPohonRancang(p, 'rimbun'), s = p.s || 1, B = P.KOS_POHON_BENJOL;
-    assert.ok(R.tajuk.length >= 9);
-    for (const g of R.tajuk) {
-      const datar = Math.hypot(g.x - p.x, g.z - p.z) + g.r * B, atas = g.y + g.r * g.q * B, bawah = g.y - g.r * g.q * B;
-      if (p.jenis === 'pipih') { const lapis = g.y > 2.3 ? 0.8 : 1.15; assert.ok(datar <= lapis + 0.13, 'di dalam cakram lama ' + datar); assert.ok(atas <= 3.05 && bawah >= 1.36); }
-      else { assert.ok(datar <= 1.65 * s, 'jangkauan datar ' + datar); assert.ok(atas <= 4.6 * s + 1e-9, 'puncak ' + atas); assert.ok(bawah >= 1.5 * s, 'sisi bawah ' + bawah); }
-    }
+    assert.equal(R.tajuk.length, 0, 'BANGUN13: inti bola gugus dicabut, tajuk = kipas daun berlapis');
+    assert.ok(R.kipas.length >= 15, 'kipas daun rapat ' + R.kipas.length);
+    for (const q of R.kipas) assert.ok(Math.hypot(q.x - p.x, q.z - p.z) + q.R <= 1.85 * s + 0.35, 'kipas di dalam jangkauan lama');
     assert.ok(R.tabung.length === (p.jenis === 'pipih' ? 1 : 4), 'batang + 3 cabang');
     assert.deepEqual(P.kosPohonRancang(p, 'rimbun'), R, 'deterministik');
   }

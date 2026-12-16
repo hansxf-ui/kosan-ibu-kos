@@ -32557,15 +32557,16 @@ function kosPohonRancang(p, gaya) { /* -> { tajuk: [gugus kotaGugusDaun, warna =
   if (p.jenis === 'cemara') { /* BANGUN12 (vonis pemilik 16 Des 04:21: bentuknya, bukan cuma tekstur): cemara beneran — batang lurus terlihat, 6 tingkat ranting melingkar merunduk berujung kipas jarum (sel bambu), inti gugus kecil saja di tengah tiap tingkat; siluet + ukuran lama (puncak 5,2, dasar r 1,3) */
     var kipasC = [];
     [[1.45, 1.28], [2.15, 1.08], [2.85, 0.88], [3.5, 0.66], [4.1, 0.44], [4.65, 0.24]].forEach(function (L, li) {
-      tajuk.push({ x: x, y: L[0] + 0.22, z: z, r: L[1] * 0.42 / B, q: 0.72, detail: 1, warna: Math.min(5, li), f: fase() });
       var nR = li < 4 ? 7 : 5, a0 = r() * 6.28;
       for (k = 0; k < nR; k++) {
         var a = a0 + k / nR * Math.PI * 2 + (r() - 0.5) * 0.35, rr = L[1] * (0.92 + r() * 0.16);
         tabung.push({ T: [[x, L[0] + 0.34, z], [x + Math.cos(a) * rr * 0.55, L[0] + 0.16, z + Math.sin(a) * rr * 0.55], [x + Math.cos(a) * rr, L[0] - 0.06, z + Math.sin(a) * rr]], J: [0.045, 0.032, 0.016], seg: 4 });
-        kipasC.push({ x: x + Math.cos(a) * rr * 0.42, y: L[0] + 0.2, z: z + Math.sin(a) * rr * 0.42, n: 3, R: rr * 0.72, w: rr * 0.62, tilt: 0.02, sel: 'bambu', benih: Math.round(x * 31 + z * 57) + li * 17 + k * 3, lengkung: 0.62, terang: 0.82, a0: a - 0.85 });
+        kipasC.push({ x: x + Math.cos(a) * rr * 0.3, y: L[0] + 0.3, z: z + Math.sin(a) * rr * 0.3, n: 4, R: rr * 0.85, w: rr * 0.8, tilt: 0.28, sel: 'bambu', benih: Math.round(x * 31 + z * 57) + li * 17 + k * 3, lengkung: 0.55, terang: 0.8, a0: a - 0.85 });
+        kipasC.push({ x: x + Math.cos(a) * rr * 0.55, y: L[0] + 0.12, z: z + Math.sin(a) * rr * 0.55, n: 4, R: rr * 0.62, w: rr * 0.72, tilt: -0.08, sel: 'pakis', benih: Math.round(x * 31 + z * 57) + li * 23 + k * 5 + 500, lengkung: 0.7, terang: 0.9, a0: a - 0.85 });
       }
     });
-    kipasC.push({ x: x, y: 4.72, z: z, n: 5, R: 0.52, w: 0.3, tilt: 1.15, sel: 'bambu', benih: Math.round(x * 31 + z * 57) + 99, lengkung: 0.25, terang: 0.9 });
+    [[1.75, 1.05], [2.45, 0.9], [3.15, 0.72], [3.8, 0.52], [4.38, 0.34]].forEach(function (L2, li2) { kipasC.push({ x: x, y: L2[0], z: z, n: 7, R: L2[1], w: L2[1] * 0.85, tilt: 0.5, sel: 'bambu', benih: Math.round(x * 31 + z * 57) + 700 + li2 * 11, lengkung: 0.6, terang: 0.84 }); });
+    kipasC.push({ x: x, y: 4.72, z: z, n: 6, R: 0.55, w: 0.36, tilt: 1.1, sel: 'bambu', benih: Math.round(x * 31 + z * 57) + 99, lengkung: 0.3, terang: 0.92 });
     batang(0.16, 4.85, 0, 0);
     return { tajuk: tajuk, tabung: tabung, kipas: kipasC, pusat: [x, 2.6, z], jari: 1.45, uv: 2 };
   }
@@ -32578,11 +32579,12 @@ function kosPohonRancang(p, gaya) { /* -> { tajuk: [gugus kotaGugusDaun, warna =
   var lx = (r() - 0.5) * 0.24 * s, lz = (r() - 0.5) * 0.24 * s;
   if (pipih) { /* BANGUN12: dua lapis pipih, inti gugus mengecil, tepi lapis = kipas daun merunduk (bentuk daun, bukan gundukan) */
     var kipasP = [];
-    [[2.0, 1.15, 5, 0], [2.6, 0.8, 4, 3]].forEach(function (L, li) {
+    [[2.0, 1.15, 7, 0], [2.6, 0.8, 6, 3]].forEach(function (L, li) {
       var R = L[1] / B, a0 = r() * 6.28;
-      tajuk.push({ x: x, y: L[0], z: z, r: R * 0.52, q: 0.6, detail: 2, warna: L[3] + 1, f: fase() });
-      for (k = 0; k < L[2]; k++) { var a = a0 + k / L[2] * Math.PI * 2 + (r() - 0.5) * 0.3, rk = R * (0.3 + r() * 0.05), d = R - rk; tajuk.push({ x: x + Math.cos(a) * d, y: L[0] + (r() - 0.5) * 0.12, z: z + Math.sin(a) * d, r: rk, q: 0.62, detail: 2, warna: (L[3] + k * 2) % 6, f: fase() });
-        kipasP.push({ x: x + Math.cos(a) * L[1] * 0.45, y: L[0] + 0.08, z: z + Math.sin(a) * L[1] * 0.45, n: 3, R: L[1] * 0.72, w: L[1] * 0.6, tilt: 0.08, sel: 'bambu', benih: Math.round(x * 41 + z * 67) + li * 13 + k * 3, lengkung: 0.6, terang: 0.85, a0: a - 0.85 }); }
+      kipasP.push({ x: x, y: L[0] + 0.05, z: z, n: 8, R: L[1] * 0.95, w: L[1] * 0.8, tilt: 0.42, sel: 'pakis', benih: Math.round(x * 41 + z * 67) + li * 31 + 900, lengkung: 0.55, terang: 0.86 });
+      for (k = 0; k < L[2]; k++) { var a = a0 + k / L[2] * Math.PI * 2 + (r() - 0.5) * 0.3;
+        kipasP.push({ x: x + Math.cos(a) * L[1] * 0.4, y: L[0] + 0.14, z: z + Math.sin(a) * L[1] * 0.4, n: 4, R: L[1] * 0.78, w: L[1] * 0.72, tilt: 0.3, sel: 'bambu', benih: Math.round(x * 41 + z * 67) + li * 13 + k * 3, lengkung: 0.55, terang: 0.88, a0: a - 0.85 });
+        kipasP.push({ x: x + Math.cos(a) * L[1] * 0.62, y: L[0] - 0.04, z: z + Math.sin(a) * L[1] * 0.62, n: 4, R: L[1] * 0.55, w: L[1] * 0.62, tilt: -0.05, sel: 'pakis', benih: Math.round(x * 41 + z * 67) + li * 17 + k * 7 + 400, lengkung: 0.7, terang: 0.95, a0: a - 0.85 }); }
     });
     batang(0.17, 1.95, lx, lz);
     return { tajuk: tajuk, tabung: tabung, kipas: kipasP, pusat: [x, 1.9, z], jari: 1.2, uv: 2 };
@@ -32595,23 +32597,22 @@ function kosPohonRancang(p, gaya) { /* -> { tajuk: [gugus kotaGugusDaun, warna =
     for (var m = 0; m <= 3; m++) { var um = m / 3, kel = Math.pow(um, 0.8); Tc.push([fx + jx * kel, yF - 0.1 * s + (ty + 0.1 * s) * (um * 0.62 + um * um * 0.38), fz + jz * kel]); Jc.push(rt * (0.56 - 0.38 * um)); }
     tabung.push({ T: Tc, J: Jc, seg: 6 });
   }
-  tajuk.push({ x: fx, y: yc, z: fz, r: Rc * 0.5, q: 0.86, detail: 1, warna: 1, f: fase() }); /* BANGUN12: inti mengecil, siluet ditentukan kipas daun */
   var aR = r() * 6.28;
   for (k = 0; k < 4; k++) {
     var b = aR + k / 4 * Math.PI * 2 + (r() - 0.5) * 0.35, dd = Rc * (0.5 + r() * 0.08), rk2 = Rc * (0.38 + r() * 0.05);
-    tajuk.push({ x: fx + Math.cos(b) * dd, y: yc + Rc * (-0.1 + r() * 0.26), z: fz + Math.sin(b) * dd, r: rk2, q: 0.84 + r() * 0.1, detail: 2, warna: (k * 2 + 2) % 6, f: fase() });
   }
-  tajuk.push({ x: fx + (r() - 0.5) * Rc * 0.3, y: yc + Rc * 0.5, z: fz + (r() - 0.5) * Rc * 0.3, r: Rc * 0.36, q: 0.88, detail: 2, warna: 4, f: fase() });
   var aK = r() * 6.28;
   for (k = 0; k < 3; k++) {
     var be = aK + k / 3 * Math.PI * 2 + (r() - 0.5) * 0.5, de = Rc * (0.74 + r() * 0.08);
-    tajuk.push({ x: fx + Math.cos(be) * de, y: yc - Rc * (0.16 + r() * 0.1), z: fz + Math.sin(be) * de, r: Rc * (0.27 + r() * 0.05), q: 0.9, detail: 2, warna: (k * 2 + 3) % 6, f: fase() });
   }
   var kipasB = []; /* BANGUN12: kipas daun merunduk di sekeliling tajuk + pucuk, bentuk daun beneran */
-  for (k = 0; k < 7; k++) { var bk = aR + k / 7 * Math.PI * 2 + (r() - 0.5) * 0.3;
-    kipasB.push({ x: fx + Math.cos(bk) * Rc * 0.52, y: yc + Rc * 0.12, z: fz + Math.sin(bk) * Rc * 0.52, n: 3, R: Rc * 0.78 * s / s, w: Rc * 0.62, tilt: 0.12, sel: 'bambu', benih: Math.round(x * 43 + z * 71) + k * 3, lengkung: 0.58, terang: 0.85, a0: bk - 0.85 }); }
+  kipasB.push({ x: fx, y: yc - Rc * 0.18, z: fz, n: 13, R: Rc * 1.02, w: Rc * 0.85, tilt: 0.38, sel: 'pakis', benih: Math.round(x * 43 + z * 71) + 1100, lengkung: 0.6, terang: 0.84 });
+  kipasB.push({ x: fx, y: yc + Rc * 0.3, z: fz, n: 11, R: Rc * 0.82, w: Rc * 0.75, tilt: 0.62, sel: 'bambu', benih: Math.round(x * 43 + z * 71) + 1200, lengkung: 0.5, terang: 0.9 });
+  for (k = 0; k < 8; k++) { var bk = aR + k / 8 * Math.PI * 2 + (r() - 0.5) * 0.3;
+    kipasB.push({ x: fx + Math.cos(bk) * Rc * 0.48, y: yc + Rc * 0.16, z: fz + Math.sin(bk) * Rc * 0.48, n: 5, R: Rc * 0.8, w: Rc * 0.78, tilt: 0.22, sel: 'bambu', benih: Math.round(x * 43 + z * 71) + k * 3, lengkung: 0.58, terang: 0.87, a0: bk - 0.85 });
+    kipasB.push({ x: fx + Math.cos(bk) * Rc * 0.66, y: yc - Rc * 0.22, z: fz + Math.sin(bk) * Rc * 0.66, n: 5, R: Rc * 0.58, w: Rc * 0.68, tilt: -0.12, sel: 'pakis', benih: Math.round(x * 43 + z * 71) + k * 7 + 600, lengkung: 0.72, terang: 0.94, a0: bk - 0.85 }); }
   for (k = 0; k < 3; k++) { var bt = aK + k / 3 * Math.PI * 2;
-    kipasB.push({ x: fx + Math.cos(bt) * Rc * 0.3, y: yc + Rc * 0.42, z: fz + Math.sin(bt) * Rc * 0.3, n: 3, R: Rc * 0.55, w: Rc * 0.45, tilt: 0.75, sel: 'bambu', benih: Math.round(x * 43 + z * 71) + 40 + k * 3, lengkung: 0.4, terang: 0.92, a0: bt - 0.85 }); }
+    kipasB.push({ x: fx + Math.cos(bt) * Rc * 0.28, y: yc + Rc * 0.44, z: fz + Math.sin(bt) * Rc * 0.28, n: 4, R: Rc * 0.6, w: Rc * 0.52, tilt: 0.78, sel: 'bambu', benih: Math.round(x * 43 + z * 71) + 40 + k * 3, lengkung: 0.42, terang: 0.94, a0: bt - 0.85 }); }
   return { tajuk: tajuk, tabung: tabung, kipas: kipasB, pusat: [fx, yc - Rc * 0.1, fz], jari: Rc * 1.05, uv: 2 };
 }
 var KOS_POHON_MESH = []; /* { alam, jenis: 'daun' | 'batang', mesh } */
