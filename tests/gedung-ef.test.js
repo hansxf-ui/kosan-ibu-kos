@@ -172,9 +172,9 @@ test('Halaman E/F ronde 3+4+5: konstanta halaman tengah — halaman 16 m selebar
   assert.equal((F.HALAMAN_EF_TENGAH.minX + F.HALAMAN_EF_TENGAH.maxX) / 2, F.CEMARA_EF.x, 'tengah di pusat cemara (x)');
   assert.ok(Math.abs((F.HALAMAN_EF_TENGAH.minZ + F.HALAMAN_EF_TENGAH.maxZ) / 2 - F.CEMARA_EF.z) < 1e-9, 'tengah di pusat cemara (z)');
   assert.deepEqual(F.HALAMAN_EF_BANGKU, [
-    { x: -55.9, z: -0.2, hadap: 'selatan' },
-    { x: -50.9, z: 12.8, hadap: 'utara' },
-  ], '2 bangku menghadap cemara (ronde 4: geser ke fasad)');
+    { x: -60.9, z: 1.4, hadap: 'selatan' }, { x: -45.9, z: 1.4, hadap: 'selatan' },
+    { x: -60.9, z: 11.2, hadap: 'utara' }, { x: -45.9, z: 11.2, hadap: 'utara' },
+  ], 'BANGUN15: 4 bangku simetris thd pusat halaman');
   assert.deepEqual(F.HALAMAN_EF_PLANTER, [{ x: -65.4, z: -0.2 }, { x: -41.4, z: 12.8 }], '2 planter di tepi halaman (BANGUN7: ikut gugus -3,7)');
   /* bangku di celah antar-pintu E/F (pintu x -63,4/-58,4/-53,4/-48,4/-43,4) + di tepi halaman */
   for (const b of F.HALAMAN_EF_BANGKU) {
@@ -189,8 +189,8 @@ test('Halaman E/F ronde 3+4+5: konstanta halaman tengah — halaman 16 m selebar
 test('Halaman E/F ronde 5: PLAZA_SOLIDS — cemara + bangku + planter padat; lorong lewat cemara cukup', () => {
   const ada = (k) => F.PLAZA_SOLIDS.some((s) => s.minX === k.minX && s.maxX === k.maxX && s.minZ === k.minZ && s.maxZ === k.maxZ);
   assert.ok(ada({ minX: -54.8, maxX: -52.0, minZ: 4.9, maxZ: 7.7 }), 'cemara padat ±1,4 m');
-  assert.ok(ada({ minX: -56.8, maxX: -55, minZ: -0.48, maxZ: 0.05 }), 'bangku utara padat');
-  assert.ok(ada({ minX: -51.8, maxX: -50, minZ: 12.52, maxZ: 13.05 }), 'bangku selatan padat');
+  assert.ok(ada({ minX: -61.8, maxX: -60, minZ: 1.12, maxZ: 1.65 }), 'bangku utara barat padat');
+  assert.ok(ada({ minX: -46.8, maxX: -45, minZ: 10.95, maxZ: 11.48 }), 'bangku selatan timur padat');
   assert.ok(ada({ minX: -65.85, maxX: -64.95, minZ: -0.65, maxZ: 0.25 }), 'planter barat laut padat');
   assert.ok(ada({ minX: -41.85, maxX: -40.95, minZ: 12.35, maxZ: 13.25 }), 'planter tenggara padat');
   /* lorong antara bangku dan cemara ≥1,4 m (avatar butuh 0,8 m) */
@@ -278,8 +278,8 @@ test('Halaman E/F BANGUN11: lantai PERSIS plaza A/B (ubin putih petak 2 satu bid
   assert.ok(1.3 <= F.CEMARA_EF.r, 'bedeng r 1,3 di dalam kotak padat ±1,4');
   assert.match(fungsi('tmnLentera'), /Z\.n/, 'kaca lentera masuk mesh nyala (Basic), bukan lampu sungguhan');
   assert.ok(!/PointLight|SpotLight/.test(fungsi('tmnLentera') + fungsi('tmnBedeng')), 'lentera + bedeng tanpa PointLight/SpotLight');
-  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -55\.9, 0\.455, -0\.2/, 'bangku utara');
-  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -50\.9, 0\.455, 12\.8/, 'bangku selatan');
+  assert.match(blok, /HALAMAN_EF_BANGKU\.forEach/, 'BANGUN15 bangku dari konstanta simetris');
+  
   assert.match(blok, /\[\[-65\.4, -0\.2\], \[-41\.4, 12\.8\]\]\.forEach/, '2 planter: barat laut + tenggara');
   assert.ok(!/\[\[-65\.4, 3\.5, 'ef', 0\]/.test(taman), 'BANGUN6: pengganti tanaman planter dicabut, bola daun awal kembali');
   assert.match(blok, /0x6b4a2f, 0\.7, 0\.02, 0\.7, p\[0\], 0\.41, p\[1\]/, 'tanah planter (warna M.soil)');
@@ -308,7 +308,7 @@ test('Ronde 8: konstanta taman utara + lapangan selatan — taman di utara jalan
     slab: { minX: -37.3, maxX: -22.7, minZ: 16.4, maxZ: 23.7 },
     garis: { minX: -36.7, maxX: -23.3, minZ: 17, maxZ: 23.1 },
     net: { x: -30, minZ: 17, maxZ: 23.1, tinggi: 1.55 },
-    bangku: [{ x: -33, z: 15.2, hadap: 'selatan' }, { x: -27, z: 24.9, hadap: 'utara' }],
+    bangku: [{ x: -30, z: 15.2, hadap: 'selatan' }, { x: -30, z: 24.9, hadap: 'utara' }],
   }, 'lapangan selatan: slab + garis + net + 2 bangku tepi');
   /* lapangan standar: garis 13,4 x 6,1 m */
   assert.ok(dekat(F.LAPANGAN_EF.garis.maxX - F.LAPANGAN_EF.garis.minX, 13.4), 'panjang lapangan standar 13,4 m');
@@ -347,8 +347,8 @@ test('Ronde 8: PLAZA_SOLIDS — bedeng/pagar/pohon/bangku taman + tiang net + ba
   /* lapangan selatan: hanya tiang net yang padat di atas slab */
   assert.ok(ada({ minX: -30.15, maxX: -29.85, minZ: 16.85, maxZ: 17.15 }), 'tiang net utara padat');
   assert.ok(ada({ minX: -30.15, maxX: -29.85, minZ: 22.95, maxZ: 23.25 }), 'tiang net selatan padat');
-  assert.ok(ada({ minX: -33.9, maxX: -32.1, minZ: 14.92, maxZ: 15.45 }), 'bangku lapangan 1 padat');
-  assert.ok(ada({ minX: -27.9, maxX: -26.1, minZ: 24.65, maxZ: 25.18 }), 'bangku lapangan 2 padat');
+  assert.ok(ada({ minX: -30.9, maxX: -29.1, minZ: 14.92, maxZ: 15.45 }), 'bangku lapangan 1 padat');
+  assert.ok(ada({ minX: -30.9, maxX: -29.1, minZ: 24.65, maxZ: 25.18 }), 'bangku lapangan 2 padat');
   /* jalan batu (x -40..-20, z 8..12) bebas — KUNCI E&F 19 Nov: yang tertutup
      hanya gerbangnya (solid palang di x -20,15..-19,85, di LUAR rentang jalan);
      permukaan jalan sendiri tetap tanpa solid. */
@@ -449,8 +449,8 @@ test('Ronde 8: geometri taman + lapangan (detail hero) — slab hijau, garis put
   assert.match(HTML, /if \(p\.jenis === 'pipih'\) return \[\{ x: p\.x, y: 2\.0, z: p\.z, r: 1\.15, q: 0\.55 \}, \{ x: p\.x, y: 2\.6, z: p\.z, r: 0\.8, q: 0\.55 \}\];/, 'tajuk pipih bawah 1,15 + atas 0,8 (pipih 0,55)');
   /* bangku: 2 taman (z 2,2) + 2 lapangan (z 15,2 / 24,9) — pola HL_BANGKU */
   assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, x, 0\.455, 2\.2, 1/, 'bangku taman (dudukan)');
-  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -33, 0\.455, 15\.2, 1/, 'bangku lapangan 1 (dudukan)');
-  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -27, 0\.455, 24\.9, 1/, 'bangku lapangan 2 (dudukan)');
+  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -30, 0\.455, 15\.2, 1/, 'bangku lapangan 1 (dudukan)');
+  assert.match(blok, /G\.kayuA, 0xffffff, 1\.8, 0\.07, 0\.5, -30, 0\.455, 24\.9, 1/, 'bangku lapangan 2 (dudukan)');
 });
 
 test('Ronde 9: bedeng bunga RIMBUN (bukan kotak tanah cokelat) + net TEGANG (tali bawah lurus, tidak menggantung)', () => {

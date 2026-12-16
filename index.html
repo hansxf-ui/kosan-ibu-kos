@@ -2833,8 +2833,8 @@ var PLAZA_SOLIDS = [
   { minX: -100.15, maxX: -99.85, minZ: 17.25, maxZ: 17.55 },
   { minX: -74.15, maxX: -73.85, minZ: 17.25, maxZ: 17.55 },
   { minX: -89.0, maxX: -85.0, minZ: 4.3, maxZ: 8.3 }, /* bangku lingkar + pohon peneduh (pusat -87, 6,3; r 1,95) */
-  { minX: -90.4, maxX: -88.6, minZ: -0.48, maxZ: 0.05 }, /* bangku utara (-89,5, -0,2) */
-  { minX: -85.4, maxX: -83.6, minZ: 12.52, maxZ: 13.05 }, /* bangku selatan (-84,5, 12,8) */
+  { minX: -95.4, maxX: -93.6, minZ: 1.12, maxZ: 1.65 }, { minX: -80.4, maxX: -78.6, minZ: 1.12, maxZ: 1.65 }, /* BANGUN15 bangku G/H utara */
+  { minX: -95.4, maxX: -93.6, minZ: 10.95, maxZ: 11.48 }, { minX: -80.4, maxX: -78.6, minZ: 10.95, maxZ: 11.48 }, /* BANGUN15 bangku G/H selatan */
   { minX: -75.45, maxX: -74.55, minZ: -0.65, maxZ: 0.25 }, /* planter timur laut (-75, -0,2) */
   { minX: -99.75, maxX: -98.85, minZ: 6.05, maxZ: 6.95 }, /* planter tepi barat (-99,3, 6,5) — butir J + BANGUN7 */
   { minX: -94.65, maxX: -94.35, minZ: 2.15, maxZ: 2.45 }, { minX: -79.65, maxX: -79.35, minZ: 2.15, maxZ: 2.45 }, /* 4 lampu tiang halaman (BANGUN7: z 6/14 -> 2,3/10,3) */
@@ -2868,8 +2868,8 @@ var PLAZA_SOLIDS = [
      (bangku z 3,5 / 16,5; planter z 3,5 / 16,5). Ronde 5 (18 Nov):
      air mancur DICABUT (vonis Ryan "jelek") — ganti pohon cemara. */
   { minX: -54.8, maxX: -52.0, minZ: 4.9, maxZ: 7.7 }, /* pohon cemara (pusat -53,4, 6,3; dedaunan dasar r 1,3 m + geser lapis 0,1 m) */
-  { minX: -56.8, maxX: -55, minZ: -0.48, maxZ: 0.05 }, /* bangku utara (x -55,9, z -0,2; menghadap selatan/cemara) */
-  { minX: -51.8, maxX: -50, minZ: 12.52, maxZ: 13.05 }, /* bangku selatan (x -50,9, z 12,8; menghadap utara/cemara) */
+  { minX: -61.8, maxX: -60, minZ: 1.12, maxZ: 1.65 }, { minX: -46.8, maxX: -45, minZ: 1.12, maxZ: 1.65 }, /* BANGUN15 bangku E/F utara */
+  { minX: -61.8, maxX: -60, minZ: 10.95, maxZ: 11.48 }, { minX: -46.8, maxX: -45, minZ: 10.95, maxZ: 11.48 }, /* BANGUN15 bangku E/F selatan */
   { minX: -65.85, maxX: -64.95, minZ: -0.65, maxZ: 0.25 }, /* planter barat laut (x -65,4, z -0,2) */
   { minX: -41.85, maxX: -40.95, minZ: 12.35, maxZ: 13.25 }, /* planter tenggara (x -41,4, z 12,8) */
   /* Ronde 8 (18 Nov — Ryan 18:03 "gas favoritlu": taman di UTARA jalan +
@@ -2887,8 +2887,8 @@ var PLAZA_SOLIDS = [
   { minX: -27.9, maxX: -26.1, minZ: 1.92, maxZ: 2.45 }, /* bangku taman 2 (x -27, z 2,2, menghadap selatan/jalan) */
   { minX: -30.15, maxX: -29.85, minZ: 16.85, maxZ: 17.15 }, /* tiang net utara (x -30, z 17) */
   { minX: -30.15, maxX: -29.85, minZ: 22.95, maxZ: 23.25 }, /* tiang net selatan (x -30, z 23,1) */
-  { minX: -33.9, maxX: -32.1, minZ: 14.92, maxZ: 15.45 }, /* bangku lapangan 1 (x -33, z 15,2, menghadap selatan/lapangan) */
-  { minX: -27.9, maxX: -26.1, minZ: 24.65, maxZ: 25.18 }, /* bangku lapangan 2 (x -27, z 24,9, menghadap utara/lapangan) */
+  { minX: -30.9, maxX: -29.1, minZ: 14.92, maxZ: 15.45 }, /* BANGUN15 bangku lapangan utara (x -30, z 15,2) */
+  { minX: -30.9, maxX: -29.1, minZ: 24.65, maxZ: 25.18 }, /* BANGUN15 bangku lapangan selatan (x -30, z 24,9) */
   /* Gazebo modern luxury (Fase 0, Task 2 rework) — 6 kolom + meja +
      4 bangku + 4 panel railing + 2 planter; pusat (12.0, 6.5). Dek
      TANPA AABB (lantai). Tengah gazebo DI DALAM AABB meja. */
@@ -2966,9 +2966,9 @@ var PLAZA_SOLIDS = [
 var HALAMAN_EF = { minX: -66.8, maxX: -40, minZ: -5.4, maxZ: 18 }; /* BANGUN7: fasad E z -5,4 (geser 7,4 utara) -> sumbu halaman z 6,3 */ /* halaman tengah 26,8x16 m */
 var HALAMAN_EF_TENGAH = { minX: -58.4, maxX: -48.4, minZ: -5.4, maxZ: 18 }; /* paving tengah 10 m (ubin plaza, tint hangat — beda dari andesit; pusat = cemara -53,4) */
 var CEMARA_EF = { x: -53.4, z: 6.3, r: 1.4 }; /* BANGUN7: pusat gugus z 10 -> 6,3 (center fasad E..F) */ /* pohon cemara: pusat halaman, dedaunan dasar r 1,3 m, footprint ±1,4 m (geser lapis), tinggi ±5,2 m */
-var HALAMAN_EF_BANGKU = [
-  { x: -55.9, z: -0.2, hadap: 'selatan' }, /* utara: menghadap cemara (pola HL_BANGKU) */
-  { x: -50.9, z: 12.8, hadap: 'utara' } /* selatan: cermin HL_BANGKU */
+var HALAMAN_EF_BANGKU = [ /* BANGUN15: 4 bangku simetris thd pusat (-53,4, 6,3), celah antar-pintu luar */
+  { x: -60.9, z: 1.4, hadap: 'selatan' }, { x: -45.9, z: 1.4, hadap: 'selatan' },
+  { x: -60.9, z: 11.2, hadap: 'utara' }, { x: -45.9, z: 11.2, hadap: 'utara' }
 ];
 var HALAMAN_EF_PLANTER = [
   { x: -65.4, z: -0.2 }, /* barat laut (celah antar-pintu) */
@@ -2979,7 +2979,10 @@ var HALAMAN_EF_PLANTER = [
    gapura + pagar tanaman di gang penghubung x -70,2. Pintu G/H di x -97/-92/-87/-82/-77. */
 var HALAMAN_GH = { minX: -100.4, maxX: -73.6, minZ: -5.4, maxZ: 18 }; /* BANGUN7: fasad G z -5,4 -> sumbu halaman z 6,3 */
 var HALAMAN_GH_PUSAT = { x: -87, z: 6.3, r: 1.95 }; /* BANGUN7: pusat gugus z 10 -> 6,3 (center fasad G..H) */
-var HALAMAN_GH_BANGKU = [{ x: -89.5, z: -0.2, hadap: 'selatan' }, { x: -84.5, z: 12.8, hadap: 'utara' }];
+var HALAMAN_GH_BANGKU = [ /* BANGUN15: 4 bangku simetris thd pusat (-87, 6,3), celah antar-pintu luar */
+  { x: -94.5, z: 1.4, hadap: 'selatan' }, { x: -79.5, z: 1.4, hadap: 'selatan' },
+  { x: -94.5, z: 11.2, hadap: 'utara' }, { x: -79.5, z: 11.2, hadap: 'utara' }
+];
 var HALAMAN_GH_PLANTER = [{ x: -75, z: -0.2 }, { x: -99.3, z: 6.5 }]; /* butir J (12 Des): (-99; 16,5) -> (-99,3; 10,2): di sela 2 bedeng tepi barat; lorong depan H ke tangga barat bebas */
 var HALAMAN_GH_LAMPU = [[-94.5, 2.3], [-79.5, 2.3], [-94.5, 10.3], [-79.5, 10.3]];
 var GAPURA_GH_X = -70.2;
@@ -3012,7 +3015,7 @@ var LAPANGAN_EF = {
   slab: { minX: -37.3, maxX: -22.7, minZ: 16.4, maxZ: 23.7 },
   garis: { minX: -36.7, maxX: -23.3, minZ: 17, maxZ: 23.1 },
   net: { x: -30, minZ: 17, maxZ: 23.1, tinggi: 1.55 },
-  bangku: [{ x: -33, z: 15.2, hadap: 'selatan' }, { x: -27, z: 24.9, hadap: 'utara' }]
+  bangku: [{ x: -30, z: 15.2, hadap: 'selatan' }, { x: -30, z: 24.9, hadap: 'utara' }] /* BANGUN15: segaris sumbu lapangan */
 };
 /* Ronde 43 — DAPUR (ruangan baru, perintah Ryan 03:06: mesin cuci +
    pengering tempatnya di dapur buat dipake bersama, BUKAN di halaman
@@ -4364,11 +4367,9 @@ function usulPapanBangun(P, kembar, K, Kk, G, H, kt0) {
     kt(Kk, G.kayuA, 0xffffff, 0.075, TM + 0.05, 0.03, X + s * (LM / 2 + 0.0625), CY, Z + 0.055, 1); /* bingkai jati kiri + kanan */
   });
   for (var i = 0; i < 11; i++) kt(Kk, G.kayuA, 0xffffff, 0.2, TM + 0.1, 0.025, X - 1.4 + i * 0.28, CY, Z - 0.053, 1); /* bilah jati di punggung (terlihat dari sisi utara plaza) */
-  kt(K, G.polos, ARANG, 3.9, 0.08, 0.9, X, 3.09, Z + 0.12); /* atap datar tipis 3,05..3,13 */
+  kt(Kk, G.kayuA, 0xffffff, 3.9, 0.08, 0.9, X, 3.09, Z + 0.12, 1); /* BANGUN15: atap datar jati 3,05..3,13 (dulu arang hitam + garis kuningan terbaca jalan aspal dari atas, vonis pemilik 17 Des 01:55) */
   kt(Kk, G.kayuA, 0xffffff, 3.7, 0.02, 0.76, X, 3.042, Z + 0.12, 1); /* plafon jati */
-  [Z + 0.575, Z - 0.335].forEach(function (z) { kt(Kk, G.polos, KUNING, 3.92, 0.03, 0.02, X, 3.09, z); }); /* lis kuningan muka depan + belakang atap */
   kt(Kk, G.nyala, LAMPU, 2.9, 0.022, 0.05, X, 3.022, Z + 0.36); /* garis LED di bawah atap, menyorot muka papan (Basic) */
-  [Z - 0.12, Z + 0.36].forEach(function (z) { kt(Kk, G.polos, KUNING, 3.6, 0.012, 0.035, X, 3.136, z); }); /* 2 garis kuningan tanam di muka atas atap (terlihat dari balkon lantai 2 Gedung B) */
   /* kotak usul kuningan di tiang timur + celah surat + tutup */
   kt(K, G.polos, KUNING, 0.26, 0.3, 0.14, X + 1.68, 1.4, Z + 0.15);
   kt(Kk, G.polos, ARANG, 0.18, 0.022, 0.012, X + 1.68, 1.49, Z + 0.223);
@@ -4475,14 +4476,6 @@ function bangunHalamanModern() {
       KOS_POHON.push({ jenis: 'bulat', x: x, z: 6.3, s: 0.95, alam: 'halaman' });
       PLAZA_SOLIDS.push({ minX: x - 0.65, maxX: x + 0.65, minZ: 5.65, maxZ: 6.95 });
     });
-    [[cx - 8.5, 2.6, 'selatan'], [cx + 8.5, 10.0, 'utara']].forEach(function (b) {
-      var zs = b[2] === 'selatan' ? b[1] - 0.23 : b[1] + 0.23;
-      [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, b[0] + o, 0.21, b[1]); });
-      kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, b[0], 0.455, b[1], 1);
-      [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, b[0] + o, 0.69, zs); });
-      kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, b[0], 0.83, zs, 1);
-      PLAZA_SOLIDS.push({ minX: b[0] - 0.95, maxX: b[0] + 0.95, minZ: b[1] - 0.35, maxZ: b[1] + 0.35 });
-    });
     if (lampu) [[cx - 7.5, 2.3], [cx + 7.5, 2.3], [cx - 7.5, 10.3], [cx + 7.5, 10.3]].forEach(function (p) {
       kt(K, G.polos, BETON, 0.3, 0.08, 0.3, p[0], 0.07, p[1]);
       kt(K, G.polos, HITAM, 0.1, 2.72, 0.1, p[0], 1.47, p[1]);
@@ -4546,14 +4539,13 @@ function bangunHalamanModern() {
      sandaran utara, menghadap selatan) + selatan cermin (x -50,9, z 16,5,
      sandaran selatan, menghadap utara). Keduanya di celah antar-pintu.
      Ronde 4 (18 Nov): geser ke arah fasad (z 7,2 -> 3,5 / 12,8 -> 16,5). --- */
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -55.9 + o, 0.21, -0.2); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -55.9, 0.455, -0.2, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -55.9 + o, 0.69, -0.43); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -55.9, 0.83, -0.43, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -50.9 + o, 0.21, 12.8); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -50.9, 0.455, 12.8, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -50.9 + o, 0.69, 13.03); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -50.9, 0.83, 13.03, 1);
+  HALAMAN_EF_BANGKU.forEach(function (b) { /* BANGUN15: 4 bangku simetris, sandaran di sisi fasad */
+    var zs = b.hadap === 'selatan' ? b.z - 0.23 : b.z + 0.23;
+    [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, b.x + o, 0.21, b.z); });
+    kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, b.x, 0.455, b.z, 1);
+    [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, b.x + o, 0.69, zs); });
+    kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, b.x, 0.83, zs, 1);
+  });
   /* --- planter bunga halaman (ronde 3): 2 planter batu di tepi halaman
      (pola planter gazebo: bak beton + tanah + bola daun + bunga) —
      barat laut (-65,4, 3,5) + tenggara (-41,4, 16,5), di celah
@@ -4655,14 +4647,14 @@ function bangunHalamanModern() {
   [0.55, 1.05].forEach(function (y) { kt(K, G.polos, 0xffffff, 0.03, 0.03, 6.1, -30, y, 20.05); }); /* tali horizontal jaring (tebal 0,03, mendatar ketinggian tetap — TEGANG, tidak menggantung) */
   /* bangku tepi lapangan: (-33, 15,2) menghadap selatan (sandaran z 14,97) +
      (-27, 24,9) menghadap utara (sandaran z 25,13) — pola HL_BANGKU */
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -33 + o, 0.21, 15.2); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -33, 0.455, 15.2, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -33 + o, 0.69, 14.97); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -33, 0.83, 14.97, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -27 + o, 0.21, 24.9); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -27, 0.455, 24.9, 1);
-  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -27 + o, 0.69, 25.13); });
-  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -27, 0.83, 25.13, 1);
+  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -30 + o, 0.21, 15.2); });
+  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -30, 0.455, 15.2, 1);
+  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -30 + o, 0.69, 14.97); });
+  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -30, 0.83, 14.97, 1);
+  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, BETON, 0.3, 0.42, 0.46, -30 + o, 0.21, 24.9); });
+  kt(K, G.kayuA, 0xffffff, 1.8, 0.07, 0.5, -30, 0.455, 24.9, 1);
+  [-0.62, 0.62].forEach(function (o) { kt(K, G.polos, HITAM, 0.04, 0.42, 0.04, -30 + o, 0.69, 25.13); });
+  kt(K, G.kayuA, 0xffffff, 1.8, 0.34, 0.05, -30, 0.83, 25.13, 1);
   [[6.5, 13], [23.5, 13], [17.5, 9]].forEach(function (t) { /* bingkai beton pohon 1,3 x 1,3 (batang di tengah) */
     [[0, 0.59, 1.3, 0.12], [0, -0.59, 1.3, 0.12], [0.59, 0, 0.12, 1.06], [-0.59, 0, 0.12, 1.06]].forEach(function (s) {
       kt(K, G.polos, BETON, s[2], 0.32, s[3], t[0] + s[0], 0.16, t[1] + s[1]);
