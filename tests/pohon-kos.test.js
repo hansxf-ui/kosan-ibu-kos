@@ -26,22 +26,33 @@ test('pohon kos: semua pohon didaftarkan (posisi + ukuran lama), bentuk bola / s
   assert.equal(HTML.split('\nkosPohonBangun();').length, 2, 'dibangun sekali');
 });
 
-test('pohon kos: memakai generator + tekstur pohon Kota, bahan Lambert biasa (ikut lampu area kos), 2 mesh per alam', () => {
+test('pohon kos: memakai generator + tekstur pohon Kota, bahan Lambert biasa (ikut lampu area kos), 3 mesh per alam (daun + batang + tanaman kipas)', () => {
   const tulis = fungsi('kosPohonTulis'), bangun = fungsi('kosPohonBangun');
   assert.match(tulis, /kotaGugusDaun\(E\.daun,/); assert.match(tulis, /kotaTabung\(E\.batang,/);
   assert.match(bangun, /new THREE\.MeshLambertMaterial\(\{ map: kotaPra\('daun'\), vertexColors: true, name: 'kos-pohon-daun' \}\)/, 'tekstur daun Kota (objek tekstur yang sama)');
   assert.match(bangun, /new THREE\.MeshLambertMaterial\(\{ map: kotaPra\('halus'\), vertexColors: true, name: 'kos-pohon-batang' \}\)/, 'tekstur batang Kota');
   assert.ok(!/onBeforeCompile|MeshBasicMaterial|emissive/.test(BLOK), 'tidak menyala sendiri, tanpa suntikan malam Kota');
-  assert.match(bangun, /\['halaman', 'jalan'\]\.forEach[\s\S]*\['daun', 'batang'\]\.forEach/, 'hanya 2 mesh (daun + batang) per alam');
-  assert.match(bangun, /m\.castShadow = true; m\.matrixAutoUpdate = false;/);
+  assert.match(bangun, /\['halaman', 'jalan'\]\.forEach[\s\S]*\['daun', 'batang', 'tanaman'\]\.forEach/, 'BANGUN12: 3 mesh per alam (daun + batang + tanaman kipas daun)');
+  assert.match(bangun, /m\.castShadow = jenis !== 'tanaman'; m\.matrixAutoUpdate = false;/);
   assert.match(bangun, /if \(p\.latar\) kosPohonTulis\(ember\.halaman, R, 27, 0\.015, 36\.25\);/, 'pohon pos ronda tetap terlihat dari halaman (cermin latar)');
   assert.deepEqual(P.KOS_POHON_HIJAU, [0x3d7d3a, 0x4a8f3f, 0x5aa047, 0x6db053, 0x82bd5c, 0x4f9358], 'palet hijau pohon Kota');
   assert.match(fungsi('kotaPohon'), /var hijau = \[kotaW\(0x3d7d3a\), kotaW\(0x4a8f3f\), kotaW\(0x5aa047\), kotaW\(0x6db053\), kotaW\(0x82bd5c\), kotaW\(0x4f9358\)\]/, 'palet Kota tidak berubah');
-  assert.match(HTML, /new THREE\.ConeGeometry\(1\.3, 1\.6, 14\), -53\.35, 1\.85, 10/, 'cemara Komplek Tetangga tidak disentuh');
+  /* denah 2b (11 Des): cemara kerucut Komplek Tetangga (dulu sengaja TIDAK ikut pohon kos) dicabut rancangan, diganti bedeng bundar
+     berlentera dari modul taman. Yang dijaga tetap: pohon kos (KOS_POHON) tidak tercampur — modul taman punya bahan + mesh sendiri (Lambert) */
+  /* BANGUN6 (vonis pemilik 13 Des: halaman lama balik awal): cemara awal dipulihkan; bedeng bundar tidak dibangun (sakelar mati) */
+  assert.match(HTML, /KOS_POHON\.push\(\{ jenis: 'cemara', x: -53\.4, z: 6\.3/, 'BANGUN11: cemara E/F gugus bertekstur, bukan kerucut polos');
+  assert.doesNotMatch(HTML, /new THREE\.ConeGeometry\(1\.3, 1\.6, 14\)/, 'kerucut cemara polos dicabut');
+  assert.match(HTML, /var TMN_HALAMAN_LAMA = false;/, 'isi taman halaman lama mati (BANGUN6)');
+  assert.match(fungsi('tmnBahan'), /TMN\.bahan = new THREE\.MeshLambertMaterial\(\{ map: tex, vertexColors: true, alphaTest: 0\.45, name: 'taman' \}\);/, 'tanaman taman = Lambert (ikut lampu siang-malam-hujan), bahan sendiri');
+  assert.ok(!/KOS_POHON\.push/.test(fungsi('bangunTamanIsi')), 'modul taman tidak menulis ke daftar pohon kos');
+  /* BANGUN12 (vonis pemilik 16 Des 04:21: bentuknya, bukan cuma tekstur): tanaman kecil + tepi tajuk = kipas daun atlas taman */
+  assert.match(BLOK, /function kosTanamanBentuk\(G, q\)/, 'bentuk tanaman beneran');
+  assert.match(BLOK, /KOS_SEMAK\.forEach\(function \(q\) \{ kosTanamanBentuk\(ember\.halaman\.tanaman, q\); \}\)/, 'semak dibangun sebagai tanaman, bukan gundukan gugus');
+  assert.ok(!/bolaDaun/.test(HTML), 'bola perdu pot fasad dicabut');
 });
 
 test("pohon kos gaya 'tekstur' (bawaan): tiap gugus = bola lama, tidak pernah keluar dari bola lama (benjolan 12% sudah dihitung)", () => {
-  assert.equal(P.KOS_POHON_GAYA, 'tekstur'); assert.equal(P.KOS_POHON_BENJOL, 1.12);
+  assert.equal(P.KOS_POHON_GAYA, 'rimbun'); assert.equal(P.KOS_POHON_BENJOL, 1.12); /* BANGUN11: pohon halaman lama bertekstur rimbun seperti Kota */
   assert.match(fungsi('kotaGugusDaun'), /var AMP = 0\.12,/, 'benjolan generator Kota tetap 12%');
   for (const p of SEMUA) {
     const R = P.kosPohonRancang(p, 'tekstur'), L = P.kosPohonLama(p);

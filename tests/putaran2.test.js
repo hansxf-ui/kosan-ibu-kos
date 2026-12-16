@@ -141,7 +141,8 @@ test('2b: cermin + air + kabel: titik cermin di dinding depan tokoh; pantulan ha
   assert.match(BLOK, /if \(!M \|\| myRealm !== M\.realm \|\| !M\.W\.cermin\) \{ if \(CT\.cm\) ctCerminLepas\(\); return; \}/);
   assert.match(BLOK, /renderer\.shadowMap\.autoUpdate = false;\n\s*renderer\.setRenderTarget\(C\.rt\); renderer\.render\(W\.induk, k\); renderer\.setRenderTarget\(rtL\);/);
   assert.match(BLOK, /new THREE\.MeshBasicMaterial\(\{ map: rt\.texture, color: CT_CERMIN\.warna \}\)/, 'cakram pantulan: satu bidang tak tembus pandang (bukan dua bidang transparan bertumpuk)');
-  assert.match(HTML, /msSesudahRig\(dt\);[^\n]*\n  ctSebelumGambar\(\); \/\* putaran 2b/);
+  assert.match(HTML, /msSesudahRig\(dt\);[^\n]*\n(?:  tamanTampak\(\);[^\n]*\n)?  ctSebelumGambar\(\); \/\* putaran 2b/, 'denah 2b: hanya tamanTampak() (tampak/sembunyi kawasan taman) yang boleh menyela di antara rig dan pantulan cermin');
+  assert.ok(HTML.indexOf('\n  ctSebelumGambar(); /* putaran 2b') > HTML.indexOf('msSesudahRig(dt);'), 'pantulan cermin sesudah pose rangka');
   const r = BLOK.match(/geoAir: new THREE\.CylinderGeometry\(([\d.]+), ([\d.]+), 1,/); assert.ok(+r[1] >= 0.017 && +r[2] <= 0.03, 'pancuran tebal ' + r[1]);
   assert.match(BLOK, /cip: new THREE\.MeshBasicMaterial\(/); assert.match(BLOK, /air: new THREE\.MeshBasicMaterial\(\{ map: tx, color: 0xffffff, transparent: true, opacity: 0\.96/);
 });

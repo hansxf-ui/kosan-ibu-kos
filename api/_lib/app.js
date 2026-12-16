@@ -118,12 +118,18 @@ const genderDari = (g) => (g === 'Cowok' || g === 'cowok' ? 'cowok' : 'cewek');
    Gedung E & F (Opsi D, 17 Nov): 60 kamar; kunci KOSANE/KOSANF lewat RPC kosan_register_ef. */
 /* Gedung G & H (1 Des): 80 kamar; kunci KOSANG/KOSANH lewat RPC kosan_register_gh (K61-70 / K71-80),
    dikunci bendera gedung_gh_open di database (tertutup -> 'gedung belum dibuka'). */
-const JUMLAH_KAMAR = 80;
+/* Gedung I & J (11 Des): 100 kamar; kunci KUNCI_IJ lewat RPC kosan_register_ij (K81-90 / K91-100),
+   dikunci bendera gedung_ij_open di database — supabase/migrations/20261211_kamar_100.sql. */
+const JUMLAH_KAMAR = 100;
 const KUNCI_CD = ['KOSANC', 'KOSAND'];
 const KUNCI_EF = ['KOSANE', 'KOSANF'];
 /* 2 Des (pemilik: "KOSANBARU aja kodenya"): SATU kode G/H = KOSANBARU (G dulu, penuh -> H; diatur RPC). KOSANG/KOSANH tetap diterima.
    KOSANBARU tidak lagi ke kosan_register lama (Gedung B K11-20 sudah penuh). */
 const KUNCI_GH = ['KOSANBARU', 'KOSANG', 'KOSANH'];
+/* 16 Des: kode daftar kamar baru LOTUS100 (keputusan pemilik; I dulu K81-90, penuh -> J K91-100).
+   Harus sama dengan c_kunci_i di fungsi SQL kosan_register_ij. */
+const KUNCI_IJ = ['LOTUS100'];
+const KAMAR_IJ = [81, 100]; /* rentang kamar gedung terbaru (I + J) */
 const KUNCI_LAMA = ['KOSAN', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF']; /* gedung A-F; penuh -> pesan 'gedung lama penuh' */
 
 function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
@@ -242,18 +248,33 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
       if (KUNCI_CD.indexOf(kunciUp) !== -1) await db.registerCd(Object.assign(args, { p_room: null }));
       else if (KUNCI_EF.indexOf(kunciUp) !== -1) await db.registerEf(Object.assign(args, { p_room: null }));
       else if (KUNCI_GH.indexOf(kunciUp) !== -1) await db.registerGh(Object.assign(args, { p_room: null })); /* Gedung G & H (1 Des) */
+      else if (KUNCI_IJ.indexOf(kunciUp) !== -1) await db.registerIj(Object.assign(args, { p_room: null })); /* Gedung I & J (11 Des) */
       else await db.register(args);
     } catch (e) {
       /* pesan RPC (mis. "nama sudah terdaftar", "kunci salah", "Gedung B
          penuh") diteruskan; klien memetakan ke teks yang ramah. */
       if (e && e.status && e.status < 500) {
-        /* 2 Des: kode gedung lama yang sudah penuh -> bukan 'kunci salah'/'gedung X penuh', tapi arahkan ke gedung baru
-           (selama G/H masih ada kamar kosong; kalau 80 kamar terisi semua pesan RPC diteruskan apa adanya). */
+        /* 2 Des / 11 Des: kode gedung lama (A-F atau G/H) yang sudah penuh -> bukan 'kunci salah'/'gedung X penuh', tapi arahkan ke
+           gedung terbaru (I/J, K81-100) selama masih ada kamar kosong di sana: gedung_ij_open buka -> 'gedung lama penuh';
+           tertutup -> 'gedung baru belum dibuka'. Kalau 100 kamar terisi semua, pesan RPC diteruskan apa adanya.
+           Gagal baca daftar penghuni -> pesan RPC; gagal baca bendera -> dianggap tertutup. */
         const psn = String(e.message || '');
-        if (KUNCI_LAMA.indexOf(String(kunci).trim().toUpperCase()) !== -1 && /penuh/.test(psn)) {
-          let isiGh = 20;
-          try { isiGh = (await db.occupants()).filter((x) => x.room >= 61 && x.room <= 80).length; } catch (e2) { /* biarkan pesan RPC */ }
-          if (isiGh < 20) return galat(400, 'daftar_ditolak', 'gedung lama penuh');
+        const kunciUp2 = String(kunci).trim().toUpperCase();
+        if ((KUNCI_LAMA.indexOf(kunciUp2) !== -1 || KUNCI_GH.indexOf(kunciUp2) !== -1) && /penuh/.test(psn)) {
+          const kapIj = KAMAR_IJ[1] - KAMAR_IJ[0] + 1;
+          let isiIj = kapIj, isiGh = 20;
+          try {
+            const occ = await db.occupants();
+            isiIj = occ.filter((x) => x.room >= KAMAR_IJ[0] && x.room <= KAMAR_IJ[1]).length;
+            isiGh = occ.filter((x) => x.room >= 61 && x.room <= 80).length;
+          } catch (e2) { /* biarkan pesan RPC */ }
+          /* perilaku 2 Des dipertahankan: kode A-F penuh selagi G/H masih punya kamar kosong -> 'gedung lama penuh' (KOSANBARU masih bisa) */
+          if (KUNCI_GH.indexOf(kunciUp2) === -1 && isiGh < 20) return galat(400, 'daftar_ditolak', 'gedung lama penuh');
+          if (isiIj < kapIj) {
+            let buka = false;
+            try { buka = (await db.gedungIjBuka()) === true; } catch (e3) { buka = false; }
+            return galat(400, 'daftar_ditolak', buka ? 'gedung lama penuh' : 'gedung baru belum dibuka');
+          }
         }
         return galat(400, 'daftar_ditolak', psn.slice(0, 200));
       }
@@ -645,7 +666,7 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
      {aksi: 'usul_tarik'} — penghuni saja; menarik usulnya sendiri (boleh menulis lagi, dalam batas tulis per jam).
      Semua balasan sukses membawa papan terbaru. Kamar + nama SELALU dari sesi, tidak pernah dari badan permintaan. */
   function bentukUsul(d, room) {
-    const daftar = (d && Array.isArray(d.usul) ? d.usul : []).slice(0, 80).map((u) => ({
+    const daftar = (d && Array.isArray(d.usul) ? d.usul : []).slice(0, JUMLAH_KAMAR).map((u) => ({
       id: Number(u.id) || 0, teks: String(u.teks || '').slice(0, 160), nama: String(u.nama || '').slice(0, 30), kamar: Number(u.room) || 0,
       suara: Math.max(0, Number(u.suara) || 0), aku: room !== null && u.aku === true, milikku: room !== null && Number(u.room) === room }));
     return { putaran: Number(d && d.putaran) || 1, buka: !!(d && d.buka === true), penghuni: room !== null, kamar: room, maks: U.USUL_MAKS, usul: daftar };
@@ -715,4 +736,4 @@ function buatApp({ db, rahasia, sekarang = () => Date.now(), aman = true }) {
   return { masuk, setupPin: masuk, daftar, sesi, keluar, kamarMasuk, dompet, kerja, belanja, fotoProfil, skor };
 }
 
-module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, KUNCI_LAMA, BATAS_PENGHUNI, BATAS_USUL, PESAN_KERJA, fotoValidasi };
+module.exports = { buatApp, UMUR_INGAT, UMUR_BIASA, BATAS, GERBANG, PESAN, JUMLAH_KAMAR, KUNCI_CD, KUNCI_EF, KUNCI_GH, KUNCI_IJ, KUNCI_LAMA, BATAS_PENGHUNI, BATAS_USUL, PESAN_KERJA, fotoValidasi };

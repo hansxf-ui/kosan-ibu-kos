@@ -58,7 +58,7 @@ test('kode satu: G penuh -> K71; G + H penuh -> kosan penuh', async () => {
   const a = await app.daftar(post(body('hsatu', 'KOSANBARU'))); assert.equal(a.status, 200, JSON.stringify(a.body)); assert.equal(a.body.room, 71);
   for (let r = 72; r <= 80; r++) db._lama.push({ room: r, name: 'h' + r, gender: 'Cowok', pin_hash: I.pinHash('111111'), gagal: 0, kunci: 0 });
   for (const k of ['KOSANBARU', 'KOSANG', 'KOSANH']) {
-    const p = await app.daftar(post(body('telat', k))); assert.equal(p.status, 400); assert.match(p.body.pesan, /kosan penuh/);
+    const p = await app.daftar(post(body('telat', k))); assert.equal(p.status, 400); assert.equal(p.body.pesan, 'gedung baru belum dibuka'); /* 11 Des: I/J kosong + bendera gedung_ij_open tertutup */
   }
   assert.equal(db._lama.length, 80);
 });
@@ -83,7 +83,7 @@ test('kode satu: kode gedung lama yang penuh -> "gedung lama penuh" (bukan kunci
   s = siapkan(rentang(1, 60), false); /* bendera tertutup: pesan sama (kamar G/H memang kosong) */
   let r = await s.app.daftar(post(body('lama', 'KOSANE'))); assert.equal(r.body.pesan, 'gedung lama penuh');
   s = siapkan(rentang(1, 80), true);
-  r = await s.app.daftar(post(body('lama', 'KOSANE'))); assert.equal(r.status, 400); assert.match(r.body.pesan, /kosan penuh/);
+  r = await s.app.daftar(post(body('lama', 'KOSANE'))); assert.equal(r.status, 400); assert.equal(r.body.pesan, 'gedung baru belum dibuka'); /* 11 Des: 80 terisi, I/J kosong + tertutup */
   /* gedung lama yang BELUM penuh tetap menerima seperti biasa */
   s = siapkan(rentang(1, 40), true);
   r = await s.app.daftar(post(body('masihbisa', 'KOSANE'))); assert.equal(r.status, 200); assert.equal(r.body.room, 41);
@@ -91,7 +91,7 @@ test('kode satu: kode gedung lama yang penuh -> "gedung lama penuh" (bukan kunci
 
 test('kode satu: kode ngawur -> kunci salah (server)', async () => {
   const { app, db } = siapkan(rentang(1, 60), true);
-  for (const k of ['NGAWUR', 'KOSANI', 'KOSAN BARU', 'KOSANBARUU']) {
+  for (const k of ['NGAWUR', 'KOSANK', 'KOSAN BARU', 'KOSANBARUU', 'KOSANI', 'KOSANJ', 'LOTUS99'] /* kode lama KOSANI/KOSANJ kini salah */) {
     const r = await app.daftar(post(body('iseng', k))); assert.equal(r.status, 400, k); assert.match(r.body.pesan, /kunci salah/i, k);
   }
   const r = await app.daftar(post(body('iseng', '   '))); assert.equal(r.status, 400); assert.equal(r.body.galat, 'kunci_salah');
@@ -104,11 +104,15 @@ test('kode satu: klien — pesan baru, pesan salah, dan daftar kode tetap utuh (
   assert.equal(K.daftarPesan('x', 'gedung lama penuh'), 'Gedung itu udah penuh. Kamar kosong ada di gedung baru, kodenya di caption terbaru @ibu__kos.');
   assert.equal(K.daftarPesan('x', 'kunci salah'), 'Kode kunci salah, cek lagi kode di caption terbaru @ibu__kos.');
   assert.match(K.daftarPesan('x', 'gedung belum dibuka'), /belum dibuka/);
-  assert.match(K.daftarPesan('x', 'kosan penuh'), /80 kamar terisi semua/);
+  assert.match(K.daftarPesan('x', 'kosan penuh'), /100 kamar terisi semua/);
+  /* Gedung I & J (11 Des): pesan baru — 'gedung baru belum dibuka' HARUS dicek sebelum 'gedung belum dibuka' (substring) */
+  assert.equal(K.daftarPesan('x', 'gedung baru belum dibuka'), 'Gedung lama udah penuh. Gedung baru (Kamar 81–100) belum dibuka — tunggu video terbaru @ibu__kos ya.');
+  assert.equal(K.daftarPesan('x', 'gedung belum dibuka'), 'Gedung ini belum dibuka — tunggu video terbaru @ibu__kos ya.');
+  assert.match(K.daftarPesan('x', 'Gedung I penuh'), /Kamar 81–90 terisi semua\) — kode Gedung J/); assert.match(K.daftarPesan('x', 'Gedung J penuh'), /Kamar 91–100 terisi semua\) — kode Gedung I/);
   assert.match(K.daftarPesan('x', 'nama sudah terdaftar'), /sudah dipakai/);
-  assert.deepEqual(K.KUNCI_KODE_LIST, ['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF', 'KOSANG', 'KOSANH']);
-  for (const k of ['KOSANBARU', ' kosanbaru ', 'kosang', 'KOSANH', 'KOSAN', 'kosanf']) assert.ok(K.kunciKodeCek(k), k);
-  for (const k of ['', 'NGAWUR', 'KOSAN BARU', 'KOSANI']) assert.ok(!K.kunciKodeCek(k), k);
+  assert.deepEqual(K.KUNCI_KODE_LIST, ['KOSAN', 'KOSANBARU', 'KOSANC', 'KOSAND', 'KOSANE', 'KOSANF', 'KOSANG', 'KOSANH', 'LOTUS100']);
+  for (const k of ['KOSANBARU', ' kosanbaru ', 'kosang', 'KOSANH', 'KOSAN', 'kosanf', 'LOTUS100', ' lotus100 ']) assert.ok(K.kunciKodeCek(k), k);
+  for (const k of ['', 'NGAWUR', 'KOSAN BARU', 'KOSANK', 'KOSANI', 'KOSANJ', 'LOTUS99']) assert.ok(!K.kunciKodeCek(k), k);
   const pesan = fungsi('daftarPesan');
   assert.doesNotMatch(pesan.slice(pesan.indexOf('gedung lama penuh'), pesan.indexOf('gedung lama penuh') + 260), /KOSAN[A-Z]/, 'kode tidak ditulis di pesan');
   assert.match(fungsi('kunciKlaimKode'), /kunciKodeCek\(kode\)/);

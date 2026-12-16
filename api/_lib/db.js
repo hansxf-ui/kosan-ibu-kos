@@ -101,6 +101,15 @@ function buatDb({ url, kunci, fetchFn = globalThis.fetch }) {
     /* Gedung G & H (1 Des): RPC BARU kosan_register_gh untuk kunci KOSANG (K61-70) / KOSANH (K71-80),
        dikunci bendera gedung_gh_open — supabase/migrations/20261201_gedung_g_h.sql. */
     registerGh: (args) => rpc('kosan_register_gh', args),
+    /* Gedung I & J (11 Des): RPC BARU kosan_register_ij (K81-90 / K91-100), dikunci bendera gedung_ij_open
+       — supabase/migrations/20261211_kamar_100.sql. */
+    registerIj: (args) => rpc('kosan_register_ij', args),
+    /* Bendera gedung_ij_open di kosan_config (true = pendaftaran I/J dibuka). Baris hilang = tertutup;
+       galat baca dilempar (pemanggil menganggapnya tertutup). Hanya dipakai untuk memilih pesan 'penuh'. */
+    gedungIjBuka: async () => {
+      const r = await panggil('kosan_config?key=eq.gedung_ij_open&select=value');
+      return Array.isArray(r) && r.length > 0 && r[0].value === true;
+    },
     sesiBuat: async (row) => {
       const r = await panggil('kosan_sesi', { method: 'POST', body: row, prefer: 'return=representation' });
       return r && r[0];

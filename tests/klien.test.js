@@ -109,7 +109,7 @@ test('perbaikan 9: tombol tamu tidak membaca kolom nama', () => {
 });
 
 /* ---------- perbaikan 9b (Ryan 14 Nov 15:37): pesan gabungan kosan penuh ---------- */
-const PESAN_GABUNG = 'Nama ini belum terdaftar — dan kosan juga sudah penuh (80 kamar terisi semua). Coba cek ejaan namamu, atau masuk sebagai tamu.';
+const PESAN_GABUNG = 'Nama ini belum terdaftar — dan kosan juga sudah penuh (100 kamar terisi semua). Coba cek ejaan namamu, atau masuk sebagai tamu.';
 /* jalankan masukKosan() ASLI dari index.html dengan dunia tiruan */
 function jalankanMasukKosan({ nama, preview, loginView }) {
   const awal = HTML.indexOf('function masukKosan() {');
@@ -129,7 +129,7 @@ function jalankanMasukKosan({ nama, preview, loginView }) {
   return jejak;
 }
 
-const PESAN_PENUH = 'Kosan sudah penuh (80 kamar terisi semua). Tunggu episode berikutnya ya!'; /* Gedung E & F: 40 -> 60 kamar */
+const PESAN_PENUH = 'Kosan sudah penuh (100 kamar terisi semua). Tunggu episode berikutnya ya!'; /* Gedung E & F: 40 -> 60 kamar; G & H: 80; I & J (11 Des): 100 */
 test('9c: preview null di mode MASUK -> pesan gabungan, entryLogin tidak jalan', () => {
   const j = jalankanMasukKosan({ nama: 'rinna', preview: null, loginView: true });
   assert.deepEqual(j.error, [PESAN_GABUNG]);
@@ -159,6 +159,7 @@ test('9b: string lama hilang dari masukKosan; pesan belum-terdaftar entryLogin +
   assert.ok(src.includes(PESAN_GABUNG) && src.includes(PESAN_PENUH));
   assert.ok(!src.includes("entryShowError('Kosan sudah penuh (20 kamar terisi semua).')"));
   assert.ok(!src.includes('(20 kamar terisi semua)'), 'Gedung C & D: tidak ada lagi angka 20 kamar');
+  assert.doesNotMatch(HTML.replace(/\/\*[\s\S]*?\*\//g, ''), /\((20|40|60|80) kamar terisi semua\)/, 'Gedung I & J: tidak ada angka kamar lama di pesan penuh mana pun');
   assert.ok(HTML.includes("entryShowError('Nama ini belum terdaftar sebagai penghuni — daftar dulu, atau masuk sebagai tamu.')"));
   assert.match(HTML, /function showKosanPenuh\(/);
 });
@@ -329,7 +330,8 @@ test('Tahap 1 Tugas 0: realm dapur dikenal; realm asing tetap jadi yard', () => 
   assert.equal(kenal('room-20'), 'room-20');
   assert.equal(kenal('room-40'), 'room-40'); /* Gedung C & D: K21-K40 */
   assert.equal(kenal('room-60'), 'room-60'); /* Gedung E & F: K41-K60 */
-  for (const r of ['room-81', 'room-0', 'Dapur', '__proto__', '', null, 7]) assert.equal(kenal(r), 'yard', String(r));
+  assert.equal(kenal('room-80'), 'room-80'); assert.equal(kenal('room-81'), 'room-81'); assert.equal(kenal('room-100'), 'room-100'); /* Gedung G-J: K61-K100 */
+  for (const r of ['room-101', 'room-0', 'Dapur', '__proto__', '', null, 7]) assert.equal(kenal(r), 'yard', String(r));
 });
 
 test('Tahap 1 Tugas 0: sceneUntukRealm menaruh pemain dapur di dapurScene', () => {
@@ -729,5 +731,5 @@ test('kartu Kosan penuh: jumlah kamar dari JUMLAH_KAMAR, tanpa angka ejaan lama'
     kartu.judul, kartu.isi, kartu.aksi, () => { kartu.buka++; }, jumlah);
   assert.equal(kartu.judul.textContent, 'Kosan penuh');
   assert.equal(kartu.isi.innerHTML, '<p>' + jumlah + ' kamar sudah terisi semua — belum ada kamar kosong untuk di-preview. Tunggu episode berikutnya ya!</p>');
-  assert.equal(jumlah, 80); assert.equal(kartu.aksi.innerHTML, ''); assert.equal(kartu.buka, 1);
+  assert.equal(jumlah, 100); assert.equal(kartu.aksi.innerHTML, ''); assert.equal(kartu.buka, 1);
 });

@@ -231,7 +231,7 @@ test('daftar tingkat: tamu boleh baca, hanya kamar bertingkat, tanpa nama / sald
 });
 test('daftar tingkat dibatasi per jaringan (' + APP.BATAS.tingkat + '/jam); isi rusak dari database disaring', async () => {
   const S = siapkan();
-  S.db.upgradeDaftar = async () => ({ 10: 3, 81: 3, 0: 2, x: 1, 12: 9, 13: '2', 14: 0, __proto__: 3, constructor: 1 });
+  S.db.upgradeDaftar = async () => ({ 10: 3, 101: 3, 0: 2, x: 1, 12: 9, 13: '2', 14: 0, __proto__: 3, constructor: 1 });
   const r = await S.app.skor(post({ aksi: 'tingkat' })); assert.deepEqual(r.body, { kamar: { 10: 3, 13: 2 } });
   for (let i = 1; i < APP.BATAS.tingkat; i++) await S.app.skor(post({ aksi: 'tingkat' }));
   assert.equal((await S.app.skor(post({ aksi: 'tingkat' }))).status, 429);
@@ -418,7 +418,7 @@ test('migrasi: beli atomik (kunci baris dompet, urutan, harga dari config, saldo
   assert.match(f, /and saldo >= v_harga/); assert.equal((f.match(/raise exception 'saldo_kurang'/g) || []).length, 2);
   assert.match(f, /values \(p_room, p_nama, -v_harga, 'beli',/);
   assert.ok(f.indexOf('for update') < f.indexOf('select coalesce((select u.tingkat'), 'kunci dulu, baru baca tingkat');
-  assert.equal(APP.JUMLAH_KAMAR, 80);
+  assert.equal(APP.JUMLAH_KAMAR, 100); /* 11 Des: batas p_room naik ke 100 lewat migrasi 20261211_kamar_100.sql (diuji tests/kamar-100.test.js) */
   assert.equal((SQL.replace(/--[^\n]*/g, '').match(/p_room > 80/g) || []).length, 3, 'beli + tata_simpan + tata_simpan2');
   assert.doesNotMatch(SQL.replace(/--[^\n]*/g, ''), /\b(40|60)\b(?!000)/, 'tidak ada batas kamar lama 40 / 60');
   for (const g of ['upgrade_sudah', 'upgrade_urut', 'upgrade_harga', 'upgrade_tutup', 'tingkat_beda', 'saldo_kurang']) assert.ok(Object.prototype.hasOwnProperty.call(APP.PESAN_KERJA, g), 'pesan ' + g);
@@ -491,7 +491,7 @@ test('klien: bunyi cutscene naik tingkat dari BERKAS Set B (pilihan pemilik 5 De
     assert.ok(b.length > 4000 && b.length < 60000, n + ' kecil'); assert.ok(b[0] === 0xff && (b[1] & 0xe0) === 0xe0, n + ' = bingkai MP3 mentah (tanpa tag ID3 di kepala)');
   }
   assert.ok(total < 160000, 'total aset suara upgrade < 160 KB (' + total + ')');
-  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'assets', 'suara')).sort(), NAMA.slice().sort(), 'tidak ada berkas liar di assets/suara');
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'assets', 'suara')).filter((f) => !/^(ms|kl|ct)-/.test(f)).sort(), NAMA.slice().sort(), 'tidak ada berkas liar di assets/suara (ms-* = bunyi Mandi + Ruang santai, dijaga tests/mandi-santai.test.js; kl-* = bunyi Kloset, dijaga tests/kloset.test.js; ct-* = bunyi cuci tangan, dijaga tests/putaran2.test.js)');
   for (const d of ['deploy-produksi.txt', 'deploy-uji.txt']) {
     const f = path.join(ROOT, '..', d); if (!fs.existsSync(f)) continue; /* daftar deploy tidak ikut repo */
     const isi = fs.readFileSync(f, 'utf8').split('\n'); for (const n of NAMA) assert.ok(isi.includes('assets/suara/' + n), n + ' ada di ' + d);
