@@ -5532,7 +5532,7 @@ function tmnTabebuya(Z, x, z, s, benih, hex, hero) { /* pohon berbunga (pink / k
   tmnTabung(Z.b, x, z, [[0, 0, 0], [0.08 * s, H * 0.55, 0.05 * s], [0, H, 0]], [0.14 * s, 0.1 * s, 0.085 * s], 6, 0x6e5c4c);
   for (i = 0; i < 4; i++) { var a = ro + i * 1.571 + (r() - 0.5) * 0.4;
     tmnTabung(Z.b, x, z, [[0, H * 0.92, 0], [Math.cos(a) * 0.62 * s, H + 0.55 * s, Math.sin(a) * 0.62 * s], [Math.cos(a) * 1.05 * s, H + (0.9 + r() * 0.35) * s, Math.sin(a) * 1.05 * s]], [0.07 * s, 0.045 * s, 0.025 * s], 4, 0x6e5c4c); }
-  tmnTajukKipas(Z.h, x, H + 1.15 * s, z, 1.55 * s, benih, selB, 'pakis', 0.82);
+  tmnTajukKipas(Z.h, x, H + 1.15 * s, z, 1.55 * s, benih, selB, selB, 0.82); /* koreksi pemilik 17 Des 14:40: tajuk tabebuya bunga warna penuh, daun hijau nyampur dicabut */
   var c = kotaW(hex[0]); tmnDatar(Z.h, x + 0.2 * s, TMN_KLP_Y[(TMN_KLP_N++) % TMN_KLP_Y.length], z + 0.1 * s, 4.2 * s, 4.2 * s, 'kelopak', [c[0] * 1.5, c[1] * 1.5, c[2] * 1.5], ro);
   tmnSolid(x, z, 0.26);
 }
