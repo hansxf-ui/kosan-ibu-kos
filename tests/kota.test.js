@@ -240,7 +240,7 @@ test('Kota: tanaman — tidak ada lagi semak / pot "bola bersegi"; pagar teras m
   assert.equal(BLOK_KOTA.split("helai.name = 'kota-dalam-helai'").length - 1, 1, 'satu bahan helai');
   assert.match(fungsi('kotaBahanUmum'), /var helai = new THREE\.MeshLambertMaterial\(\{ map: teksturLukis\(256, 512, kotaLukisHelai\), vertexColors: true, side: THREE\.DoubleSide \}\)/, 'bahan helai Lambert dua sisi');
   assert.equal(BLOK_KOTA.split("new KotaGeo('helai')").length - 1, 1, 'satu ember helai per ruang (kotaBangunRuang)');
-  assert.match(fungsi('kotaBalkonDeret'), /kotaSemak\(B\.daun,/, 'pot balkon: semak halus di ember daun');
+  assert.match(fungsi('kotaBalkonDeret'), /tmnKipas\(B\.tanaman,/, 'pot balkon: kipas daun di ember tanaman (BANGUN16)');
   assert.match(fungsi('kotaSemak'), /kotaGugusDaun\(/, 'semak memakai gugus daun yang sama dengan semak bak pohon');
 });
 
@@ -509,12 +509,12 @@ function kotaBangunDiNode() { /* -> { luar: ember, ruang: { id: ember } } dibang
   })();
   return kotaGeoJanji;
 }
-const kotaDaftarEmber = (B) => Object.keys(B).filter((k) => B[k] && B[k].ni && !/^(daun|bayang|helai)$/.test(k)).map((k) => ({ nama: k, pos: B[k].pos, col: B[k].col, idx: B[k].idx, ni: B[k].ni }));
+const kotaDaftarEmber = (B) => Object.keys(B).filter((k) => B[k] && B[k].ni && !/^(daun|bayang|helai|tanaman)$/ /* BANGUN16: kartu daun dua sisi disengaja, sama daun/helai */.test(k)).map((k) => ({ nama: k, pos: B[k].pos, col: B[k].col, idx: B[k].idx, ni: B[k].ni }));
 const kotaRingkas = (h) => h.length + ' pasangan, mis. ' + JSON.stringify(h.slice(0, 4));
 
 test('anti-kedip ronde 2: geometri Kota luar — 0 pasangan SEBAHAN beda warna yang berimpit (< 5 mm) dan saling tumpang', async () => {
   const K = await kotaBangunDiNode();
-  assert.ok(K.stub.length <= 6 && K.stub.every((n) => !/^kota/i.test(n)), 'yang ditiru hanya global game di luar blok Kota: ' + K.stub.join(','));
+  assert.ok(K.stub.length <= 8 /* BANGUN16: + tmnKipas/tmnTajukKipas/teksturLukis/tmnBahan */ && K.stub.every((n) => !/^kota/i.test(n)), 'yang ditiru hanya global game di luar blok Kota: ' + K.stub.join(','));
   let tris = 0; kotaDaftarEmber(K.luar).forEach((g) => { tris += g.ni / 3; });
   assert.ok(tris > 250000 && tris < 445000, 'jumlah segitiga luar wajar: ' + tris);
   const h = kotaAuditSebahan(kotaDaftarEmber(K.luar), 0.005);
@@ -708,5 +708,5 @@ test('Masuk Kota bertahap: tahap kecil berurutan, hasil = pembangunan serentak, 
       assert.ok(Buffer.from(x[f].buffer, x[f].byteOffset, n * x[f].BYTES_PER_ELEMENT).equals(Buffer.from(y[f].buffer, y[f].byteOffset, n * y[f].BYTES_PER_ELEMENT)), 'isi ember ' + k + '.' + f + ' identik');
     }
   }
-  assert.ok(verteks > 500000, 'Kota terbangun penuh: ' + verteks + ' verteks');
+  assert.ok(verteks > 450000 /* BANGUN16: tajuk kipas daun jauh lebih ringan dari gugus bola */, 'Kota terbangun penuh: ' + verteks + ' verteks');
 });

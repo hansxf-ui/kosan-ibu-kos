@@ -5457,15 +5457,22 @@ function tmnRambat(Z, x, z, nx, nz, tinggi, benih) { /* vonis D (11 Des): rambat
   tmnGugus(Z.b, L, [x, y0 + tinggi * 0.5, z], tinggi * 0.75);
   var a0 = Z.h.nv; kotaGugusDaun(Z.h, F, [x - nx * 0.4, y0 + tinggi * 0.4, z - nz * 0.4], tinggi * 0.6, 1); tmnPutih(Z.h, a0);
 }
-function tmnPeneduh(Z, x, z, s, benih, hero) { /* tajuk lebar memayung (trembesi) */
-  var r = acak(benih), h = 2.7 * s, ro = r() * 6.283, L = [], i;
+function tmnTajukKipas(G, x, y, z, R, benih, sel, sel2, pipih) { /* BANGUN16: tajuk = kipas daun berlapis rapat (pola BANGUN13), bukan gugus bola. R = jari tajuk, y = tengah tajuk */
+  var r = acak(benih), ro = r() * 6.283, q = pipih || 1, k, b;
+  tmnKipas(G, x, y - R * 0.34 * q, z, 13, R * 1.04, R * 0.86, 0.34, sel, benih + 11, 0.62, 0.8);
+  tmnKipas(G, x, y + R * 0.05 * q, z, 11, R * 0.9, R * 0.8, 0.58, sel2 || sel, benih + 22, 0.52, 0.88);
+  for (k = 0; k < 8; k++) { b = ro + k / 8 * 6.283 + (r() - 0.5) * 0.3;
+    tmnKipas(G, x + Math.cos(b) * R * 0.46, y + R * 0.14 * q, z + Math.sin(b) * R * 0.46, 5, R * 0.82, R * 0.78, 0.2, sel2 || sel, benih + k * 3, 0.58, 0.86, b - 0.85);
+    tmnKipas(G, x + Math.cos(b) * R * 0.64, y - R * 0.3 * q, z + Math.sin(b) * R * 0.64, 5, R * 0.58, R * 0.68, -0.14, sel, benih + k * 7 + 600, 0.74, 0.94, b - 0.85); }
+  for (k = 0; k < 3; k++) { b = ro + 0.7 + k / 3 * 6.283;
+    tmnKipas(G, x + Math.cos(b) * R * 0.26, y + R * 0.42 * q, z + Math.sin(b) * R * 0.26, 4, R * 0.62, R * 0.54, 0.8, sel2 || sel, benih + 40 + k * 3, 0.42, 0.96, b - 0.85); }
+}
+function tmnPeneduh(Z, x, z, s, benih, hero) { /* tajuk lebar memayung (trembesi): cabang menyebar + kipas daun berlapis (BANGUN16, dulu gugus bola) */
+  var r = acak(benih), h = 2.7 * s, ro = r() * 6.283, i;
   tmnTabung(Z.b, x, z, [[0, 0, 0], [0.06 * s, h * 0.5, 0.04 * s], [-0.04 * s, h, 0]], [0.22 * s, 0.16 * s, 0.13 * s], 6, 0x6b5a4a);
-  for (i = 0; i < 3; i++) { var a = ro + i * 2.094; tmnTabung(Z.b, x, z, [[0, h * 0.9, 0], [Math.cos(a) * 1.3 * s, h + 0.75 * s, Math.sin(a) * 1.3 * s]], [0.09 * s, 0.04 * s], 4, 0x6b5a4a); }
-  L.push({ x: x + 0.15 * s, y: h + 1.35 * s, z: z - 0.1 * s, r: 1.6 * s, q: 0.6, detail: hero ? 2 : 1, warna: kotaW(TMN_HIJAU[1]), f: kotaFase(r) });
-  for (i = 0; i < 7; i++) { var b = ro + i * 0.8976 + (r() - 0.5) * 0.5, dd = (1.25 + r() * 0.75) * s; L.push({ x: x + Math.cos(b) * dd, y: h + (0.55 + r() * 0.75) * s, z: z + Math.sin(b) * dd, r: (0.7 + r() * 0.55) * s, q: 0.5 + r() * 0.25, detail: 1, warna: kotaW(TMN_HIJAU[[0, 2, 3, 4, 2, 5, 1][i]]), f: kotaFase(r) });
-    if (i % 2 === 0) tmnKipas(Z.h, x + Math.cos(b) * (dd + 0.55 * s), h + 0.75 * s, z + Math.sin(b) * (dd + 0.55 * s), 4, 0.95 * s, 0.8 * s, 0.05, 'bambu', benih + i, 0.5, 0.62, b - 0.9); }
-  L.push({ x: x - 0.5 * s, y: h + 2.25 * s, z: z + 0.3 * s, r: 0.85 * s, q: 0.55, detail: 1, warna: kotaW(TMN_HIJAU[3]), f: kotaFase(r) });
-  tmnGugus(Z.b, L, [x, h + 0.3 * s, z], 3.3 * s);
+  for (i = 0; i < 5; i++) { var a = ro + i * 1.257 + (r() - 0.5) * 0.4, d = (1.5 + r() * 0.7) * s;
+    tmnTabung(Z.b, x, z, [[-0.04 * s, h * 0.96, 0], [Math.cos(a) * d * 0.55, h + 0.55 * s, Math.sin(a) * d * 0.55], [Math.cos(a) * d, h + (0.85 + r() * 0.5) * s, Math.sin(a) * d]], [0.09 * s, 0.055 * s, 0.03 * s], 4, 0x6b5a4a); }
+  tmnTajukKipas(Z.h, x + 0.1 * s, h + 1.25 * s, z, 2.35 * s, benih, 'pakis', 'bambu', 0.62);
   tmnSolid(x, z, 0.3);
 }
 function tmnKamboja(Z, x, z, s, benih, kuning) { /* kamboja: cabang kandelabra abu + kipas daun + bunga */
@@ -5485,36 +5492,48 @@ function tmnKamboja(Z, x, z, s, benih, kuning) { /* kamboja: cabang kandelabra a
 function tmnPalem(Z, x, z, s, benih) { /* palem: batang melengkung bergelang + mahkota pelepah merunduk */
   var r = acak(benih), a = r() * 6.283, cx = Math.cos(a), cz = Math.sin(a), H = (3.6 + r() * 0.8) * s, tx = cx * 0.45 * s, tz = cz * 0.45 * s;
   tmnTabung(Z.b, x, z, [[0, 0, 0], [cx * 0.1 * s, H * 0.3, cz * 0.1 * s], [cx * 0.28 * s, H * 0.68, cz * 0.28 * s], [tx, H, tz]], [0.2 * s, 0.14 * s, 0.12 * s, 0.11 * s], 6, 0x9a8a72);
-  tmnGugus(Z.b, [{ x: x + tx, y: H + 0.05 * s, z: z + tz, r: 0.24 * s, q: 1.3, detail: 0, warna: kotaW(0x5c8a3a), f: kotaFase(r) }], [x, H, z], 1);
+  tmnKipas(Z.h, x + tx, H - 0.04 * s, z + tz, 7, 0.55 * s, 0.42 * s, 0.85, 'keladi', benih + 3, 0.3, 0.85); /* BANGUN16: pangkal pelepah daun, bukan bola */
   tmnKipas(Z.h, x + tx, H + 0.1 * s, z + tz, 9, 2.25 * s, 0.95 * s, 0.42, 'palem', benih + 1, 0.95);
   tmnKipas(Z.h, x + tx, H + 0.15 * s, z + tz, 5, 1.7 * s, 0.8 * s, 1.05, 'palem', benih + 2, 0.7, 1.08);
   tmnSolid(x, z, 0.26);
 }
-function tmnCemara(Z, x, z, s, benih) { /* cemara pensil ramping */
-  var r = acak(benih);
-  tmnTabung(Z.b, x, z, [[0, 0, 0], [0, 0.9 * s, 0]], [0.1 * s, 0.08 * s], 5, 0x5d4a3a);
-  tmnGugus(Z.b, [{ x: x, y: 2.0 * s, z: z, r: 0.62 * s, q: 2.5, detail: 1, warna: kotaW(0x2f6b3a), f: kotaFase(r) }, { x: x + 0.04 * s, y: 3.55 * s, z: z, r: 0.42 * s, q: 2.9, detail: 1, warna: kotaW(0x3a7d45), f: kotaFase(r) }], [x, 2.2 * s, z], 2.6 * s);
+function tmnCemara(Z, x, z, s, benih) { /* cemara pensil: batang terlihat + tingkat ranting jarum merunduk (BANGUN16, dulu 2 bola lonjong) */
+  var r = acak(benih), i, k;
+  tmnTabung(Z.b, x, z, [[0, 0, 0], [0, 4.55 * s, 0]], [0.11 * s, 0.045 * s], 5, 0x5d4a3a);
+  [[1.15, 0.66], [1.8, 0.58], [2.45, 0.49], [3.05, 0.4], [3.6, 0.3], [4.1, 0.2]].forEach(function (L, li) {
+    var nR = li < 4 ? 7 : 5, a0 = r() * 6.283;
+    for (k = 0; k < nR; k++) { var a = a0 + k / nR * 6.283 + (r() - 0.5) * 0.35, rr = L[1] * s * (0.92 + r() * 0.16);
+      tmnTabung(Z.b, x, z, [[0, (L[0] + 0.3) * s, 0], [Math.cos(a) * rr * 0.55, (L[0] + 0.14) * s, Math.sin(a) * rr * 0.55], [Math.cos(a) * rr, (L[0] - 0.08) * s, Math.sin(a) * rr]], [0.04 * s, 0.028 * s, 0.014 * s], 4, 0x5d4a3a);
+      tmnKipas(Z.h, x + Math.cos(a) * rr * 0.32, (L[0] + 0.26) * s, z + Math.sin(a) * rr * 0.32, 4, rr * 0.9, rr * 0.82, 0.26, 'bambu', benih + li * 17 + k * 3, 0.55, 0.78, a - 0.85);
+      tmnKipas(Z.h, x + Math.cos(a) * rr * 0.56, (L[0] + 0.1) * s, z + Math.sin(a) * rr * 0.56, 4, rr * 0.64, rr * 0.74, -0.1, 'pakis', benih + li * 23 + k * 5 + 500, 0.7, 0.88, a - 0.85); }
+    tmnKipas(Z.h, x, (L[0] + 0.32) * s, z, 7, L[1] * s * 0.95, L[1] * s * 0.8, 0.5, 'bambu', benih + 700 + li * 11, 0.6, 0.82);
+  });
+  tmnKipas(Z.h, x, 4.42 * s, z, 6, 0.42 * s, 0.3 * s, 1.05, 'bambu', benih + 99, 0.3, 0.92);
   tmnSolid(x, z, 0.3);
 }
-function tmnKetapang(Z, x, z, s, benih) { /* ketapang: batang lurus + tajuk datar bertingkat, sebagian daun memerah */
-  var r = acak(benih), L = [], T = [[2.35, 2.25, 3], [3.55, 1.75, 3], [4.65, 1.15, 1]], ro = r() * 6.283;
+function tmnKetapang(Z, x, z, s, benih) { /* ketapang: batang lurus + tajuk datar bertingkat kipas daun, sebagian memerah (BANGUN16, dulu cakram bola) */
+  var r = acak(benih), T = [[2.35, 2.25], [3.55, 1.75], [4.65, 1.15]], ro = r() * 6.283;
   tmnTabung(Z.b, x, z, [[0, 0, 0], [0.03 * s, 2.6 * s, 0], [0, 4.9 * s, 0]], [0.18 * s, 0.12 * s, 0.05 * s], 6, 0x7a6a58);
   T.forEach(function (t, ti) {
-    for (var i = 0; i < t[2]; i++) { var a = ro + ti * 1.1 + i * 2.094, d = t[2] > 1 ? t[1] * 0.5 * s : 0, merah = (ti * 3 + i) % 4 === 1;
-      L.push({ x: x + Math.cos(a) * d, y: t[0] * s + (r() - 0.5) * 0.12 * s, z: z + Math.sin(a) * d, r: t[1] * (t[2] > 1 ? 0.6 : 1) * s, q: 0.3, detail: 1, warna: kotaW(merah ? 0xb86a3a : TMN_HIJAU[(ti + i) % 3 + 1]), f: kotaFase(r) }); }
+    var R = t[1] * s, y = t[0] * s, i, a;
+    for (i = 0; i < 5; i++) { a = ro + ti * 1.1 + i * 1.257;
+      tmnTabung(Z.b, x, z, [[0, y - 0.34 * s, 0], [Math.cos(a) * R * 0.52, y - 0.12 * s, Math.sin(a) * R * 0.52], [Math.cos(a) * R * 0.88, y + 0.04 * s, Math.sin(a) * R * 0.88]], [0.055 * s, 0.038 * s, 0.02 * s], 4, 0x7a6a58); }
+    tmnKipas(Z.h, x, y - 0.16 * s, z, 13, R * 1.02, R * 0.72, 0.1, 'pakis', benih + ti * 31, 0.34, 0.8);
+    tmnKipas(Z.h, x, y + 0.1 * s, z, 11, R * 0.86, R * 0.66, 0.42, 'bambu', benih + ti * 37 + 9, 0.4, 0.9);
+    for (i = 0; i < 6; i++) { a = ro + ti * 0.7 + i * 1.047 + (r() - 0.5) * 0.3;
+      tmnKipas(Z.h, x + Math.cos(a) * R * 0.58, y + 0.02 * s, z + Math.sin(a) * R * 0.58, 4, R * 0.52, R * 0.5, 0.05, i % 3 === 1 ? 'rumputMerah' : 'pakis', benih + ti * 41 + i * 3, 0.5, 0.92, a - 0.85); }
   });
-  tmnGugus(Z.b, L, [x, 3 * s, z], 3 * s);
   tmnSolid(x, z, 0.28);
 }
 var TMN_KLP_Y = [0.066, 0.073, 0.08, 0.092, 0.099], TMN_KLP_N = 0; /* BANGUN5: jenjang tinggi hamparan kelopak (lewati 0,085 = atas batu pijak) */
-function tmnTabebuya(Z, x, z, s, benih, hex, hero) { /* pohon berbunga (pink / kuning / merah): tajuk ringan + kelopak gugur */
-  var r = acak(benih), ro = r() * 6.283, L = [], i, H = 2.3 * s;
+function tmnTabebuya(Z, x, z, s, benih, hex, hero) { /* pohon berbunga (pink / kuning / merah): tajuk kipas bunga + daun, kelopak gugur (BANGUN16, dulu gugus bola warna) */
+  var r = acak(benih), ro = r() * 6.283, i, H = 2.3 * s;
+  var selB = hex === TMN_PINK ? 'bunga0' : hex === TMN_KUNING ? 'bunga1' : 'bunga3';
   tmnTabung(Z.b, x, z, [[0, 0, 0], [0.08 * s, H * 0.55, 0.05 * s], [0, H, 0]], [0.14 * s, 0.1 * s, 0.085 * s], 6, 0x6e5c4c);
-  for (i = 0; i < 3; i++) { var a = ro + i * 2.094; tmnTabung(Z.b, x, z, [[0, H * 0.92, 0], [Math.cos(a) * 0.95 * s, H + 0.85 * s, Math.sin(a) * 0.95 * s]], [0.07 * s, 0.035 * s], 4, 0x6e5c4c); }
-  L.push({ x: x, y: H + 1.45 * s, z: z, r: 1.05 * s, q: 0.85, detail: hero ? 2 : 1, warna: kotaW(hex[0]), f: kotaFase(r) });
-  for (i = 0; i < 4; i++) { var b = ro + 0.5 + i * 1.571 + (r() - 0.5) * 0.5; L.push({ x: x + Math.cos(b) * 1.05 * s, y: H + (0.8 + r() * 0.5) * s, z: z + Math.sin(b) * 1.05 * s, r: (0.72 + r() * 0.25) * s, q: 0.8, detail: 1, warna: kotaW(hex[1 + i % (hex.length - 1)]), f: kotaFase(r) }); }
-  tmnGugus(Z.b, L, [x, H + 0.5 * s, z], 2.4 * s, 'mekar');
-  var c = kotaW(hex[0]); tmnDatar(Z.h, x + 0.2 * s, TMN_KLP_Y[(TMN_KLP_N++) % TMN_KLP_Y.length], z + 0.1 * s, /* BANGUN5 (cacat 1): tinggi berjenjang per pohon (dulu semua 0,075: hamparan pohon bersebelahan sebidang -> berkedip) */ 4.2 * s, 4.2 * s, 'kelopak', [c[0] * 1.5, c[1] * 1.5, c[2] * 1.5], ro);
+  for (i = 0; i < 4; i++) { var a = ro + i * 1.571 + (r() - 0.5) * 0.4;
+    tmnTabung(Z.b, x, z, [[0, H * 0.92, 0], [Math.cos(a) * 0.62 * s, H + 0.55 * s, Math.sin(a) * 0.62 * s], [Math.cos(a) * 1.05 * s, H + (0.9 + r() * 0.35) * s, Math.sin(a) * 1.05 * s]], [0.07 * s, 0.045 * s, 0.025 * s], 4, 0x6e5c4c); }
+  tmnTajukKipas(Z.h, x, H + 1.15 * s, z, 1.55 * s, benih, selB, 'pakis', 0.82);
+  var c = kotaW(hex[0]); tmnDatar(Z.h, x + 0.2 * s, TMN_KLP_Y[(TMN_KLP_N++) % TMN_KLP_Y.length], z + 0.1 * s, 4.2 * s, 4.2 * s, 'kelopak', [c[0] * 1.5, c[1] * 1.5, c[2] * 1.5], ro);
   tmnSolid(x, z, 0.26);
 }
 var TMN_PINK = [0xf29ac0, 0xf7b6d2, 0xe87fae, 0xfbd0e0], TMN_KUNING = [0xf5cf45, 0xf9de6e, 0xeab52a, 0xfbe68a], TMN_MERAH = [0xc8452c, 0xdb6a3a, 0xb23a2a, 0xe08a4a];
@@ -5542,7 +5561,7 @@ function tmnTanam(Z, q) { Z = tmnPetak(Z, q[1], q[2]); /* q = [jenis, x, z, skal
   var j = q[0], x = q[1], z = q[2], s = q[3] || 1, y = q[4] === undefined ? 0.06 : q[4], benih = Math.round(x * 211 + z * 733 + 9000), G = Z.h, a;
   if (y < 0.1) tmnTapak(j, x, z, 0.3 * s);
   TMN_RK = TMN_R;
-  if (j === 'semak') { a = G.nv; kotaSemak(G, x, y - 0.03, z, 0.42 * s, benih, { detail: TMN_R ? 0 : 1, sisi: 2, warna: TMN_SEMAK[Math.abs(benih) % 4] }); tmnUvSel(G, a, 'daun'); }
+  if (j === 'semak') { tmnKipas(G, x, y - 0.02, z, 8, 0.72 * s, 0.55 * s, 0.55, 'pakis', benih, 0.65, 0.9); tmnKipas(G, x, y + 0.04, z, 6, 0.55 * s, 0.48 * s, 0.9, 'keladi', benih + 7, 0.4, 0.98); } /* BANGUN16: semak kipas daun, bukan bola */
   else if (j === 'pakis') tmnKipas(G, x, y, z, 7, 0.78 * s, 0.36 * s, 0.62, 'pakis', benih, 0.75);
   else if (j === 'keladi') tmnKipas(G, x, y, z, 5, 0.85 * s, 0.6 * s, 0.95, 'keladi', benih, 0.35);
   else if (j === 'heli') tmnKipas(G, x, y, z, 4, 1.25 * s, 0.62 * s, 1.2, 'heli', benih, 0.15);
@@ -6857,9 +6876,9 @@ function buildWorld() {
   });
   /* 2 planter batu di luar dek sisi utara (box soil + bola leaf) */
   box(M.soil, 0.5, 0.35, 0.5, 9.0, 0.175, 3.0);
-  ball(M.leaf, 0.35, 9.0, 0.55, 3.0);
+  /* BANGUN16: bola daun planter gazebo dicabut, tanaman kipas di titik sama */
   box(M.soil, 0.5, 0.35, 0.5, 15.0, 0.175, 3.0);
-  ball(M.leaf, 0.35, 15.0, 0.55, 3.0);
+  /* BANGUN16: bola daun planter gazebo dicabut, tanaman kipas di titik sama */
 
   /* ---- PARKIRAN motor beratap (Fase 0, Task 3) — 10 slot, x 38..42,
      z 1..13, pusat (40, 7). Sisi BARAT TERBUKA (masuk dari lapangan,
@@ -7940,13 +7959,13 @@ function upgBangunSantai(X, pecah) {
   K.cat(hitam); [[-0.75, -0.06], [0.75, -0.06], [-0.75, -0.34], [0.75, -0.34]].forEach(function (p) { K.kotak(I.gelap, 0.03, 0.14, 0.03, rk + p[0], 0.07, zs + p[1], 0); }); /* kaki konsol */
   K.kotak(I.gelap, 0.012, 0.3, 0.012, rk, 0.34, zs - 0.404, 0); /* celah dua pintu konsol */
   K.cat(0xe9e2d2); K.tambah(I.gelap, new THREE.CylinderGeometry(0.07, 0.1, 0.24, 14), rk - 0.55, 0.672, zs - 0.2, 0, 0, 0); /* vas di konsol */
-  K.cat(0x4f7a52); K.tambah(I.gelap, new THREE.SphereGeometry(0.13, 12, 10), rk - 0.55, 0.9, zs - 0.2, 0, 0, 0, 1, 1.3, 1);
+  for (var dv = 0; dv < 9; dv++) { var av = dv / 9 * 6.283; K.cat(dv % 2 ? 0x5d8a5c : 0x4f7a52); K.tambah(I.gelap, new THREE.ConeGeometry(0.035, 0.34, 5), rk - 0.55 + Math.cos(av) * 0.07, 0.92, zs - 0.2 + Math.sin(av) * 0.07, Math.sin(av) * 0.55, 0, -Math.cos(av) * 0.55, 1, 1, 0.45); } /* BANGUN16: daun memancar, bukan bola */
   K.cat(0x2f3d4b); K.kotak(I.gelap, 0.32, 0.04, 0.22, rk + 0.4, 0.572, zs - 0.2, 0); K.cat(0xe8dcc8); K.kotak(I.gelap, 0.28, 0.035, 0.2, rk + 0.4, 0.61, zs - 0.2, 0.2);
   K.cat(null);
   K.kotak(T2.kayu, 1.5, 0.035, 0.22, rk - 0.1, 1.35, zs - 0.11, 0); K.kotak(T2.kayu, 1.1, 0.035, 0.22, rk + 0.1, 1.85, zs - 0.11, 0); /* rak melayang (menempel dinding selatan) */
   [[-0.7, 0x46586a, 0.26], [-0.64, 0xc27c5c, 0.22], [-0.58, 0xe8dcc8, 0.28], [-0.52, 0x8f9c80, 0.24], [-0.46, 0x2f3d4b, 0.2]].forEach(function (b) { K.cat(b[1]); K.kotak(I.gelap, 0.05, b[2], 0.16, rk + b[0], 1.3675 + b[2] / 2, zs - 0.11, 0); });
   K.cat(0xf2efe8); K.tambah(I.gelap, new THREE.CylinderGeometry(0.05, 0.075, 0.22, 14), rk + 0.45, 1.4775, zs - 0.11, 0, 0, 0);
-  K.cat(0x4f7a52); K.tambah(I.gelap, new THREE.SphereGeometry(0.11, 12, 10), rk + 0.45, 1.67, zs - 0.11, 0, 0, 0, 1, 1.25, 1);
+  for (var dw = 0; dw < 8; dw++) { var aw = dw / 8 * 6.283; K.cat(dw % 2 ? 0x5d8a5c : 0x4f7a52); K.tambah(I.gelap, new THREE.ConeGeometry(0.03, 0.28, 5), rk + 0.45 + Math.cos(aw) * 0.06, 1.68, zs - 0.11 + Math.sin(aw) * 0.06, Math.sin(aw) * 0.55, 0, -Math.cos(aw) * 0.55, 1, 1, 0.45); } /* BANGUN16 */
   K.cat(0xc9a227); K.tambah(I.gelap, new THREE.SphereGeometry(0.06, 12, 10), rk - 0.2, 1.925, zs - 0.11, 0, 0, 0);
   K.cat(0x2f3d4b); K.kotak(I.gelap, 0.3, 0.04, 0.16, rk + 0.3, 1.8875, zs - 0.11, 0); K.cat(0xe8dcc8); K.kotak(I.gelap, 0.26, 0.035, 0.15, rk + 0.3, 1.925, zs - 0.11, 0.2);
   /* lampu lantai lengkung di pojok barat daya: kaki cakram -> tiang -> sendi -> lengan miring -> tangkai -> soket -> kap (semua ketemu di titik yang sama) */
@@ -7965,7 +7984,7 @@ function upgBangunSantai(X, pecah) {
   K.cat(0xe9e2d2); K.tambah(I.gelap, new THREE.CylinderGeometry(0.15, 0.11, 0.34, 16), px, 0.17, pz, 0, 0, 0);
   K.cat(0x3a2a1d); K.tambah(I.gelap, new THREE.CylinderGeometry(0.135, 0.135, 0.01, 16), px, 0.338, pz, 0, 0, 0);
   K.cat(0x5a4632); K.tambah(I.gelap, new THREE.CylinderGeometry(0.014, 0.02, 0.6, 6), px, 0.64, pz, 0, 0, 0);
-  [[0, 1.12, 0, 0.2, 0x4f7a52], [-0.11, 0.98, 0.05, 0.16, 0x5d8a5c], [0.1, 0.95, -0.04, 0.15, 0x456e4a], [0.02, 0.86, 0.11, 0.13, 0x5d8a5c]].forEach(function (d) { K.cat(d[4]); K.tambah(I.gelap, new THREE.SphereGeometry(d[3], 12, 9), px + d[0], d[1], pz + d[2], 0, 0, 0, 1, 1.15, 1); });
+  for (var dp = 0; dp < 14; dp++) { var ap = dp / 14 * 6.283, lp = 0.5 + (dp % 3) * 0.14; K.cat([0x4f7a52, 0x5d8a5c, 0x456e4a][dp % 3]); K.tambah(I.gelap, new THREE.ConeGeometry(0.045, lp, 5), px + Math.cos(ap) * 0.13, 0.82 + lp * 0.32, pz + Math.sin(ap) * 0.13, Math.sin(ap) * 0.62, 0, -Math.cos(ap) * 0.62, 1, 1, 0.42); } /* BANGUN16: daun pot memancar, bukan 4 bola */
   G.selesai();
   UPG.titik.duduk = { x: x0 + 1.45, z: sz + 1.25, rot: 0 }; /* titik di depan sofa (untuk duduk nanti) */
   return { sisi: -1, tetap: tetap, luar: luar, dalam: dalam, plafon: plaf, cang: cang, gugus: gugus, kusen: kusen,
@@ -27792,6 +27811,7 @@ function kotaBahan() {
     nyala: new THREE.MeshBasicMaterial({ vertexColors: true, name: 'kota-nyala' }),
     teks: new THREE.MeshBasicMaterial({ map: KOTA_ATLAS.tex, vertexColors: true, name: 'kota-teks' }),
     air: (function () { var m = new THREE.MeshBasicMaterial({ map: air, vertexColors: true }); m.onBeforeCompile = kotaSuntikAir; m.customProgramCacheKey = kotaKunciSuntik('air'); m.name = 'kota-air'; return m; })(),
+    tanaman: (function () { var m = lambert({ map: tmnBahan().map, vertexColors: true, alphaTest: 0.45 }, 'tanaman'); m.onBeforeCompile = kotaSuntikMalamDaun; m.customProgramCacheKey = kotaKunciSuntik('malam-daun'); return m; })(), /* BANGUN16 */
     bayang: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, name: 'kota-bayang' })
   };
   kotaUrutBahan(KB);
@@ -27816,7 +27836,7 @@ var KC = { /* palet bahan (hex sRGB) */
 };
 function kotaEmber() { /* ember geometri baru (satu set per kelompok mesh) */
   var B = {};
-  ['batu', 'halus', 'kilap', 'kaca', 'etalase', 'nyala', 'teks', 'air', 'bayang', 'lantai', 'daun'].forEach(function (k) { B[k] = new KotaGeo(k); });
+  ['batu', 'halus', 'kilap', 'kaca', 'etalase', 'nyala', 'teks', 'air', 'bayang', 'lantai', 'daun', 'tanaman'].forEach(function (k) { B[k] = new KotaGeo(k); }); /* BANGUN16: tanaman = kartu daun atlas taman */
   B.batu.petak = 2.4; B.halus.petak = 1.0; B.lantai.petak = 4.8; B.batu.aoTanah = true; B.halus.aoTanah = true;
   return B;
 }
@@ -28365,7 +28385,7 @@ function kotaBalkonDeret(B, F, s0, s1, y0, y1, o) { /* hunian: pintu kaca geser 
       if (o.selang && (k + j) % 2) continue;
       var a = s0 + k * b + 0.25, c = s0 + (k + 1) * b - 0.25;
       kotaBalkon(B, F, a, c, y, o.dalam || 1.3, { pelat: o.pelat || KC.putih, kaca: o.pagarKaca !== false });
-      if (j < 7 && r() < 0.3) { var p = kotaBidangTitik(F, a + 0.4, 0.5); B.halus.silinder(p[0], y, p[1], 0.18, 0.14, 0.35, 6, kotaW(0xb8644a), true); kotaSemak(B.daun, p[0], y + 0.33, p[1], 0.3, Math.round(p[0] * 7 + p[1] * 13 + y * 3) + 57, { detail: 1, sisi: 0, q: 0.9, lantaiY: y + 0.34 }); }
+      if (j < 7 && r() < 0.3) { var p = kotaBidangTitik(F, a + 0.4, 0.5); B.halus.silinder(p[0], y, p[1], 0.18, 0.14, 0.35, 6, kotaW(0xb8644a), true); tmnKipas(B.tanaman, p[0], y + 0.3, p[1], 7, 0.5, 0.42, 0.7, 'pakis', Math.round(p[0] * 7 + p[1] * 13 + y * 3) + 57, 0.5, 0.95); /* BANGUN16 */ }
     }
   }
 }
@@ -28444,13 +28464,11 @@ function kotaPerlengkapanAtap(B, poli, y, o) { /* unit AC, ruang lift, tangki, a
   if (o.antena) { var cx = (x0 + x1) / 2 + (o.antena.dx || 0), cz = (z0 + z1) / 2 + (o.antena.dz || 0), h = o.antena.tinggi || 10; B.kilap.silinder(cx, y, cz, 0.2, 0.05, h, 8, kotaW(KC.krom), false); B.nyala.kotak(cx, y + h + 0.1, cz, 0.13, 0.13, 0.13, 0, kotaW(0xff3b30), KM_SEMUA); }
   if (o.taman) for (var t = 0; t < o.taman; t++) for (var c4 = 0; c4 < 20; c4++) { var px = x0 + r() * (x1 - x0), pz = z0 + r() * (z1 - z0); if (di(px, pz)) { kotaPohonKecil(B, px, y, pz, 0.8 + r() * 0.5); break; } }
 }
-function kotaPohonKecil(B, x, y, z, s) { /* pohon pot di teras atap */
+function kotaPohonKecil(B, x, y, z, s) { /* pohon pot di teras atap: kipas daun berlapis (BANGUN16, dulu 3 bola) */
   B.halus.kotak(x, y + 0.35 * s, z, 0.55 * s, 0.35 * s, 0.55 * s, 0, kotaW(0x8a8f94), KM_SEMUA);
   B.halus.silinder(x, y + 0.7 * s, z, 0.07 * s, 0.05 * s, 1.0 * s, 6, kotaW(0x5a4030), false);
-  var r = acak(Math.round(x * 7 + z * 13) + 31), hijau = [kotaW(0x3f7f3f), kotaW(0x5a9a4c), kotaW(0x4c8c45)], G = [];
-  G.push({ x: x, y: y + 2.0 * s, z: z, r: 0.62 * s, q: 0.86, detail: y > 30 ? 1 : 2, warna: hijau[0], f: [r() * 6, r() * 6, r() * 6, r() * 6, r() * 6] });
-  for (var k = 0; k < 2; k++) { var a = k * 3.1416 + r() * 0.8; G.push({ x: x + Math.cos(a) * 0.42 * s, y: y + (1.85 + r() * 0.4) * s, z: z + Math.sin(a) * 0.42 * s, r: (0.42 + r() * 0.1) * s, q: 0.84, detail: 1, warna: hijau[1 + k % 2], f: [r() * 6, r() * 6, r() * 6, r() * 6, r() * 6] }); }
-  kotaGugusDaun(B.daun, G, [x, y + 2.0 * s, z], 0.9 * s, 2);
+  var benih = Math.round(x * 7 + z * 13) + 31;
+  tmnTajukKipas(B.tanaman, x, y + 2.0 * s, z, 0.85 * s, benih, 'pakis', 'bambu', 0.9);
 }
 /* ---- mahkota menara ---- */
 function kotaMahkotaLentera(B, x, z, y, r, h, o) { /* lentera segi delapan kaca menyala + kubah emas + puncak runcing */
@@ -28553,7 +28571,7 @@ var KOTA_ISI = {
   permata: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, n = Math.max(2, Math.round(L / 0.9)); for (var i = 0; i < n; i++) { var s = s0 + L * (i + 0.5) / n, h = 0.5 + (i % 3) * 0.18; B.halus.fk(F, s - 0.18, s + 0.18, y, y + h, w + 0.3, w + 0.66, kotaW(0x1c1f3a), KM_PZ | KM_PY | KM_PX | KM_NX); B.halus.fgeo(F, new THREE.CylinderGeometry(0.03, 0.09, 0.24, 10), s, y + h + 0.12, w + 0.48, 0, 0, 0, 1, 1, 1, kotaW(0x24284a)); B.nyala.fgeo(F, new THREE.TorusGeometry(0.07, 0.014, 3, 10), s, y + h + 0.3, w + 0.48, 0, 0, 0, 1, 1, 1, kotaW(i % 2 ? 0xfff0b8 : 0xe8f4ff)); B.nyala.fgeo(F, new THREE.OctahedronGeometry(0.035), s, y + h + 0.38, w + 0.48, 0, 0, 0, 1, 1, 1, kotaW(0xffffff)); } }; },
   tekno: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, n = Math.max(1, Math.round(L / 2.2)); for (var i = 0; i < n; i++) { var s = s0 + L * (i + 0.5) / n; B.halus.fk(F, s - 0.8, s + 0.8, y, y + 0.5, w + 0.5, w + 1.3, kotaW(0xe9e6e0), KM_PZ | KM_PY | KM_PX | KM_NX); for (var k = -1; k <= 1; k++) { B.kilap.fk(F, s + k * 0.5 - 0.09, s + k * 0.5 + 0.09, y + 0.5, y + 0.52, w + 0.75, w + 1.05, kotaW(0x2a2c30), KM_PY | KM_PZ); B.nyala.fk(F, s + k * 0.5 - 0.08, s + k * 0.5 + 0.08, y + 0.52, y + 0.525, w + 0.77, w + 1.03, kotaW(k ? 0x7fc4ff : 0xffa8d8), KM_PY); } } }; },
   kue: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, n = Math.max(2, Math.round(L / 0.7)), warna = [0xf6d2dc, 0x7a4a2a, 0xfff4e0, 0xe8b04a, 0x9fd6b0]; B.kilap.fk(F, s0 + 0.1, s1 - 0.1, y + 0.55, y + 0.58, w + 0.25, w + 0.85, kotaW(KC.kuningan), KM_PY | KM_PZ); for (var i = 0; i < n; i++) { var s = s0 + L * (i + 0.5) / n; B.halus.silinder(kotaBidangTitik(F, s, w + 0.5)[0], y + 0.58, kotaBidangTitik(F, s, w + 0.5)[1], 0.16, 0.16, 0.14 + (i % 2) * 0.06, 9, kotaW(warna[i % 5]), true); B.halus.silinder(kotaBidangTitik(F, s, w + 0.55)[0], y, kotaBidangTitik(F, s, w + 0.55)[1], 0.15, 0.15, 0.25 + (i % 2) * 0.1, 9, kotaW(warna[(i + 2) % 5]), true); } }; },
-  bunga: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, n = Math.max(2, Math.round(L / 1.2)), warna = [0xe84a6f, 0xf6c344, 0xffffff, 0xb36bd6, 0xff8c42]; for (var i = 0; i < n; i++) { var s = s0 + L * (i + 0.5) / n, p = kotaBidangTitik(F, s, w + 0.5 + (i % 2) * 0.3); B.halus.silinder(p[0], y, p[1], 0.19, 0.14, 0.3, 10, kotaW(0x8a5a3a), true); kotaSemak(B.daun, p[0], y + 0.27, p[1], 0.25, Math.round(p[0] * 7 + p[1] * 13) + 73, { detail: 1, sisi: 0, q: 0.9, lantaiY: y + 0.3, warna: [i % 2 ? 0x4f8a45 : 0x3d7a3c] }); B.halus.geo(new THREE.SphereGeometry(0.085, 7, 4), kotaMatriks(p[0] + 0.07, y + 0.71, p[1] - 0.02, 0, 0, 0, 1, 0.85, 1), kotaW(warna[i % 5])); } }; },
+  bunga: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, n = Math.max(2, Math.round(L / 1.2)), warna = [0xe84a6f, 0xf6c344, 0xffffff, 0xb36bd6, 0xff8c42]; for (var i = 0; i < n; i++) { var s = s0 + L * (i + 0.5) / n, p = kotaBidangTitik(F, s, w + 0.5 + (i % 2) * 0.3); B.halus.silinder(p[0], y, p[1], 0.19, 0.14, 0.3, 10, kotaW(0x8a5a3a), true); tmnKipas(B.tanaman, p[0], y + 0.24, p[1], 6, 0.44, 0.38, 0.75, i % 2 ? 'keladi' : 'pakis', Math.round(p[0] * 7 + p[1] * 13) + 73, 0.45, 0.95); /* BANGUN16 */ B.halus.geo(new THREE.SphereGeometry(0.085, 7, 4), kotaMatriks(p[0] + 0.07, y + 0.71, p[1] - 0.02, 0, 0, 0, 1, 0.85, 1), kotaW(warna[i % 5])); } }; },
   buku: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0, warna = [0xc0392b, 0x2e6b9e, 0xe8b04a, 0x3f7f3f, 0x5a3a26, 0xf3efe8]; for (var r = 0; r < 3; r++) { B.halus.fk(F, s0 + 0.1, s1 - 0.1, y + r * 0.62, y + r * 0.62 + 0.04, w + 0.05, w + 0.4, kotaW(KC.kayuGelap), KM_PY | KM_PZ); for (var x = s0 + 0.15; x < s1 - 0.2; x += 0.11 + ((x * 31) % 3) * 0.01) B.halus.fk(F, x, x + 0.09, y + r * 0.62 + 0.04, y + r * 0.62 + 0.3 + ((x * 17) % 5) * 0.03, w + 0.08, w + 0.34, kotaW(warna[Math.floor(x * 13) % 6]), KM_PZ | KM_PY); } }; },
   kopi: function () { return function (B, F, s0, s1, y, w) { var L = s1 - s0; B.halus.fk(F, s0 + 0.2, s1 - 0.2, y, y + 0.7, w + 0.3, w + 0.9, kotaW(KC.kayuGelap), KM_PZ | KM_PY); B.kilap.fk(F, s0 + 0.15, s1 - 0.15, y + 0.7, y + 0.74, w + 0.25, w + 0.95, kotaW(KC.marmer), KM_PY | KM_PZ); var p = kotaBidangTitik(F, s0 + L * 0.3, w + 0.6); B.kilap.kotak(p[0], y + 0.95, p[1], 0.22, 0.22, 0.18, F.rot, kotaW(KC.krom), KM_SEMUA); for (var i = 0; i < 4; i++) { var q = kotaBidangTitik(F, s0 + L * (0.55 + i * 0.1), w + 0.6); B.halus.silinder(q[0], y + 0.74, q[1], 0.05, 0.06, 0.12, 8, kotaW(0xf3efe8), true); } }; }
 };
@@ -29699,19 +29717,20 @@ function kotaPohon(B, p) { /* bak tanam granit berlis kuningan (bibir duduk) + m
   B.batu.cincin(p.x, tinggiBak, p.z, p.r - 0.36, p.r + 0.02, 32, cTepi);
   B.batu.silinder(p.x, tinggiBak - 0.04, p.z, p.r + 0.02, p.r + 0.02, 0.06, 32, cTepi, false);
   B.halus.cincin(p.x, tinggiBak - 0.03, p.z, 0, p.r - 0.36, 24, kotaW(0x3b2e22)); /* mulsa rata bibir (tanpa celah dinding dalam) */
-  /* semak penutup tanah: gugus rendah melingkar (bukan bongkah bersegi) */
-  var semak = [], nS = besar ? 5 : 3, hijauS = [kotaW(0x4f8a45), kotaW(0x6aa055), kotaW(0x3d7a3c)];
+  /* semak penutup tanah: rumpun kipas daun melingkar (BANGUN16, dulu gugus bola) */
+  var nS = besar ? 5 : 3, benihS = Math.round(p.x * 7 + p.z * 13) + 99;
   for (var g = 0; g < nS; g++) {
     var a = g / nS * Math.PI * 2 + r() * 0.5, d = (p.r - 0.36) * (0.5 + r() * 0.1), rs = (besar ? 0.5 : (sedang ? 0.42 : 0.34)) + r() * 0.08;
-    semak.push({ x: p.x + Math.cos(a) * d, y: tinggiBak + rs * 0.28, z: p.z + Math.sin(a) * d, r: rs, q: 0.72, detail: 2, warna: hijauS[g % 3], f: fase() });
+    fase(); tmnKipas(B.tanaman, p.x + Math.cos(a) * d, tinggiBak - 0.02, p.z + Math.sin(a) * d, 7, rs * 1.5, rs * 1.1, 0.62, g % 2 ? 'keladi' : 'pakis', benihS + g * 7, 0.6, 0.9); /* fase(): urutan acak tajuk sama seperti sebelum BANGUN16 */
   }
-  if (p.rendah) { /* taman bunga: gugus bunga selang-seling di antara semak + topiari dua tingkat di tengah (puncak 2,25 m) */
-    var bunga = [kotaW(0xe86a92), kotaW(0xf4f1e8), kotaW(0xf2c94c)];
-    for (var gb = 0; gb < 10; gb++) { var ab = gb / 10 * Math.PI * 2 + 0.31, db = (p.r - 0.36) * (0.8 + (gb % 2) * 0.1); semak.push({ x: p.x + Math.cos(ab) * db, y: tinggiBak + 0.1, z: p.z + Math.sin(ab) * db, r: 0.26 + (gb % 3) * 0.03, q: 0.7, detail: 2, warna: bunga[gb % 3], f: fase() }); }
-    semak.push({ x: p.x, y: tinggiBak + 0.72, z: p.z, r: 0.78, q: 0.92, detail: 3, warna: kotaW(0x3d7d3a), f: fase() });
-    semak.push({ x: p.x, y: tinggiBak + 1.42, z: p.z, r: 0.5, q: 0.95, detail: 2, warna: kotaW(0x4a8f3f), f: fase() });
+  if (p.rendah) { /* taman bunga: rumpun bunga selang-seling + pohon kecil dua tingkat kipas di tengah (puncak 2,25 m) */
+    var selBunga = ['bunga0', 'bunga2', 'bunga1'];
+    for (var gb = 0; gb < 10; gb++) { var ab = gb / 10 * Math.PI * 2 + 0.31, db = (p.r - 0.36) * (0.8 + (gb % 2) * 0.1);
+      fase(); tmnKipas(B.tanaman, p.x + Math.cos(ab) * db, tinggiBak - 0.02, p.z + Math.sin(ab) * db, 4, 0.52, 0.44, 0.95, selBunga[gb % 3], benihS + gb * 3, 0.1, 1.0); }
+    B.halus.silinder(p.x, tinggiBak, p.z, 0.07, 0.05, 1.15, 6, kotaW(0x5a4030), false);
+    fase(); fase(); tmnTajukKipas(B.tanaman, p.x, tinggiBak + 0.78, p.z, 0.82, benihS + 500, 'pakis', 'bambu', 0.95);
+    tmnTajukKipas(B.tanaman, p.x, tinggiBak + 1.48, p.z, 0.54, benihS + 700, 'bambu', 'pakis', 0.95);
   }
-  kotaGugusDaun(B.daun, semak, [p.x, tinggiBak - 0.4, p.z], p.r, 1, tinggiBak - 0.03);
   if (p.rendah) { B.nyala.cincin(p.x, tinggiBak - 0.015, p.z, 0.95, 1.05, 16, kotaW(0xfff0c8)); return; } /* tanpa batang + tajuk; lampu sorot melingkari topiari */
   /* ukuran tajuk: sisi bawah tajuk > 4,3 m (kamera orbit bawaan lewat di bawahnya) */
   var Rc = besar ? 3.3 : (sedang ? 2.5 : 2.1), yc = besar ? 6.7 : (sedang ? 6.1 : 5.7), rt = besar ? 0.3 : (sedang ? 0.21 : 0.18);
@@ -29740,7 +29759,7 @@ function kotaPohon(B, p) { /* bak tanam granit berlis kuningan (bibir duduk) + m
     var be = aK + e / nK * Math.PI * 2 + (r() - 0.5) * 0.5, de = Rc * (0.78 + r() * 0.1);
     tajuk.push({ x: fx + Math.cos(be) * de, y: yc - Rc * (0.16 + r() * 0.1), z: fz + Math.sin(be) * de, r: Rc * (0.27 + r() * 0.06), q: 0.9, detail: 2, warna: hijau[(e * 2 + 3) % 6], f: fase() });
   }
-  kotaGugusDaun(B.daun, tajuk, [fx, yc - Rc * 0.1, fz], Rc * 1.05, besar ? 4 : 3);
+  tmnTajukKipas(B.tanaman, fx, yc, fz, Rc * 1.02, Math.round(p.x * 7 + p.z * 13) + 99, 'pakis', 'bambu', 0.88); /* BANGUN16: tajuk kipas daun, bukan gugus bola; registri tajuk di bawah tetap untuk cek kanopi/papan */
   tajuk.forEach(function (g2) { KOTA_TAJUK.push({ x: g2.x, y: g2.y, z: g2.z, r: g2.r, q: g2.q, px: p.x, pz: p.z }); });
   B.bayang.geo(new THREE.IcosahedronGeometry(Rc * 1.0, 0), kotaMatriks(fx, yc + Rc * 0.05, fz, 0, 0, 0, 1, 0.72, 1), [1, 1, 1]);
   B.bayang.kotak(p.x, (y0 + yF) / 2, p.z, rt * 0.8, (yF - y0) / 2, rt * 0.8, 0, [1, 1, 1], KM_SEMUA);
@@ -29931,7 +29950,7 @@ function kotaPerabotTahap(B) { /* -> daftar fungsi (urutan = urutan tulis ke emb
   KOTA_POT.slice(awal, awal + 24).forEach(function (p, j) { var i = awal + j; /* bak granit terang berlis kuningan + semak halus */
     B.batu.kotakMM(p.x - 0.42, p.x + 0.42, 0, 0.5, p.z - 0.42, p.z + 0.42, kotaW(0xd9d6cf), KM_PX | KM_NX | KM_PZ | KM_NZ);
     B.kilap.kotakMM(p.x - 0.45, p.x + 0.45, 0.5, 0.54, p.z - 0.45, p.z + 0.45, kotaW(KC.kuningan), KM_SEMUA | KM_NZ);
-    kotaSemak(B.daun, p.x, 0.5, p.z, 0.44, 900 + i, { detail: 1, sisi: 2 });
+    tmnKipas(B.tanaman, p.x, 0.42, p.z, 8, 0.75, 0.58, 0.55, 'pakis', 900 + i, 0.65, 0.9); tmnKipas(B.tanaman, p.x, 0.5, p.z, 6, 0.56, 0.5, 0.9, 'keladi', 907 + i, 0.4, 0.98); /* BANGUN16 */
   });
   }); })(pi);
   L.push(function () {
@@ -30465,7 +30484,8 @@ function kotaBahanUmum() { /* batu/halus/kilap interior: tanpa sisipan genangan 
   var lam = function (map, n) { var m = new THREE.MeshLambertMaterial({ map: map, vertexColors: true }); m.name = 'kota-dalam-' + n; return m; };
   var kilap = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xa0a0a0, shininess: 70 }); kilap.name = 'kota-dalam-kilap';
   var helai = new THREE.MeshLambertMaterial({ map: teksturLukis(256, 512, kotaLukisHelai), vertexColors: true, side: THREE.DoubleSide }); helai.name = 'kota-dalam-helai'; /* daun + kelopak tanaman hias (satu lapis, dua sisi) */
-  KD.umum = { batu: lam(KB.batu.map, 'batu'), halus: lam(KB.halus.map, 'halus'), kilap: kilap, helai: helai };
+  var tanamanU = new THREE.MeshLambertMaterial({ map: tmnBahan().map, vertexColors: true, alphaTest: 0.45 }); tanamanU.name = 'kota-dalam-tanaman';
+  KD.umum = { batu: lam(KB.batu.map, 'batu'), halus: lam(KB.halus.map, 'halus'), kilap: kilap, helai: helai, tanaman: tanamanU };
   return KD.umum;
 }
 function kotaBahanRuang(id) {
@@ -30474,7 +30494,7 @@ function kotaBahanRuang(id) {
   var lantai = new THREE.MeshPhongMaterial({ map: teksturLukis(512, 512, kotaLukisLantaiDalam(id), [1, 1]), vertexColors: true, specular: id === 'arkade' ? 0x000000 : 0x3a3a3a, shininess: id === 'arkade' ? 4 : 46 });
   lantai.name = 'kota-dalam-lantai-' + id;
   var dinding = new THREE.MeshLambertMaterial({ map: teksturLukis(512, 512, kotaLukisDinding(id), [1, 1]), vertexColors: true }); dinding.name = 'kota-dalam-dinding-' + id;
-  KD[id] = { batu: U.batu, halus: U.halus, kilap: U.kilap, helai: U.helai, lantai: lantai, dinding: dinding,
+  KD[id] = { batu: U.batu, halus: U.halus, kilap: U.kilap, helai: U.helai, tanaman: U.tanaman, lantai: lantai, dinding: dinding,
     kaca: KB.kaca, etalase: KB.etalase, nyala: KB.nyala, teks: KB.teks, bayang: KB.bayang, air: KB.air };
   return KD[id];
 }
@@ -30482,8 +30502,9 @@ function kotaBahanLuar() { /* pemandangan di balik etalase: warna dikalikan tera
   if (KD.luar) return KD.luar;
   kotaBahan();
   var lam = function (map, n) { var m = new THREE.MeshLambertMaterial({ map: map || null, vertexColors: true }); m.name = 'kota-luar-' + n; return m; };
+  var tanamanL = new THREE.MeshLambertMaterial({ map: tmnBahan().map, vertexColors: true, alphaTest: 0.45 }); tanamanL.name = 'kota-luar-tanaman';
   KD.luar = { batu: lam(KB.batu.map, 'batu'), halus: lam(KB.halus.map, 'halus'), lantai: lam(KB.lantai.map, 'lantai'), kilap: lam(null, 'kilap'),
-    daun: lam(KB.daun.map, 'daun'), kaca: KB.kaca, etalase: KB.etalase, nyala: KB.nyala, teks: KB.teks, bayang: KB.bayang, air: KB.air };
+    daun: lam(KB.daun.map, 'daun'), tanaman: tanamanL, kaca: KB.kaca, etalase: KB.etalase, nyala: KB.nyala, teks: KB.teks, bayang: KB.bayang, air: KB.air };
   return KD.luar;
 }
 function kotaPasangEmberBahan(B, scn, bahan, awalan) {
