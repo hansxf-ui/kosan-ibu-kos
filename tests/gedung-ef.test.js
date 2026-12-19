@@ -142,7 +142,7 @@ test('E&F: pagar barat dipecah (celah z 8..12) + gerbang barat dekat jemuran = b
   assert.doesNotMatch(HTML, /KOMPLEK TETANGGA/, 'papan nama gerbang barat dicabut');
   assert.doesNotMatch(HTML, /papanBarat/, 'mesh papan gerbang barat dicabut');
   assert.match(HTML, /gapuraBusur\(\{ K: Kg, Kk: Kkg, x: -20, z: 10, sumbu: 'z', ri: 1\.85, ro: 2\.3, yk: 2\.5, tebal: 0\.5, mat: bahanGedung\(\)\.batu, hex: 0xffffff, namaA: '', namaB: '', solid: false \}\);/, 'busur lengkung tanpa nama di gerbang dekat jemuran');
-  assert.match(HTML, /var GAPURA_NAMA = \{ lotus: 'The Lotus Court', kos: 'Kosan Ibu Kos' \};/);
+  assert.match(HTML, /var GAPURA_NAMA = \{ lotus: 'The Lotus Court', kos: 'Kosan Netizen' \};/);
   assert.ok(2 * 1.85 <= 4 && 2 * 1.85 >= 3, 'bukaan busur 3,7 m muat di celah pagar 4 m (z 8..12) dan cukup lebar');
   /* kaki busur (solid: false) berdiri di ujung pagar padat: jalur yang bisa dilalui (pusat avatar z 8,4..11,6) seluruhnya di dalam bukaan busur (z 8,15..11,85) */
   assert.ok(F.PLAZA_SOLIDS.some((s) => s.minX === -20.15 && s.maxX === -19.85 && s.maxZ === 8) && F.PLAZA_SOLIDS.some((s) => s.minX === -20.15 && s.maxX === -19.85 && s.minZ === 12), 'pagar padat di kedua sisi celah');

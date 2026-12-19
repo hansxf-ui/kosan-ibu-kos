@@ -12,14 +12,14 @@ const css = HTML.slice(0, HTML.indexOf('</style>'));
 test('loading awal: identitas lama tetap utuh', () => {
   assert.ok(a > 0 && b > a, 'overlay ada');
   for (const k of ['load-awan load-awan-1', 'load-awan load-awan-2', 'load-awan load-awan-3', 'class="load-gedung"', 'kb-jendela', 'load-tanah',
-    '<h1>Kosan Ibu Kos</h1>', '<p class="load-tag">Kos virtual yang dibangun bareng penonton</p>', 'id="loadBarIsi"', '<p id="loadTip">Memuat Kosan…</p>',
+    '<h1>Kosan Netizen</h1>', '<p class="load-tag">Kos virtual yang dibangun bareng penonton</p>', 'id="loadBarIsi"', '<p id="loadTip">Memuat Kosan…</p>',
     '<button id="loadReload" type="button" hidden>Muat ulang</button>']) assert.ok(layar.includes(k), k);
   assert.ok(/#loadingOverlay \{[^}]*z-index: 100[^}]*linear-gradient\(180deg, #7cc7f5 0%, #3b92e3 48%, #1b5fa8 100%\)/.test(css), 'langit + lapisan sama');
 });
 
 test('loading awal: dunia hidup bertema kos (bukan kereta Kota)', () => {
   for (const k of ['lk-dunia', 'lk-lapis lk-jauh', 'lk-lapis lk-kos', 'lk-lapis lk-pagar', 'lk-jalan', 'lk-lapis lk-marka', 'lk-lapis lk-semak', 'lk-aktor', 'lk-skuter',
-    'lk-roda', 'lk-lewat', 'lk-gerobak', 'lk-kain', 'lk-pohon', 'lk-ayam', 'lk-ekor', 'lk-burung', 'lk-nyala', 'KOSAN IBU KOS', 'JALAN KAMPUNG', 'BAKSO'])
+    'lk-roda', 'lk-lewat', 'lk-gerobak', 'lk-kain', 'lk-pohon', 'lk-ayam', 'lk-ekor', 'lk-burung', 'lk-nyala', 'KOSAN NETIZEN', 'JALAN KAMPUNG', 'BAKSO'])
     assert.ok(layar.includes(k), k);
   assert.ok(!layar.includes('km-kereta') && !layar.includes('km-rel'), 'tidak menjiplak adegan kereta');
   assert.ok(!/<img|url\(|https?:\/\//.test(layar), 'tanpa gambar / sumber luar');

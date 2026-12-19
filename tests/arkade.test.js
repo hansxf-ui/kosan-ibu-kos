@@ -516,7 +516,8 @@ test('layar LED plaza TIDAK disentuh (Ryan 26 Nov 16:29): blok LED + semua baris
   assert.ok(a > 0 && b > a);
   const h = (s) => crypto.createHash('sha256').update(s).digest('hex');
   assert.equal(b - a > 9000, true);
-  assert.equal(h(HTML.slice(a, b)), 'd27ae60266b75fc56a5417c6b52e41e4c08dd3beeb1d57f8a078211a5694fda5', 'blok kotaLed* (kanvas, acara, tick, lukis)');
+  /* 18 Des 2026: nama di LED ikut ganti "Kosan Netizen" atas perintah pemilik; selain nama blok identik produksi */
+  assert.equal(h(HTML.slice(a, b)), '63614222ed567365b2cb8871f88f08b0d607e761b8f748458e1007a99083acfe', 'blok kotaLed* (kanvas, acara, tick, lukis)');
   assert.equal(h(HTML.split('\n').filter((l) => /KOTA_LED|kotaLed/.test(l)).join('\n')), '589b27ad08bef161293e70ac0ce8ee53e4e751c6dd222ef2def414fd4783adfa', 'semua baris yang menyebut LED');
   assert.doesNotMatch(UI + ATURAN, /KOTA_LED|kotaLed|\bled\b/i, 'blok arkade tidak menyebut LED sama sekali');
 });

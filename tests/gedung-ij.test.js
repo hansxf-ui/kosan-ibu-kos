@@ -290,9 +290,9 @@ test('I&J: nol PointLight / SpotLight baru (lampu palsu saja) — jumlah sama de
   assert.match(fungsi('suasanaSiapkan'), /ALUN_GENANG\.forEach\(function \(q\) \{ gh\.push\(q\); \}\);/, 'genangan alun-alun masuk peta genangan yang sama');
 });
 
-test('I&J: nama gapura — The Lotus Court + Kosan Ibu Kos (BANGUN6: nama Inggris halaman lama dicabut, balik papan awal); tiap gapura busur memakai namanya', () => {
-  assert.deepEqual(F.GAPURA_NAMA, { lotus: 'The Lotus Court', kos: 'Kosan Ibu Kos' });
-  assert.deepEqual(Object.values(F.GAPURA_NAMA).sort(), ['Kosan Ibu Kos', 'The Lotus Court']);
+test('I&J: nama gapura — The Lotus Court + Kosan Netizen (BANGUN6: nama Inggris halaman lama dicabut, balik papan awal); tiap gapura busur memakai namanya', () => {
+  assert.deepEqual(F.GAPURA_NAMA, { lotus: 'The Lotus Court', kos: 'Kosan Netizen' });
+  assert.deepEqual(Object.values(F.GAPURA_NAMA).sort(), ['Kosan Netizen', 'The Lotus Court']);
   const panggil = [...HTML.matchAll(/gapuraBusur\(\{[^\n]*?namaA: GAPURA_NAMA\.(\w+), namaB: GAPURA_NAMA\.(\w+)[^\n]*?\}\);/g)].map((m) => m[1] + '/' + m[2]).sort();
   assert.deepEqual(panggil, ['kos/kos', 'kos/kos', 'lotus/lotus'], '3 gapura busur: alun-alun, gerbang kos (2 alam)');
   assert.match(HTML, /gapuraBusur\(\{ K: K, Kk: Kk, x: -30, z: -18, sumbu: 'x', ri: 2\.16, ro: 2\.86, yk: 3\.0, tebal: 0\.52, mat: G\.beton, hex: 0xf1ece0, namaA: GAPURA_NAMA\.lotus, namaB: GAPURA_NAMA\.lotus, busurTeks: 5\.3 \}\);/, 'gapura alun-alun di (-30; -18), nama di kedua muka');
