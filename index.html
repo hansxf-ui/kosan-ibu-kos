@@ -14588,8 +14588,8 @@ function kbgTick(P, dt) {
     var Lr = rig.lengan[i].rotation, Hr = rig.hasta[i].rotation, wa = P.wA[i] * (1 - wt);
     if (wa > 0) { var m = Math.abs(P.aA[i]), ax = -0.56 * m, hx = -0.16 - 1.1 * m * (1 - 0.35 * Math.min(m, 1.4));
       Lr.set(L(Lr.x, ax, wa), L(Lr.y, 0, wa), L(Lr.z, sg * (rig.bukaLengan + 0.1), wa)); Hr.set(L(Hr.x, hx, wa), L(Hr.y, sg * -0.12, wa), L(Hr.z, 0, wa)); if (rig.pgl) rig.pgl[i].rotation.x *= 1 - wa; } /* 2 Des: rapat hasta + ayun pergelangan (jalan) padam halus saat lengan diangkat */
-    if (P.wK > 0) { /* sasaran: sisi keranjang (soket badan lama: x +-0,27, y 0,86, z 0,39) */
-      var ks = P.tubuh.scale.x, tx = sg * 0.285 * ks - sg * B.bahuX, ty = 0.86 * ks + P.tubuh.position.y - (B.ank + B.Ls + B.Lt + B.pinggang + B.bahuY), tz = 0.39 * ks + P.tubuh.position.z;
+    if (P.wK > 0) { /* sasaran: bawah bibir sisi keranjang (soket badan: x +-0,285, y 0,93, z 0,41) */
+      var ks = P.tubuh.scale.x, tx = sg * 0.285 * ks - sg * B.bahuX, ty = 0.93 * ks + P.tubuh.position.y - (B.ank + B.Ls + B.Lt + B.pinggang + B.bahuY), tz = 0.41 * ks + P.tubuh.position.z; /* 28 Des: telapak di bawah bibir sisi (bibir 0,97), jari melingkungi bibir; sasaran lebih tinggi/dekat -> siku menekuk ~55 derajat, bukan lengan lurus */
       kbgIK(rig, i, tx, ty, tz, kbgIk);
       Lr.set(L(Lr.x, kbgIk[0], P.wK), L(Lr.y, 0, P.wK), L(Lr.z, kbgIk[1], P.wK)); Hr.set(L(Hr.x, kbgIk[2], P.wK), L(Hr.y, 0, P.wK), L(Hr.z, 0, P.wK)); if (rig.pgl) rig.pgl[i].rotation.x *= 1 - P.wK; }
   }
@@ -19192,13 +19192,28 @@ function jemuranBuatKeranjang() {
     if (r[0]) Kb.tambah(dinding, new THREE.CylinderGeometry(0.014, 0.014, r[0], 8), 0, Hk / 2, r[2], 0, 0, Math.PI / 2);
     else Kb.tambah(dinding, new THREE.CylinderGeometry(0.014, 0.014, r[1], 8), r[2], Hk / 2, 0, Math.PI / 2, 0, 0);
   });
-  /* cucian basah: gumpalan kaus + handuk (warna sedikit gelap = basah) menyembul di atas bibir */
-  [[0x23877a, -0.11, 0.075, 0.02, 0.13, 0.06, 0.1], [0xd9a21a, 0.1, 0.07, -0.03, 0.13, 0.055, 0.1], [0xd66a5a, 0.0, 0.09, 0.04, 0.12, 0.06, 0.09], [0xe8e2d6, 0.02, 0.06, -0.05, 0.16, 0.05, 0.08]].forEach(function (c) {
-    Kb.cat(c[0]); Kb.tambah(isi, new THREE.SphereGeometry(1, 12, 8), c[1], c[2], c[3], 0.2, c[1] * 3, 0, c[4], c[5], c[6]);
+  /* cucian basah (28 Des: bukan gumpalan bola lagi): baju lipat berlapis
+     bersudut membulat + garis lipatan, handuk lipat di atasnya */
+  function lipat(w, d, t) { /* lempeng kain lipat: persegi membulat diekstrusi */
+    var r = Math.min(0.035, t * 0.9), hw = w / 2, hd = d / 2, sh = new THREE.Shape();
+    sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + r);
+    sh.lineTo(hw, hd - r); sh.quadraticCurveTo(hw, hd, hw - r, hd); sh.lineTo(-hw + r, hd);
+    sh.quadraticCurveTo(-hw, hd, -hw, hd - r); sh.lineTo(-hw, -hd + r); sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+    var g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 1, curveSegments: 4 });
+    g.translate(0, 0, -t / 2); g.rotateX(-Math.PI / 2); return g;
+  }
+  [[0x1f7a6d, -0.1, 0.055, -0.02, 0.24, 0.19, 0.045, 0.1], [0xd9a21a, 0.11, 0.06, 0.01, 0.23, 0.18, 0.04, -0.14],
+   [0xd66a5a, -0.06, 0.1, 0.03, 0.26, 0.17, 0.04, -0.06], [0x4a6fa5, 0.12, 0.105, -0.05, 0.2, 0.15, 0.038, 0.18]].forEach(function (c) {
+    Kb.cat(c[0]); Kb.tambah(isi, lipat(c[4], c[5], c[6]), c[1], c[2], c[3], 0, c[7], 0);
+    Kb.cat(new THREE.Color(c[0]).multiplyScalar(0.72).getHex()); /* garis lipatan di tengah baju */
+    Kb.tambah(isi, new THREE.BoxGeometry(c[4] * 0.92, 0.006, 0.014), c[1], c[2] + c[6] / 2 + 0.006, c[3], 0, c[7], 0);
   });
+  /* handuk krem tersampir di bibir depan: rebah di atas bibir + ujung menggantung di luar */
+  Kb.cat(0xf2ead9); Kb.tambah(isi, lipat(0.21, 0.17, 0.032), -0.12, Hk / 2 + 0.008, 0.02, 0, 0.1, 0); /* handuk lipat di atas tumpukan */
+  Kb.cat(0xb8543f); Kb.tambah(isi, new THREE.BoxGeometry(0.2, 0.007, 0.03), -0.12, Hk / 2 + 0.03, 0.075, 0, 0.1, 0); /* garis handuk */
   var hasil = Kb.selesai(false);
   for (var km in hasil) hasil[km].castShadow = true;
-  k.position.set(0, 0.8, 0.42); /* lokal badan: belakang keranjang z 0,28 = 1 cm di depan perut (r 0,27), atas bibir y 0,9 */
+  k.position.set(0, 0.87, 0.44); /* 28 Des: naik ke pinggang (bibir y 0,97 lokal soket, dasar di pinggul bukan paha), maju 2 cm biar tidak nempel rok */
   return k;
 }
 var bawaK = 0; /* 0 = lengan bebas .. 1 = memegang keranjang (memudar ~0,25 dtk) */
